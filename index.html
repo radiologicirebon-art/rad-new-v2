@@ -79,6 +79,20 @@ dialog{border:0;border-radius:20px;padding:28px;width:min(420px,94vw);box-shadow
 .bd.pr{background:#eff6ff;color:#2563eb}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;background:#f1f5f9;color:#475569;margin:0 6px 6px 0}.chip.ok{background:#ecfdf5;color:var(--ok)}.chip.bad{background:#fef2f2;color:var(--bad)}
 .mr{padding:14px;text-align:center}
+#sbar{transition:transform .3s,width .25s}.dt{border:0;background:none;font-size:18px;color:#475569;cursor:pointer;padding:6px 8px}
+body.mini #sbar{width:76px}body.mini .sh0{justify-content:center;padding:24px 0}body.mini .sh0 h1{font-size:0}body.mini .sh0 h1 i{font-size:22px;margin:0}body.mini .sh0 p,body.mini .nl,body.mini .sf>div{display:none}
+body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15px 0;font-size:0;border-right:0}body.mini .sb i{font-size:17px;width:auto}body.mini .sb.on{box-shadow:inset 4px 0 0 var(--o)}body.mini .sf{justify-content:center;padding:14px 0}body.mini #mt i{transform:rotate(180deg)}
+.cw{position:relative;height:220px}
+#tv{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 15% 10%,#119c9f 0%,#0a3d3e 45%,#050505 100%);color:#fff;display:flex;flex-direction:column;padding:2.2vh 3vw;gap:1.4vh}
+#tv .tvh{display:flex;justify-content:space-between;align-items:center}#tv .tvl{font-size:4.2vh;font-weight:900}#tv .tvl b{color:var(--o)}#tv .tvt{font-size:2vh;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:.4vh}
+#tvc{font-size:7vh;font-weight:900;text-align:right;line-height:1}#tvd{font-size:2.2vh;opacity:.85;text-align:right;margin-top:.6vh}
+.tvrow{display:grid;grid-template-columns:1.1fr 2.2fr 2.4fr 2fr;gap:2vw;align-items:center;padding:1.5vh 2vw;border-radius:1.4vh;background:#ffffff14;font-size:3.6vh;font-weight:700;margin-bottom:1vh}
+.tvrow.hd{background:none;font-size:2vh;letter-spacing:.15em;text-transform:uppercase;opacity:.7;padding-bottom:0;margin:0}.tvrow.Selesai{opacity:.4}.tvrow.Berlangsung{background:var(--o)}
+.tvbd{font-style:normal;padding:.4vh 1.4vw;border-radius:99px;background:#ffffff26;font-size:2.6vh}#tvb{flex:1;min-height:0;overflow:hidden}
+.tve{text-align:center;font-size:4vh;opacity:.7;margin-top:10vh}.tvf{display:flex;justify-content:space-between;font-size:2.2vh;opacity:.8}
+#tvx{position:absolute;right:1.5vw;bottom:1.2vh;opacity:.12;border:0;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}#tvx:hover{opacity:1}
+@media(max-width:768px){.dt{display:none}}
+
 </style></head><body>
 
 <div id="login"><form class="lc" id="lf">
@@ -94,10 +108,13 @@ dialog{border:0;border-radius:20px;padding:28px;width:min(420px,94vw);box-shadow
 <aside id="sbar"><div class="sh0"><div><h1><i class="fa-solid fa-microscope"></i>Dashboard Radiologi</h1><p>v2 · develop by ino 2026</p></div><button id="cx" class="mo"><i class="fa-solid fa-xmark"></i></button></div>
 <nav id="nav"></nav>
 <div class="sf"><div><small id="ct"></small><div id="cj">00:00:00</div></div><button id="out" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button></div></aside>
-<div id="wrap"><div class="tbar"><button id="mb" class="mo"><i class="fa-solid fa-bars-staggered"></i></button><span class="tl">RS Mitra Plumbon · Instalasi Radiologi</span>
+<div id="wrap"><div class="tbar"><button id="mb" class="mo"><i class="fa-solid fa-bars-staggered"></i></button><button id="mt" class="dt" title="Kecilkan / lebarkan menu"><i class="fa-solid fa-angles-left"></i></button><span class="tl">RS Mitra Plumbon · Instalasi Radiologi</span>
 <div class="tr"><span id="net" title="Status koneksi"><i class="dot"></i></span><span id="who"></span><button id="bell" title="Notifikasi"><i class="fa-solid fa-bell"></i><span id="cnt" hidden>0</span></button></div></div>
 <div id="np" hidden></div><main id="main"></main></div></div>
 
+<div id="tv" hidden><div class="tvh"><div><div class="tvl">Bantu<b>.IN</b> · Jadwal Pasien Radiologi</div><div class="tvt">RS Mitra Plumbon · Instalasi Radiologi</div></div><div><div id="tvc">00:00:00</div><div id="tvd"></div></div></div>
+<div class="tvrow hd"><span>Jam</span><span>No. RM</span><span>Pemeriksaan</span><span>Status</span></div><div id="tvb"></div>
+<div class="tvf"><span id="tvs"></span><span>Mohon menunggu sesuai panggilan petugas</span></div><button id="tvx" onclick="tvClose()">✕ Tutup TV</button></div>
 <dialog id="dlg"><form data-f="kembali" class="g" style="grid-template-columns:1fr">
 <h3>Pengembalian Sarpras</h3><input type="hidden" name="id">
 <label>Penerima (Petugas Rad)<input name="penerima" required></label>
@@ -140,7 +157,7 @@ const ST=['Menunggu','Berlangsung','Selesai','Batal'],STC={Menunggu:'wt',Berlang
 const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])};
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.floor((Date.now()-ts)/36e5);return h<24?h+' jam':Math.floor(h/24)+' hari'};
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lap','fa-chart-column','Laporan','Laporan & Rekap','Rekap bulanan dan ekspor Excel'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lap','fa-chart-column','Laporan','Laporan & Rekap','Rekap bulanan dan ekspor Excel'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
 function toast(m,bad,info){Swal.fire({toast:true,position:'top-end',icon:bad?'error':info?'info':'success',title:m,showConfirmButton:false,timer:3200,timerProgressBar:true})}
@@ -170,7 +187,7 @@ dash:{l(){
   `<div class="st">${SC('Pasien Hari Ini',j.filter(x=>x.status!=='Batal').length,'fa-hospital-user','#119c9f','#54b0b2')}${SC('Selesai',j.filter(x=>x.status==='Selesai').length,'fa-circle-check','#10b981','#2dd4bf')}${SC('QA/QC Hari Ini',qt.size+'/'+RUANG.length,'fa-screwdriver-wrench','#f58320','#f5a45a')}${SC('Sarpras Dipinjam',S.pinjam.filter(x=>x.status==='Dipinjam').length,'fa-box-archive','#8b5cf6','#a78bfa')}</div>
   <div class="dg" style="margin-top:20px"><div class="card np0"><h3 class="dk">Jadwal Berikutnya</h3>${tbl(['Jam','No. RM','Pemeriksaan','Status'],j.filter(x=>!['Selesai','Batal'].includes(x.status)).slice(0,6).map(x=>[esc(x.jam),esc(x.noRM),esc(x.rencana),bd(x.status,STC[x.status])]))}</div>
   <div class="card np0"><h3 class="dk">Suhu & Kelembaban Terakhir</h3>${tbl(['Ruangan','Suhu','Kelembaban','Status'],sh)}</div></div>
-  <div class="dg" style="margin-top:20px"><div class="card"><h3>Pasien 7 Hari Terakhir</h3><canvas id="tr7" height="150"></canvas></div><div class="card"><h3>Status QA/QC Hari Ini</h3>${RUANG.map(r=>`<span class="chip ${qt.has(r)?'ok':'bad'}"><i class="fa-solid ${qt.has(r)?'fa-check':'fa-xmark'}"></i>${esc(r)}</span>`).join('')}</div></div>
+  <div class="dg" style="margin-top:20px"><div class="card"><h3>Pasien 7 Hari Terakhir</h3><div class="cw"><canvas id="tr7"></canvas></div></div><div class="card"><h3>Status QA/QC Hari Ini</h3>${RUANG.map(r=>`<span class="chip ${qt.has(r)?'ok':'bad'}"><i class="fa-solid ${qt.has(r)?'fa-check':'fa-xmark'}"></i>${esc(r)}</span>`).join('')}</div></div>
   <div class="card np0" style="margin-top:20px"><h3 class="dk">Operan Dinas Terakhir</h3><div style="padding:16px 20px">${o?`<b>${esc(o.shift)}</b> · ${esc(o.tanggal)} · PJ ${esc(o.pj)}<p class="m" style="margin:6px 0 0">${esc(o.catatan||'-')}</p>`:'<span class="m">Belum ada</span>'}</div></div>`}},
 
 jadwal:{f:()=>`<h3>Input Jadwal Harian</h3><form data-f="jadwal" class="g">
@@ -192,7 +209,7 @@ suhu:{f:()=>`<h3>Input Monitoring Suhu Ruangan</h3><form data-f="suhu" class="g"
   <label>Suhu (°C)<input type="number" step="0.1" name="suhu" required></label>
   <label>Kelembaban (%)<input type="number" step="1" name="kelembaban" required></label>
   <button class="btn">Simpan</button></form><p id="sd" class="m"></p>`,
- l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><canvas id="ch${i}" height="150"></canvas></div>`).join('')}</div><h3>Riwayat Suhu</h3>`+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],S.suhu.slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
+ l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><div class="cw"><canvas id="ch${i}"></canvas></div></div>`).join('')}</div><h3>Riwayat Suhu</h3>`+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],S.suhu.slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
    return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`]}))+more('suhu',S.suhu.length)},
 
 qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
@@ -200,7 +217,7 @@ qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <div id="cl">${cl(RUANG[0])}</div>
   <label>Catatan<textarea name="catatan" maxlength="300" rows="3"></textarea></label>
   <button class="btn">Simpan</button></form>`,
- l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><canvas id="qct" height="110"></canvas></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`]))+more('qc',S.qc.length)},
+ l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`]))+more('qc',S.qc.length)},
 
 pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (Nama)<input name="peminjam" required maxlength="60"></label>
@@ -275,11 +292,11 @@ async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initialize
 
 // ---------- Render ----------
 function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
-  $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
+  $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){const l=$('#list');if(!l||!U)return;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}m.scrollTop=sy}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -290,7 +307,7 @@ function chart(){if(!window.Chart||!$('#ch0'))return;CHS.forEach(c=>c.destroy())
     return new Chart($('#ch'+i),{type:'line',data:{labels:d.map(x=>new Date(x.ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})),
       datasets:[{label:'Suhu °C',data:d.map(x=>x.suhu),borderColor:'#f58320',backgroundColor:'#f5832022',fill:true,tension:.3},
       {label:'Kelembaban %',data:d.map(x=>x.kelembaban),borderColor:'#119c9f',tension:.3,yAxisID:'y1'},lim(g[1],'Batas suhu'),lim(g[0],'Batas bawah')]},
-      options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10},filter:t=>t.text!=='Batas bawah'}}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:5}},y1:{position:'right',grid:{drawOnChartArea:false}}}}})})}
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10},filter:t=>t.text!=='Batas bawah'}}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:5}},y1:{position:'right',grid:{drawOnChartArea:false}}}}})})}
 function pdf(t,rows,ttd,fn){const d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);
   d.setFontSize(12);d.setTextColor(0);d.text(t,14,24);d.autoTable({startY:30,body:rows,theme:'grid',columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   let y=d.lastAutoTable.finalY+14;const w=182/ttd.length;
@@ -322,6 +339,7 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
   if(k==='rem1'||k==='remall'){const x=k==='rem1'?S.jadwal.find(i=>i.id===id):S.jadwal.filter(i=>i.tanggal===besok()&&i.status==='Menunggu'&&!i.wa).sort((a,b)=>a.jam<b.jam?-1:1)[0];if(!x)return;
     window.open(waUrl(x),'_blank','noopener');e(db.ref('jadwal/'+x.id+'/wa').set(Date.now()))}
   if(k==='more'){LM[n]+=40;list()}
+  if(k==='tv')tvOpen();
   if(k==='pdfj'){const r=S.jadwal.filter(x=>vw==='minggu'?x.tanggal>=today()&&x.tanggal<=addd(6):x.tanggal===tgl).sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1),d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);d.setFontSize(12);d.setTextColor(0);d.text(vw==='minggu'?'JADWAL 7 HARI '+today()+' s/d '+addd(6):'JADWAL PEMERIKSAAN '+tgl,14,24);
     d.autoTable({startY:30,head:[['Tanggal','Jam','No. RM','Pemeriksaan','Status','Petugas']],body:r.map(x=>[x.tanggal,x.jam,x.noRM,x.rencana,x.status,x.oleh])});d.save('jadwal-'+tgl+'.pdf')}
   if(k==='pdfr'){const m=$('#bl').value,j=S.jadwal.filter(x=>x.tanggal.startsWith(m)),q=S.qc.filter(x=>x.tanggal.startsWith(m)),t=S.suhu.filter(x=>x.tanggal.startsWith(m));
@@ -363,6 +381,8 @@ document.addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;l
 $('#bell').onclick=()=>{const n=$('#np');n.hidden=!n.hidden;if(!n.hidden){seen=Date.now();localStorage.seen=seen;bell();
   if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}};
 $('#out').onclick=()=>auth.signOut();
+if(localStorage.mini)document.body.classList.add('mini');
+$('#mt').onclick=()=>{document.body.classList.toggle('mini');localStorage.mini=document.body.classList.contains('mini')?1:''};
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';const f=e.target;
   const b=$('#lbt');b.disabled=true;b.textContent='Memproses...';
   try{await auth.signInWithEmailAndPassword(f.e.value.trim(),f.p.value)}catch(x){$('#le').textContent='Email atau password salah.'}
@@ -371,6 +391,27 @@ $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';const f=e
 const sbt=()=>{$('#sbar').classList.toggle('open');$('#ov').classList.toggle('show')};
 $('#mb').onclick=$('#cx').onclick=$('#ov').onclick=sbt;
 setInterval(()=>{const d=new Date();$('#cj').textContent=d.toLocaleTimeString('id-ID',{hour12:false});$('#ct').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})},1000);
+
+// ---------- v2.3: TV jadwal pasien ----------
+let tvOn=false,tvp=0,tvj=0;
+const mask=n=>String(n).length>4?'•'.repeat(String(n).length-4)+String(n).slice(-4):String(n);
+const tvrows=()=>S.jadwal.filter(x=>x.tanggal===today()&&x.status!=='Batal').sort((a,c)=>a.jam<c.jam?-1:1);
+Object.assign(V,{tv:{f:()=>`<h3>Tampilkan TV Jadwal Pasien</h3><p class="m" style="line-height:1.7;margin:0 0 14px">Tampilan layar penuh untuk TV ruang tunggu: jadwal hari ini, jam digital, update otomatis, dan daftar bergulir sendiri bila panjang. No. RM disamarkan (hanya 4 digit terakhir) dan no. WA tidak ditampilkan. Tekan Esc atau tombol Tutup untuk keluar. Sesi tidak otomatis keluar selama TV aktif.</p><button class="btn" data-a="tv">📺 Tampilkan TV (layar penuh)</button>`,
+ l:()=>`<h3>Pratinjau Hari Ini</h3>`+tbl(['Jam','No. RM','Pemeriksaan','Status'],tvrows().map(x=>[esc(x.jam),esc(mask(x.noRM)),esc(x.rencana),bd(x.status,STC[x.status])]))}});
+function tvr(){const b=$('#tvb');if(!b)return;const r=tvrows(),st=b.scrollTop;
+  $('#tvd').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('#tvs').textContent=r.filter(x=>x.status!=='Selesai').length+' menunggu / berlangsung · '+r.filter(x=>x.status==='Selesai').length+' selesai';
+  b.innerHTML=r.length?r.map(x=>`<div class="tvrow ${x.status}"><span>${esc(x.jam)}</span><span>${esc(mask(x.noRM))}</span><span>${esc(x.rencana)}</span><span><i class="tvbd">${esc(x.status)}</i></span></div>`).join(''):'<div class="tve">Belum ada jadwal hari ini</div>';b.scrollTop=st}
+function tvOpen(){tvOn=true;$('#tv').hidden=false;$('#tvc').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});tvr();
+  try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(_){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}
+function tvClose(){tvOn=false;$('#tv').hidden=true;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tvOn)tvClose()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tvOn)tvClose()});
+setInterval(()=>{if(tvOn)$('#tvc').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false})},1000);
+setInterval(()=>{if(tvOn)tvr()},30000);
+setInterval(()=>{if(!tvOn)return;const b=$('#tvb');if(b.scrollHeight<=b.clientHeight+4)return;if(tvp>0){tvp--;return}
+  if(b.scrollTop+b.clientHeight>=b.scrollHeight-2){if(!tvj){tvj=1;tvp=60;return}tvj=0;b.scrollTop=0;tvp=40;return}b.scrollTop+=1},50);
 
 // ---------- v2.2: jadwal 7 hari ke depan ----------
 let vw='hari';
@@ -389,7 +430,7 @@ function qchart(){const c=$('#qct');if(!window.Chart||!c)return;QCC&&QCC.destroy
   const d=[...Array(14)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-13+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
   QCC=new Chart(c,{type:'line',data:{labels:d.map(x=>x.slice(5)),datasets:RUANG.map((r,i)=>({label:r,borderColor:PAL[i%8],backgroundColor:PAL[i%8],tension:.3,spanGaps:true,
     data:d.map(t=>{const a=S.qc.filter(x=>x.ruangan===r&&x.tanggal===t&&x.cek);if(!a.length)return null;return Math.round(a.reduce((m,x)=>m+x.cek.split('').filter(v=>v==='1').length/x.cek.length,0)/a.length*100)})}))},
-    options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}})}
+    options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}})}
 
 // ---------- v2: peringatan, tren, status, sesi ----------
 function dwarn(){const rb=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu'&&!x.wa),t=today(),sx=new Set(S.suhu.filter(x=>x.tanggal===t).map(x=>x.ruangan)),od=S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5),ot=RUANG.filter(r=>{const x=S.suhu.find(s=>s.ruangan===r&&s.tanggal===t);return x&&oos(r,x)});
@@ -397,10 +438,10 @@ function dwarn(){const rb=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Me
   return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam).join(', ')),'pinjam','Lihat'):'')+(rb.length?W('fa-brands fa-whatsapp','Pengingat H-1 belum dikirim',rb.length+' pasien terjadwal besok.','jadwal','Kirim'):'')}
 let TC;function trend(){const c=$('#tr7');if(!window.Chart||!c)return;TC&&TC.destroy();
   const d=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
-  TC=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.slice(5)),datasets:[{label:'Total',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status!=='Batal').length),backgroundColor:'#119c9f'},{label:'Selesai',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status==='Selesai').length),backgroundColor:'#f58320'}]},options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+  TC=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.slice(5)),datasets:[{label:'Total',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status!=='Batal').length),backgroundColor:'#119c9f'},{label:'Selesai',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status==='Selesai').length),backgroundColor:'#f58320'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
 async function setSt(id,v){const x=S.jadwal.find(i=>i.id===id);if(!x)return;if(v==='Batal'&&!await ask('Batalkan jadwal ini?'))return;
   try{await db.ref('jadwal/'+id+'/status').set(v);audit('ubah','jadwal',id,descr('jadwal',x)+' | status: '+x.status+' → '+v)}catch(y){toast(y.message,1)}}
-let idle;const rst=()=>{clearTimeout(idle);if(auth.currentUser)idle=setTimeout(()=>{auth.signOut();toast('Sesi berakhir karena tidak aktif',0,1)},18e5)};
+let idle;const rst=()=>{clearTimeout(idle);if(auth.currentUser)idle=setTimeout(()=>{if(tvOn)return rst();auth.signOut();toast('Sesi berakhir karena tidak aktif',0,1)},18e5)};
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,rst,{passive:true}));
 
 // ---------- Sesi ----------
