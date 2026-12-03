@@ -182,7 +182,7 @@ jadwal:{f:()=>`<h3>Input Jadwal Harian</h3><form data-f="jadwal" class="g">
   <label id="ln" hidden>Lainnya (maks 20 karakter)<input name="lain" maxlength="20"></label>
   <button class="btn">Simpan & Beritahu Petugas</button></form>`,
  t(){const q=fq.toLowerCase(),r=S.jadwal.filter(x=>x.tanggal===tgl&&(!fs||x.status===fs)&&(!q||(x.noRM+' '+x.noWA+' '+x.rencana).toLowerCase().includes(q))).sort((a,b)=>a.jam<b.jam?-1:1);
-  return tbl(['Jam','No. RM','No. WA','Pemeriksaan','Status','Petugas','Aksi'],r.map(x=>{const wa='https://wa.me/62'+x.noWA.slice(1)+'?text='+encodeURIComponent(`Yth. Bapak/Ibu, jadwal pemeriksaan ${x.rencana} di Radiologi RS Mitra Plumbon: ${x.tanggal} pukul ${x.jam}. Mohon hadir 15 menit lebih awal. Terima kasih.`);
+  return rem()+tbl(['Jam','No. RM','No. WA','Pemeriksaan','Status','Petugas','Aksi'],r.map(x=>{const wa='https://wa.me/62'+x.noWA.slice(1)+'?text='+encodeURIComponent(`Yth. Bapak/Ibu, jadwal pemeriksaan ${x.rencana} di Radiologi RS Mitra Plumbon: ${x.tanggal} pukul ${x.jam}. Mohon hadir 15 menit lebih awal. Terima kasih.`);
    return[esc(x.jam),esc(x.noRM),esc(x.noWA),esc(x.rencana),bd(x.status,STC[x.status]),esc(x.oleh),
    `${x.status==='Menunggu'?`<button class="btn s" style="background:#2563eb" data-a="mulai" data-id="${x.id}">Mulai</button> `:''}${['Menunggu','Berlangsung'].includes(x.status)?`<button class="btn s" data-a="selesai" data-id="${x.id}">Selesai</button> <button class="btn s" style="background:#64748b" data-a="batal" data-id="${x.id}">Batal</button> `:''}<a class="btn s" style="background:#25d366;text-decoration:none" target="_blank" rel="noopener" href="${wa}">WA</a> <button class="btn s" data-a="edit" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="del" data-id="${x.id}">Hapus</button>`]}))},
  l:()=>`<h3 class="tbh">Daftar Jadwal <input type="date" id="tg" value="${tgl}" style="width:auto"><input id="fq" placeholder="Cari RM / WA / pemeriksaan" value="${esc(fq)}" style="width:auto"><select id="fs" style="width:auto"><option value="">Semua status${ST.map(v=>`<option${fs===v?' selected':''}>${v}</option>`).join('')}</select><button class="btn s" data-a="pdfj">Cetak PDF</button></h3><div id="jt">${V.jadwal.t()}</div>`},
@@ -200,7 +200,7 @@ qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <div id="cl">${cl(RUANG[0])}</div>
   <label>Catatan<textarea name="catatan" maxlength="300" rows="3"></textarea></label>
   <button class="btn">Simpan</button></form>`,
- l:()=>`<h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`]))+more('qc',S.qc.length)},
+ l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><canvas id="qct" height="110"></canvas></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`]))+more('qc',S.qc.length)},
 
 pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (Nama)<input name="peminjam" required maxlength="60"></label>
@@ -263,7 +263,7 @@ operan(d){const j=S.jadwal.filter(x=>x.tanggal===today()).sort((a,b)=>a.jam<b.ja
 
 Object.assign(SAVE,{
 async editj(d){const r=d.rencana.trim();if(!r||r.length>20)throw Error('Pemeriksaan maks 20 karakter');
-  await db.ref('jadwal/'+d.id).update({tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r});audit('ubah','jadwal',d.id,descr('jadwal',S.jadwal.find(i=>i.id===d.id))+' | '+diff(S.jadwal.find(i=>i.id===d.id),{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r}),strip(S.jadwal.find(i=>i.id===d.id)));de.close()},
+  await db.ref('jadwal/'+d.id).update({tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,wa:null});audit('ubah','jadwal',d.id,descr('jadwal',S.jadwal.find(i=>i.id===d.id))+' | '+diff(S.jadwal.find(i=>i.id===d.id),{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r}),strip(S.jadwal.find(i=>i.id===d.id)));de.close()},
 async set(){const rows=[...document.querySelectorAll('.rw')].map(r=>({nama:r.querySelector('.rn').value.trim(),a:[0,1,2,3].map(i=>parseFloat(r.querySelector('.a'+i).value)),cek:r.querySelector('.rc').value.split('\n').map(x=>x.trim()).filter(Boolean)}));
   if(!rows.length)throw Error('Minimal satu ruangan');if(new Set(rows.map(r=>r.nama)).size<rows.length)throw Error('Nama ruangan harus unik');
   const o={};rows.forEach((r,i)=>{if(!r.nama||r.a.some(isNaN)||r.a[0]>=r.a[1]||r.a[2]>=r.a[3])throw Error('Periksa nama dan batas (min < maks): '+(r.nama||'baris '+(i+1)));
@@ -279,7 +279,7 @@ function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){const l=$('#list');if(!l||!U)return;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend()}}
+function list(){const l=$('#list');if(!l||!U)return;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -319,6 +319,8 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
   if(k==='edit'){const x=S.jadwal.find(i=>i.id===id),f=$('#de form');['id','tanggal','jam','noRM','noWA','rencana'].forEach(n=>f.elements[n].value=n==='id'?id:x[n]);de.showModal()}
   if(k==='del'){const x=S.jadwal.find(i=>i.id===id);ask('Hapus jadwal ini?').then(y=>y&&e(db.ref('jadwal/'+id).remove().then(()=>audit('hapus','jadwal',id,descr('jadwal',x),strip(x)))))}
   if(k==='xl')xl();
+  if(k==='rem1'||k==='remall'){const x=k==='rem1'?S.jadwal.find(i=>i.id===id):S.jadwal.filter(i=>i.tanggal===besok()&&i.status==='Menunggu'&&!i.wa).sort((a,b)=>a.jam<b.jam?-1:1)[0];if(!x)return;
+    window.open(waUrl(x),'_blank','noopener');e(db.ref('jadwal/'+x.id+'/wa').set(Date.now()))}
   if(k==='more'){LM[n]+=40;list()}
   if(k==='pdfj'){const r=S.jadwal.filter(x=>x.tanggal===tgl).sort((a,b)=>a.jam<b.jam?-1:1),d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);d.setFontSize(12);d.setTextColor(0);d.text('JADWAL PEMERIKSAAN '+tgl,14,24);
     d.autoTable({startY:30,head:[['Jam','No. RM','Pemeriksaan','Status','Petugas']],body:r.map(x=>[x.jam,x.noRM,x.rencana,x.status,x.oleh])});d.save('jadwal-'+tgl+'.pdf')}
@@ -368,10 +370,23 @@ const sbt=()=>{$('#sbar').classList.toggle('open');$('#ov').classList.toggle('sh
 $('#mb').onclick=$('#cx').onclick=$('#ov').onclick=sbt;
 setInterval(()=>{const d=new Date();$('#cj').textContent=d.toLocaleTimeString('id-ID',{hour12:false});$('#ct').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})},1000);
 
+// ---------- v2.1: tren QC & pengingat H-1 ----------
+const besok=()=>{const d=new Date();d.setDate(d.getDate()+1);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const waUrl=x=>'https://wa.me/62'+x.noWA.slice(1)+'?text='+encodeURIComponent(`Yth. Bapak/Ibu, pengingat: besok ${x.tanggal} pukul ${x.jam} Anda terjadwal pemeriksaan ${x.rencana} di Radiologi RS Mitra Plumbon. Mohon hadir 15 menit lebih awal. Terima kasih.`);
+function rem(){const b=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu').sort((a,c)=>a.jam<c.jam?-1:1);if(!b.length)return '';const p=b.filter(x=>!x.wa);
+  return `<div class="warn" style="animation:none;margin:16px 20px"><div class="wi"><i class="fa-brands fa-whatsapp"></i></div><div><b>Pengingat H-1 · ${b.length} pasien besok</b><span>${p.length} belum diingatkan</span></div>${p.length?`<button class="btn s" data-a="remall">Kirim Berikutnya (${p.length})</button>`:''}</div>`+
+  tbl(['Jam','No. RM','Pemeriksaan','Pengingat','Aksi'],b.map(x=>[esc(x.jam),esc(x.noRM),esc(x.rencana),x.wa?bd('Terkirim '+fdt(x.wa),'ok'):bd('Belum','wt'),`<button class="btn s" style="background:#25d366" data-a="rem1" data-id="${x.id}">${x.wa?'Kirim ulang':'Kirim WA'}</button>`]))}
+let QCC;const PAL=['#119c9f','#f58320','#8b5cf6','#dc2626','#059669','#2563eb','#db2777','#ca8a04'];
+function qchart(){const c=$('#qct');if(!window.Chart||!c)return;QCC&&QCC.destroy();
+  const d=[...Array(14)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-13+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
+  QCC=new Chart(c,{type:'line',data:{labels:d.map(x=>x.slice(5)),datasets:RUANG.map((r,i)=>({label:r,borderColor:PAL[i%8],backgroundColor:PAL[i%8],tension:.3,spanGaps:true,
+    data:d.map(t=>{const a=S.qc.filter(x=>x.ruangan===r&&x.tanggal===t&&x.cek);if(!a.length)return null;return Math.round(a.reduce((m,x)=>m+x.cek.split('').filter(v=>v==='1').length/x.cek.length,0)/a.length*100)})}))},
+    options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}})}
+
 // ---------- v2: peringatan, tren, status, sesi ----------
-function dwarn(){const t=today(),sx=new Set(S.suhu.filter(x=>x.tanggal===t).map(x=>x.ruangan)),od=S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5),ot=RUANG.filter(r=>{const x=S.suhu.find(s=>s.ruangan===r&&s.tanggal===t);return x&&oos(r,x)});
-  const W=(i,b,m,p,l)=>`<div class="warn"><div class="wi"><i class="fa-solid ${i}"></i></div><div><b>${b}</b><span>${m}</span></div><button class="btn s" data-p="${p}">${l}</button></div>`;
-  return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam).join(', ')),'pinjam','Lihat'):'')}
+function dwarn(){const rb=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu'&&!x.wa),t=today(),sx=new Set(S.suhu.filter(x=>x.tanggal===t).map(x=>x.ruangan)),od=S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5),ot=RUANG.filter(r=>{const x=S.suhu.find(s=>s.ruangan===r&&s.tanggal===t);return x&&oos(r,x)});
+  const W=(i,b,m,p,l)=>`<div class="warn"><div class="wi"><i class="${i.startsWith('fa-brands')?'':'fa-solid '}${i}"></i></div><div><b>${b}</b><span>${m}</span></div><button class="btn s" data-p="${p}">${l}</button></div>`;
+  return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam).join(', ')),'pinjam','Lihat'):'')+(rb.length?W('fa-brands fa-whatsapp','Pengingat H-1 belum dikirim',rb.length+' pasien terjadwal besok.','jadwal','Kirim'):'')}
 let TC;function trend(){const c=$('#tr7');if(!window.Chart||!c)return;TC&&TC.destroy();
   const d=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
   TC=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.slice(5)),datasets:[{label:'Total',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status!=='Batal').length),backgroundColor:'#119c9f'},{label:'Selesai',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status==='Selesai').length),backgroundColor:'#f58320'}]},options:{plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
