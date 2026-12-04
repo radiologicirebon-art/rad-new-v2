@@ -175,6 +175,7 @@ const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join(''
 const bd=(t,c)=>`<span class="bd ${c||''}">${esc(t)}</span>`;
 const fdt=ts=>new Date(ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
 const base=()=>({ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama});
+const canE=x=>U.role==='admin'||(x.uid===auth.currentUser.uid&&Date.now()-x.ts<864e5);
 const dup=(n,r)=>S[n].some(x=>x.tanggal===today()&&x.ruangan===r);
 const dkey=r=>today()+'_'+r.replace(/[.#$\/\[\]]/g,'-');
 function lock(){const n=cur==='suhu'||cur==='qc'?cur:null;if(!n)return;const f=document.querySelector('form[data-f="'+n+'"]');if(!f||!f.elements.ruangan)return;
@@ -220,14 +221,14 @@ suhu:{f:()=>`<h3>Input Monitoring Suhu Ruangan</h3><form data-f="suhu" class="g"
   <label>Kelembaban (%)<input type="number" step="1" name="kelembaban" required></label>
   <button class="btn">Simpan</button></form><p id="sd" class="m"></p>`,
  l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><div class="cw"><canvas id="ch${i}"></canvas></div></div>`).join('')}</div><h3>Riwayat Suhu</h3>`+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],S.suhu.slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
-   return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`]}))+more('suhu',S.suhu.length)},
+   return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`:'-')]}))+more('suhu',S.suhu.length)},
 
 qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <label>Ruangan / Alat<select name="ruangan" id="qr">${sel(RUANG)}</select></label>
   <div id="cl">${cl(RUANG[0])}</div>
   <label>Catatan<textarea name="catatan" maxlength="300" rows="3"></textarea></label>
   <button class="btn">Simpan</button></form>`,
- l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`]))+more('qc',S.qc.length)},
+ l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`:'-')]))+more('qc',S.qc.length)},
 
 pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (Nama)<input name="peminjam" required maxlength="60"></label>
@@ -247,7 +248,7 @@ operan:{f(){
   <label>Catatan / kendala<textarea name="catatan" rows="3" maxlength="500"></textarea></label>
   <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form>`},
- l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`]))+more('operan',S.operan.length)},
+ l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,(canE(x)?`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`:'-')]))+more('operan',S.operan.length)},
 lap:{f:()=>`<h3>Rekap Bulanan</h3><div class="g"><label>Bulan<input type="month" id="bl" value="${today().slice(0,7)}"></label><button class="btn" data-a="xl">⬇ Ekspor Excel</button><button class="btn" style="background:var(--o)" data-a="pdfr">⬇ PDF Rekap</button></div>`,
  l(){const m=($('#bl')||{}).value||today().slice(0,7),j=S.jadwal.filter(x=>x.tanggal.startsWith(m)),q=S.qc.filter(x=>x.tanggal.startsWith(m)),s=S.suhu.filter(x=>x.tanggal.startsWith(m)),c={};
   const bad=s.filter(x=>{const d=STD[x.ruangan];return d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])}).length;
@@ -297,7 +298,7 @@ async editj(d){const r=d.rencana.trim();if(!r||r.length>20)throw Error('Pemeriks
   await db.ref('jadwal/'+d.id).update({tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,wa:null});audit('ubah','jadwal',d.id,descr('jadwal',S.jadwal.find(i=>i.id===d.id))+' | '+diff(S.jadwal.find(i=>i.id===d.id),{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r}),strip(S.jadwal.find(i=>i.id===d.id)));de.close()},
 async set(){const rows=[...document.querySelectorAll('.rw')].map(r=>({nama:r.querySelector('.rn').value.trim(),a:[0,1,2,3].map(i=>parseFloat(r.querySelector('.a'+i).value)),cek:r.querySelector('.rc').value.split('\n').map(x=>x.trim()).filter(Boolean)}));
   if(!rows.length)throw Error('Minimal satu ruangan');if(new Set(rows.map(r=>r.nama)).size<rows.length)throw Error('Nama ruangan harus unik');
-  const o={};rows.forEach((r,i)=>{if(!r.nama||r.a.some(isNaN)||r.a[0]>=r.a[1]||r.a[2]>=r.a[3])throw Error('Periksa nama dan batas (min < maks): '+(r.nama||'baris '+(i+1)));
+  const o={};rows.forEach((r,i)=>{if(r.nama&&!/^[A-Za-z0-9 _()&+-]{1,30}$/.test(r.nama))throw Error('Nama ruangan hanya boleh huruf, angka, spasi dan _ ( ) & + - : '+r.nama);if(!r.nama||r.a.some(isNaN)||r.a[0]>=r.a[1]||r.a[2]>=r.a[3])throw Error('Periksa nama dan batas (min < maks): '+(r.nama||'baris '+(i+1)));
     if(!r.cek.length||r.cek.length>10||r.cek.join('|').length>800)throw Error('Checklist 1-10 item: '+r.nama);o['r'+i]={nama:r.nama,smin:r.a[0],smax:r.a[1],hmin:r.a[2],hmax:r.a[3],cek:r.cek.join('|'),urut:i}});
   await db.ref('pengaturan/ruangan').set(o);audit('ubah','pengaturan','ruangan','Pengaturan ruangan & checklist diperbarui ('+rows.length+' ruangan: '+rows.map(r=>r.nama).join(', ')+')')},
 async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(firebase.app().options,'sec');
@@ -333,7 +334,7 @@ function xl(){const m=$('#bl').value,wb=XLSX.utils.book_new(),A=(n,a)=>XLSX.util
   A('Peminjaman',S.pinjam.filter(x=>dt(x).startsWith(m)).map(x=>({Pinjam:fdt(x.ts),Peminjam:x.peminjam,NIK:x.nik,Unit:x.unit,Petugas:x.petugas,Status:x.status,Pengembali:x.pengembali||'',Penerima:x.penerima||''})));
   A('Operan',S.operan.filter(x=>x.tanggal.startsWith(m)).map(x=>({Tanggal:x.tanggal,Shift:x.shift,PJ:x.pj,Ke:x.ke,Jadwal:x.jadwal,Catatan:x.catatan})));
   XLSX.writeFile(wb,`BantuIN_Rekap_${m}.xlsx`)}
-const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['ruangan','Ruangan','select',RUANG],['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
+const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
 pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text']]},
 operan:{t:'Edit Operan Dinas',f:[['shift','Shift','select',['Pagi','Siang','Malam']],['pj','Penanggung Jawab','text'],['ke','Diserahkan ke','text'],['catatan','Catatan','text']]}};
@@ -342,7 +343,6 @@ async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
    html:c.f.map(([k,l,ty,o])=>`<label style="text-align:left;margin-top:10px">${l}${ty==='select'?`<select id="e_${k}">${o.map(v=>`<option${v===x[k]?' selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input id="e_${k}" type="${ty}"${ty==='number'?' step="0.1"':''} value="${esc(x[k]??'')}">`}</label>`).join(''),
    preConfirm:()=>{const v=Object.fromEntries(c.f.map(([k,,ty])=>{const a=document.getElementById('e_'+k).value.trim();return[k,ty==='number'?parseFloat(a):a]}));
     if(n==='suhu'&&(!(v.suhu>=0&&v.suhu<=60)||!(v.kelembaban>=0&&v.kelembaban<=100)))return Swal.showValidationMessage('Suhu 0-60 °C, kelembaban 0-100 %');
-    if(n==='suhu'&&v.ruangan!==x.ruangan&&S.suhu.some(i=>i.id!==id&&i.tanggal===x.tanggal&&i.ruangan===v.ruangan))return Swal.showValidationMessage('Suhu '+v.ruangan+' pada tanggal itu sudah ada');
     if(n==='pinjam'&&!/^[0-9]{8,20}$/.test(v.nik))return Swal.showValidationMessage('NIK 8-20 digit angka');
     if(n==='operan'&&(!v.pj||!v.ke))return Swal.showValidationMessage('PJ dan penerima wajib diisi');
     return v}});
