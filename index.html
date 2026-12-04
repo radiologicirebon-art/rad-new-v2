@@ -95,6 +95,80 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 #tvx{position:absolute;right:1.5vw;bottom:1.2vh;opacity:.12;border:0;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}#tvx:hover{opacity:1}
 @media(max-width:768px){.dt{display:none}}
 
+/* ---- v2.4 Dashboard Laporan Harian ---- */
+.lh{display:grid;gap:20px;min-width:0}
+.lh-hero{position:relative;overflow:hidden;border-radius:24px;padding:30px 34px;color:#fff;background:radial-gradient(circle at 88% -10%,#f5832066 0,transparent 42%),radial-gradient(circle at 10% 120%,#ffffff1f 0,transparent 40%),linear-gradient(135deg,#0a3d3e 0%,#119c9f 100%);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;box-shadow:0 22px 44px #119c9f33}
+.lh-hero small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.lh-hero h2{margin:8px 0 10px;font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.1}
+.lh-dt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.lh-pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#ffffff26}
+.lh-pill.ok{background:#10b9813d}.lh-pill.pv{background:#f5832055}
+.lh-hs{text-align:right}.lh-hs b{display:block;font-size:54px;font-weight:900;line-height:1;letter-spacing:-2px}
+.lh-hs>span{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.lh-hs small{display:inline;letter-spacing:0;text-transform:none;font-weight:600;font-size:11px}
+.lh-nav{position:sticky;top:0;z-index:6;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:-10px 0;background:linear-gradient(var(--bg) 78%,#f8fafc00);scrollbar-width:none}
+.lh-nav::-webkit-scrollbar{display:none}
+.lh-nc{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;border:1px solid var(--b);background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap}
+.lh-nc b{display:grid;place-items:center;width:20px;height:20px;border-radius:99px;background:var(--t);color:#fff;font-size:10px}
+.lh-nc i{color:var(--t)}.lh-nc:hover{border-color:var(--t);color:var(--t);transform:translateY(-1px)}
+.lh-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;scroll-margin-top:70px}
+.lh-k{position:relative;overflow:hidden;background:#fff;border:1px solid var(--b);border-radius:18px;padding:18px;box-shadow:0 8px 24px #0f172a0d;display:grid;gap:6px}
+.lh-k::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--c)}
+.lh-kt{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
+.lh-kt i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:14px;background:var(--cb);color:var(--c)}
+.lh-k>b{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.lh-kf{min-height:20px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lh-kf small{font-size:11px;color:var(--m);font-weight:600}
+.lh-d{display:inline-block;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:800;background:#f1f5f9;color:#64748b}
+.lh-d.up{background:#ecfdf5;color:#059669}.lh-d.dn{background:#fff7ed;color:#c4640f}
+.lh-hs .lh-d{background:#ffffff2e;color:#fff}
+.lh-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:14px}
+.lh-in{display:flex;gap:14px;padding:16px;border-radius:18px;background:#fff;border:1px solid var(--b);box-shadow:0 8px 24px #0f172a0a}
+.lh-in>span{flex-shrink:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--cb);color:var(--c);font-size:16px}
+.lh-in small{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}
+.lh-in p{margin:4px 0 0;font-size:13px;line-height:1.55;color:#334155}
+.lh-g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;min-width:0}
+.lh-g2>*{min-width:0}
+.lh-c{position:relative;width:100%}
+.lh-sec{scroll-margin-top:70px}
+.lh-sh{display:flex;align-items:center;gap:14px;margin:-24px -24px 20px;padding:18px 24px;border-bottom:1px solid var(--b);border-radius:24px 24px 0 0;background:linear-gradient(90deg,var(--cb),transparent 70%)}
+.lh-si{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--c);color:#fff;font-size:18px;box-shadow:0 8px 18px var(--cb)}
+.lh-sh b{display:block;font-size:17px;font-weight:900}.lh-sh small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#94a3b8}
+.lh-tt{margin-left:auto;font-size:34px;font-weight:900;letter-spacing:-1px;color:var(--c)}
+.lh-ms{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.lh-m{flex:1;min-width:112px;max-width:260px;background:#f8fafc;border:1px solid var(--b);border-radius:14px;padding:10px 14px}
+.lh-m span{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}.lh-m b{font-size:22px;font-weight:900}
+.lh-ck{margin-bottom:12px;display:flex;flex-wrap:wrap;gap:6px}.lh-ck:empty{display:none}
+.lh-t{margin:0 0 10px;font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8}
+.lh-note{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--m)}
+.lh-dtl{margin-top:18px;border-top:1px dashed var(--b);padding-top:6px}
+.lh-dtl summary{cursor:pointer;font-size:12px;font-weight:800;color:var(--t);padding:8px 0;list-style:none}
+.lh-dtl summary::before{content:'▸';display:inline-block;margin-right:8px;transition:.2s}.lh-dtl[open] summary::before{transform:rotate(90deg)}
+.lh-dtl summary::-webkit-details-marker{display:none}
+.lh-sec table td.lh-w{white-space:normal;min-width:240px;line-height:1.45}
+.lh-bar{height:8px;min-width:96px;background:#eef2f6;border-radius:99px;overflow:hidden}.lh-bar i{display:block;height:100%;border-radius:99px}
+.lh-fl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 12px}
+.lh-fc{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:99px;border:1px solid var(--b);background:#fff;color:#475569;font-size:11px;font-weight:800;cursor:pointer;transition:.2s}
+.lh-fc b{padding:1px 8px;border-radius:99px;background:#f1f5f9;font-size:10px}
+.lh-fc.on{background:var(--t);border-color:var(--t);color:#fff}.lh-fc.on b{background:#ffffff33}
+.lh-empty{text-align:center;padding:56px 24px;color:var(--m)}
+.lh-empty b{display:block;font-size:18px;color:var(--tx);margin-top:12px}.lh-empty p{max-width:420px;margin:8px auto 18px;line-height:1.7}
+.lh-ei{width:72px;height:72px;margin:0 auto;border-radius:22px;display:grid;place-items:center;background:#119c9f1a;color:var(--t);font-size:28px}
+.lh-ft{margin:4px 0 0;text-align:center;font-size:11px;color:#94a3b8}
+.lh-fm{display:grid;gap:14px}.lh-fm textarea{font:12px/1.5 Consolas,Menlo,monospace;resize:vertical;min-height:140px;text-transform:none}
+.lh-act{display:flex;flex-wrap:wrap;gap:10px}
+.lh-arc{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.lh-arc label{flex:1;min-width:220px}
+@media(max-width:768px){.lh-hero{padding:22px}.lh-hero h2{font-size:23px}.lh-hs{text-align:left}.lh-hs b{font-size:42px}.lh-sh{margin:-24px -24px 16px;padding:14px 18px}.lh-tt{font-size:26px}}
+@media print{
+ #sbar,.tbar,#ov,#np,.ph,#main>.card:not(#list),.lh-noprint,dialog{display:none!important}
+ html,body{background:#fff!important}
+ #app{display:block!important;height:auto!important;overflow:visible!important}
+ #wrap{display:block!important;overflow:visible!important}
+ #main{display:block!important;overflow:visible!important;height:auto!important;padding:0!important}
+ .lh-hero,.lh-k,.lh-in,.card,.lh-sh{box-shadow:none!important}
+ .lh-hero,.lh-k,.lh-in,.card{break-inside:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
 </style></head><body>
 
 <div id="login"><form class="lc" id="lf">
@@ -159,7 +233,7 @@ const ST=['Menunggu','Berlangsung','Selesai','Batal'],STC={Menunggu:'wt',Berlang
 const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])};
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.floor((Date.now()-ts)/36e5);return h<24?h+' jam':Math.floor(h/24)+' hari'};
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lap','fa-chart-column','Laporan','Laporan & Rekap','Rekap bulanan dan ekspor Excel'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lap','fa-chart-column','Laporan','Laporan & Rekap','Rekap bulanan dan ekspor Excel'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
 function toast(m,bad,info){Swal.fire({toast:true,position:'top-end',icon:bad?'error':info?'info':'success',title:m,showConfirmButton:false,timer:3200,timerProgressBar:true})}
@@ -263,7 +337,7 @@ usr:{f:()=>`<h3>Tambah Pengguna</h3><form data-f="usr" class="g">
 set:{f:()=>`<h3>Ruangan, Standar Suhu & Checklist QA/QC</h3><form data-f="set"><div id="rws" style="display:grid;gap:14px">${RUANG.map(r=>rw(r,STD[r],CEKR[r])).join('')}</div>
  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn s" style="background:var(--o);padding:12px 16px" data-a="addrow">+ Tambah Ruangan</button><button class="btn">Simpan Pengaturan</button></div></form>`,
  l:()=>`<h3>Catatan</h3><div class="m" style="padding:16px 20px;line-height:1.7">Perubahan berlaku untuk semua perangkat secara langsung. Setiap perubahan pengaturan tercatat di Jejak Audit. Data lama tidak ikut berubah, hanya standar dan checklist untuk input berikutnya.</div>`},
-aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">Semua modul${['jadwal','suhu','qc','pinjam','operan','users','pengaturan'].map(m=>`<option${fm===m?' selected':''}>${m}</option>`).join('')}</select></h3>`+
+aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">Semua modul${['jadwal','suhu','qc','pinjam','operan','laporan','users','pengaturan'].map(m=>`<option${fm===m?' selected':''}>${m}</option>`).join('')}</select></h3>`+
  tbl(['Waktu','Petugas','Aksi','Modul','Keterangan',''],AUD.filter(x=>!fm||x.modul===fm).slice(0,150).map(x=>[fdt(x.ts),esc(x.oleh),bd(x.aksi,x.aksi==='hapus'?'bad':x.aksi==='ubah'?'wt':'ok'),esc(x.modul),`<span style="white-space:normal;display:block;max-width:440px">${esc(x.ringkas)}</span>`,
   x.aksi==='hapus'&&x.sebelum&&DS[x.modul]?`<button class="btn s" data-a="pulih" data-id="${x.id}">Pulihkan</button>`:'']))}
 };
@@ -308,10 +382,10 @@ async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initialize
 // ---------- Render ----------
 function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
-  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'?' plain':''}" id="list"></div>`;
+  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -474,6 +548,262 @@ async function setSt(id,v){const x=S.jadwal.find(i=>i.id===id);if(!x)return;if(v
 let idle;const rst=()=>{clearTimeout(idle);if(auth.currentUser)idle=setTimeout(()=>{if(tvOn)return rst();auth.signOut();toast('Sesi berakhir karena tidak aktif',0,1)},18e5)};
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,rst,{passive:true}));
 
+
+// ---------- v2.4: Dashboard Laporan Harian ----------
+const LH=(()=>{
+const st={txt:'',arch:{},flt:'all'},MO=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'],
+ C={t:'#119c9f',o:'#f58320',p:'#8b5cf6',g:'#10b981',s:'#64748b',r:'#dc2626',b:'#2563eb'},KEEP=new Set(['CT','MRI','USG','IGD','MCU','PME','PMI','CTA','MRA','RM','P4','P3']);
+let CHL=[],Q=[];
+const SAMPLE=`LAPORAN HARIAN RADIOLOGI
+Hari/Tanggal Kamis, 3 Desember 2026
+
+A. PEMERIKSAAN RONTGEN
+Jumlah: 183
+Rincian:
+* P4: 153
+* P3: 14
+* Asuransi: 10
+* MCU: 6
+
+B. CT SCAN
+Jumlah: 29
+Distribusi:
+* Klinik : 15 (P4: 11 P3: 4| Ass: 0)
+* Ranap: 5 (P4: 3| P3: 1| Ass: 1)
+* IGD: 9 (P4: 7| P3: 2| Ass: 0)
+Rincian:
+* CT - SCAN HEAD: 14
+* CT - SCAN HEAD + KONTRAS : 1
+* CT - SCAN THORAX : 1
+* CT - SCAN UROLOGI TANPA KONTRAS CANGGIH : 3
+* CT - SCAN WHOLE ABDOMEN + KONTRAS : 5
+* CT CARDIAC (FOKUS ANGIOGRAFI + CALCIUM SCORE) DENGAN KONTRAS : 2
+* CT CARDIAC CALCIUM SCORE (NON KONTRAS) : 1
+* CTA : 2
+
+C. MRI
+Jumlah: 14
+Distribusi:
+* Klinik: 13 (P4: 12| P3: 1| Ass: 0)
+* Ranap: 0 (P4: 0| P3: 0| Ass: 0)
+* IGD: 0 (P4: 0 | P3: 0 | Ass: 0)
+* Luar: 1 (P4: 0 | P3: 1| Ass: 0)
+Rincian:
+* MRI CERVICAL : 2
+* MRI HEAD : 3
+* MRI HEAD + KONTRAS : 1
+* MRI HEAD + MRA : 1
+* MRI KNEE JOINT DEXTRA: 1
+* MRI LUMBOSACRAL: 2
+* MRI PELVIS/LOWER ABDOMEN : 2
+* MRI THORACOLUMBAL : 2
+
+D. USG
+Jumlah: 31
+Distribusi:
+* Klinik: 24 (P4: 19 P3: 5| Ass: 0)
+* Ranap: 4 (P4: 3| P3: 1| Ass: 0)
+* IGD: 3 (P4: 2| P3: 1| Ass: 0)
+* Luar: 0 (P4: 0 | P3: 0| Ass: 0)
+Rincian:
+* USG COLI : 1
+* USG LOWER ABDOMEN : 4
+* USG MAMMAE : 5
+* USG SOFT TISSUE : 2
+* USG TESTIS : 1
+* USG THYROID / LEHER : 1
+* USG UPPER ABDOMEN : 3
+* USG VASKULER : 3
+* USG WHOLE ABDOMEN : 11
+
+E. PEMERIKSAAN LAIN
+* Panoramic : 27 (P4: 25  P3: 1| Ass: 1)
+* C-Arm : 1 (P4: 0| P3: 0| Ass: 1)
+* Cathlab: - (P4: -| P3: 0 | Ass: 0)
+
+F. PELAYANAN KHUSUS
+* Laporan malam (21.00–07.00) : 24
+* Order IGD tidak terkirim: 0
+
+G. INDIKATOR MUTU
+1. Waktu Tunggu Hasil Pemeriksaan Radiologi Pada Kasus Cito ≤ 30 Menit: 100%
+2. Waktu Tunggu Hasil Pelaporan Expertise Radiologi Kritis ≤ 30 Menit: 100%
+3. Respontime Pemeriksaan Radiologi Pada Kasus Bedah ≤ 60 Menit: 100%
+4. Waktu Tunggu Upload Foto Pasien Dari IGD ≤ 10 Menit: 5 menit
+5. Waktu Tunggu Hasil Pelayanan Thorax Photo Dari Poliklinik Target ≤ 30 Menit: 27 menit
+6. Prosentase Keterlambatan Rontgen Thorax Photo Dari Poliklinik ≥ 30 Menit: 6,33%
+7. Waktu Tunggu Hasil Pemeriksaan USG Abdomen Dari Poliklinik Target ≤ 30 Menit: 25 menit
+8. Prosentase Keterlambatan Pemeriksaan USG Abdomen Dari Poliklinik ≥ 30 Menit: 8%
+9. Waktu Tunggu Hasil Pemeriksaan CT Scan Tanpa Kontras Target ≤ 120 Menit: 101 menit
+10. Waktu Tunggu Hasil Pemeriksaan MRI Tanpa Kontras Target ≤ 180 Menit: 150 menit
+11. Waktu Tunggu Upload Foto CT-Scan Tanpa Kontras ≤ 30 Menit: 100%
+12. Waktu Tunggu Upload Foto CT-Scan Dengan Kontras ≤ 60 Menit: 100%
+13. Waktu Tunggu Upload Foto MRI Tanpa Kontras ≤ 30 Menit: 100%
+14. Waktu Tunggu Upload Foto MRI Dengan Kontras ≤ 60 Menit: 100%
+15. Angka Kejadian Kesalahan Pemeriksaan Radiologi: 0 kejadian
+16. Kejadian Pasien Jatuh: 0 kejadian
+17. Kepatuhan Hand Hygiene / Cuci Tangan: 100%
+18. Kepatuhan Identifikasi Pasien: 100%
+19. Kepatuhan Penggunaan APD: 100%
+20. Kerusakan Alat Radiologi: 0%
+21. Angka Kejadian Kegagalan PME: 0 kejadian
+22. Angka Kejadian Kegagalan PMI: 0 kejadian
+23. Angka Kejadian Komplain Internal / Eksternal: 0 kejadian
+24. Waktu Tunggu Hasil Pemeriksaan Rontgen Panoramic Target ≤ 120 Menit: 90 menit
+25. Prosentase Keterlambatan Pemeriksaan Rontgen Panoramic ≥ 120 Menit: 8.7%
+
+H. REKAP INDIKATOR
+* Tercapai: 25
+* Total: 25
+* Capaian: 100%
+
+I. LAIN-LAIN
+* Keterlambatan karyawan: -`;
+const num=s=>{const m=String(s).replace(',','.').match(/\d+(\.\d+)?/);return m?+m[0]:0};
+const iso=t=>{const m=String(t).toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/),i=m?MO.indexOf(m[2]):-1;return i<0?null:m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')};
+const tc=s=>String(s).toLowerCase().replace(/[a-z0-9]+/g,w=>KEEP.has(w.toUpperCase())?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1));
+function ent(s){const m=s.match(/^(.+?)\s*:\s*([^()]*?)\s*(?:\((.*)\))?\s*$/);if(!m)return{n:s,v:0,raw:'',p4:0,p3:0,as:0};const g=k=>{const x=(m[3]||'').match(new RegExp(k+'\\s*:\\s*(-|\\d+)','i'));return x?num(x[1]):0};return{n:m[1].trim(),raw:m[2].trim(),v:num(m[2]),p4:g('P4'),p3:g('P3'),as:g('Ass')}}
+function parse(t){const R={tgl:'',S:{}};let c=null,m;
+ for(let l of t.split(/\r?\n/)){l=l.trim();if(!l)continue;
+  if(m=l.match(/^Hari\s*\/?\s*Tanggal\s*:?\s*(.+)$/i)){R.tgl=m[1];continue}
+  if(m=l.match(/^([A-I])\.\s+(.+)$/)){c=R.S[m[1]]={k:m[1],n:m[2],jml:null,d:[],r:[],mode:'r'};continue}
+  if(!c)continue;
+  if(c.k==='G'&&(m=l.match(/^(\d+)\.\s+(.+)$/))){const x=m[2],i=x.lastIndexOf(':'),ti=x.slice(0,i).trim(),va=x.slice(i+1).trim(),u=/%/.test(va)?'%':/menit/i.test(va)?'menit':/kejadian/i.test(va)?'kejadian':'',tg=u==='menit'?ti.match(/([≤≥])\s*(\d+)\s*menit/i):null;c.r.push({no:+m[1],n:ti,raw:va,v:num(va),u,op:tg?tg[1]:'',t:tg?+tg[2]:0});continue}
+  if(m=l.match(/^Jumlah\s*:\s*(.+)$/i)){c.jml=num(m[1]);continue}
+  if(/^Distribusi/i.test(l)){c.mode='d';continue}
+  if(/^Rincian/i.test(l)){c.mode='r';continue}
+  if(m=l.match(/^[*•\-]\s*(.+)$/))c[c.mode].push(ent(m[1]))}
+ return R}
+function stt(x){if(x.u==='menit'&&x.t)return(x.op==='≤'?x.v<=x.t:x.v>=x.t)?'ok':'bad';if(x.u==='kejadian')return x.v===0?'ok':'bad';if(x.u==='%')return /Keterlambatan|Kerusakan/i.test(x.n)?(x.v===0?'ok':'info'):x.v>=100?'ok':'info';return'info'}
+const SL={ok:['Tercapai','ok'],bad:['Tidak tercapai','bad'],info:['Pantau','wt']};
+const fmt=n=>new Intl.NumberFormat('id-ID').format(n),sum=a=>a.reduce((s,x)=>s+x.v,0);
+const pc=(v,t)=>t?(v/t*100).toFixed(1).replace('.',',')+'%':'–';
+const fdl=k=>new Date(k+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+const fdf=k=>new Date(k+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const T=(h,r,w=[])=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map((c,i)=>`<td${w.includes(i)?' class="lh-w"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const cw=(id,h)=>`<div class="lh-c" style="height:${h}px"><canvas id="${id}"></canvas></div>`,hh=n=>Math.max(190,n*32+64);
+const ck=(l,s,j)=>j==null?'':s===j?bd('✓ '+l+' = jumlah ('+s+')','ok'):bd('⚠ '+l+' '+s+' ≠ jumlah '+j,'bad');
+const ms=(l,v)=>`<div class="lh-m"><span>${esc(l)}</span><b>${v}</b></div>`;
+const dl=(v,p)=>`<span class="lh-d ${v>p?'up':v<p?'dn':'eq'}">${v>p?'▲ '+(v-p):v<p?'▼ '+(p-v):'● sama'}</span>`;
+const vl=S=>{const v=k=>S[k]&&S[k].jml||0,pn=S.E&&S.E.r.find(x=>/panoramic/i.test(x.n));return{A:v('A'),B:v('B'),C:v('C'),D:v('D'),P:pn?pn.v:0,T:v('A')+v('B')+v('C')+v('D')+(S.E?sum(S.E.r):0)}};
+const MD={A:['fa-x-ray',C.t],B:['fa-circle-notch',C.o],C:['fa-magnet',C.p],D:['fa-wave-square',C.g],E:['fa-layer-group',C.b],F:['fa-moon',C.s],G:['fa-award',C.t],H:['fa-clipboard-check',C.g],I:['fa-note-sticky',C.s]};
+const sec=(k,n,body,tot)=>{const m=MD[k]||['fa-folder',C.t];return `<section class="card lh-sec" id="lh-${k}" style="--c:${m[1]};--cb:${m[1]}1a"><div class="lh-sh"><span class="lh-si"><i class="fa-solid ${m[0]}"></i></span><div><b>${esc(tc(n))}</b><small>Bagian ${k}</small></div>${tot!=null?`<span class="lh-tt">${fmt(tot)}</span>`:''}</div>${body}</section>`};
+const panel=(t,b,x='')=>`<div class="card"${x}><h3>${t}</h3>${b}</div>`;
+
+// ----- grafik -----
+const LB={id:'lhlb',afterDatasetsDraw(c){const x=c.ctx,h=c.options.indexAxis==='y',s=c.options.scales.x.stacked;x.save();x.font='700 11px Inter,Arial,sans-serif';c.data.datasets.forEach((d,i)=>c.getDatasetMeta(i).data.forEach((b,j)=>{const v=d.data[j];if(v==null||(s&&!v))return;if(s){const p=b.getCenterPoint();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(v,p.x,p.y)}else{x.fillStyle='#334155';x.textAlign=h?'left':'center';x.textBaseline=h?'middle':'bottom';x.fillText(v,h?b.x+5:b.x,h?b.y:b.y-4)}}));x.restore()}};
+const CTR={id:'lhct',afterDraw(c){const t=c.options.ctr,m=t&&c.getDatasetMeta(0).data[0];if(!m)return;const x=c.ctx;x.save();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1e293b';x.font='900 26px Inter,Arial,sans-serif';x.fillText(t.v,m.x,m.y-6);x.font='700 10px Inter,Arial,sans-serif';x.fillStyle='#94a3b8';x.fillText(t.l,m.x,m.y+16);x.restore()}};
+const FT={family:'Inter, Arial, sans-serif',size:11};
+function ch(id,lab,ds,o={}){const e=document.getElementById(id);if(!e)return;
+ const ax=k=>k==='c'?{stacked:!!o.s,grid:{display:false},border:{display:false},ticks:{autoSkip:false,callback(v){const s=String(this.getLabelForValue(v));return s.length>30?s.slice(0,29)+'…':s}}}:{stacked:!!o.s,beginAtZero:true,grace:o.h||o.max?0:'14%',grid:{color:'#eef2f6'},border:{display:false},...(o.max?{max:o.max}:{}),...(o.sm?{suggestedMax:o.sm}:{})};
+ CHL.push(new Chart(e,{type:'bar',plugins:[LB],data:{labels:lab,datasets:ds.map(d=>({borderRadius:o.s?3:6,borderSkipped:false,maxBarThickness:o.s?30:26,...d}))},options:{indexAxis:o.h?'y':'x',responsive:true,maintainAspectRatio:false,animation:false,color:'#64748b',font:FT,layout:{padding:{right:o.h?30:0,top:o.h?0:18}},plugins:{legend:{display:ds.length>1,position:'top',align:'end',labels:{boxWidth:10,usePointStyle:true,font:{size:11,weight:'600'}}},tooltip:{callbacks:o.tt?{title:i=>o.tt[i[0].dataIndex]}:{}}},scales:{x:ax(o.h?'v':'c'),y:ax(o.h?'c':'v')}}}))}
+function dn(id,lab,data,cols,ctr){const e=document.getElementById(id);if(!e)return;const tot=data.reduce((a,b)=>a+b,0);
+ CHL.push(new Chart(e,{type:'doughnut',plugins:[CTR],data:{labels:lab,datasets:[{data,backgroundColor:cols,borderWidth:3,borderColor:'#fff',hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,animation:false,cutout:'68%',ctr,color:'#64748b',font:FT,plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true,padding:14,font:{size:11,weight:'600'}}},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.parsed+' ('+pc(c.parsed,tot)+')'}}}}}))}
+const one=(a,c)=>[{label:'Jumlah',data:a.map(x=>x.v),backgroundColor:c||C.t}];
+const three=a=>[{label:'P4',data:a.map(x=>x.p4),backgroundColor:C.t},{label:'P3',data:a.map(x=>x.p3),backgroundColor:C.o},{label:'Asuransi',data:a.map(x=>x.as),backgroundColor:C.p}];
+const dtab=(a,tot)=>T(['Asal','Jumlah','P4','P3','Asuransi','% dari total','Cek'],a.map(x=>[esc(tc(x.n)),x.v,x.p4,x.p3,x.as,pc(x.v,tot),x.v===x.p4+x.p3+x.as?bd('✓','ok'):bd('⚠ '+(x.p4+x.p3+x.as),'bad')]));
+const rtab=(a,tot)=>T(['Pemeriksaan','Jumlah','% dari total'],a.map(x=>[esc(tc(x.n)),x.v,pc(x.v,tot)]),[0]);
+const prev=d=>{const k=Object.keys(st.arch).filter(x=>d&&x<d).sort().pop();return k?{d:k,v:vl(parse(st.arch[k].teks).S)}:null};
+
+// ----- tampilan -----
+function empty(msg){return `<div class="card lh-empty"><div class="lh-ei"><i class="fa-solid fa-file-medical"></i></div><b>${msg||'Belum ada laporan yang ditampilkan'}</b><p>Tempel teks laporan harian pada formulir di atas lalu tekan <b>Tampilkan Dashboard</b>, atau pilih laporan dari arsip.</p><button class="btn s" data-lh="sample" style="padding:10px 16px">Muat contoh laporan</button></div>`}
+function view(){Q=[];const t=st.txt.trim();if(!t)return empty();
+ const R=parse(t),S=R.S;if(!Object.keys(S).length)return empty('Format laporan tidak terbaca');
+ const d=iso(R.tgl||''),pv=prev(d),P=pv&&pv.v,V0=vl(S),sv=d&&st.arch[d]&&st.arch[d].teks.trim()===t?st.arch[d]:null,
+  hv=n=>S.H&&S.H.r.find(x=>new RegExp(n,'i').test(x.n)),o=[];
+ const vol=[['Rontgen',V0.A],['CT Scan',V0.B],['MRI',V0.C],['USG',V0.D],...(S.E?S.E.r.map(x=>[tc(x.n),x.v]):[])],tv=vol.reduce((s,x)=>s+x[1],0);
+ // hero
+ o.push(`<header class="lh-hero"><div><small>RS Mitra Plumbon · Instalasi Radiologi</small><h2>Laporan Harian Pelayanan</h2><div class="lh-dt"><i class="fa-regular fa-calendar"></i>${esc(R.tgl||'Tanggal tidak terbaca')}</div><span class="lh-pill ${sv?'ok':'pv'}"><i class="fa-solid ${sv?'fa-circle-check':'fa-eye'}"></i>${sv?'Tersimpan di arsip · '+esc(sv.oleh)+' · '+fdt(sv.ts):'Pratinjau · belum disimpan di arsip'}</span></div><div class="lh-hs"><b>${fmt(V0.T)}</b><span>Total pemeriksaan</span>${P?`<div style="margin-top:8px">${dl(V0.T,P.T)} <small>vs ${esc(fdl(pv.d))}</small></div>`:''}</div></header>`);
+ // nav
+ o.push(`<nav class="lh-nav lh-noprint"><button class="lh-nc" data-lh="go" data-id="lh-sum"><i class="fa-solid fa-gauge-high"></i>Ringkasan</button>${Object.values(S).map(c=>`<button class="lh-nc" data-lh="go" data-id="lh-${c.k}"><b>${c.k}</b>${esc(c.k==='A'?tc(c.n).replace(/^Pemeriksaan /,''):tc(c.n))}</button>`).join('')}<button class="lh-nc" data-lh="go" data-id="lh-tr"><i class="fa-solid fa-chart-line"></i>Tren</button></nav>`);
+ // KPI
+ const kp=(l,v,ic,c,cu,ol,sub)=>`<div class="lh-k" style="--c:${c};--cb:${c}1a"><div class="lh-kt"><span>${l}</span><i class="fa-solid ${ic}"></i></div><b>${v}</b><div class="lh-kf">${P&&ol!=null?dl(cu,ol)+' <small>vs '+esc(fdl(pv.d))+'</small>':'<small>'+(sub||'&nbsp;')+'</small>'}</div></div>`;
+ const hc=hv('capaian'),ht=hv('tercapai'),hb=hv('total');
+ o.push(`<div id="lh-sum" class="lh-kg">${kp('Rontgen',fmt(V0.A),'fa-x-ray',C.t,V0.A,P&&P.A)}${kp('CT Scan',fmt(V0.B),'fa-circle-notch',C.o,V0.B,P&&P.B)}${kp('MRI',fmt(V0.C),'fa-magnet',C.p,V0.C,P&&P.C)}${kp('USG',fmt(V0.D),'fa-wave-square',C.g,V0.D,P&&P.D)}${kp('Panoramic',fmt(V0.P),'fa-tooth',C.b,V0.P,P&&P.P)}${kp('Capaian mutu',hc?esc(hc.raw):'–','fa-award',C.t,0,null,ht&&hb?ht.v+' dari '+hb.v+' indikator tercapai':'')}</div>`);
+ // sorotan otomatis
+ const ins=[],topx=(k,l)=>{const a=S[k]&&[...S[k].r].sort((x,y)=>y.v-x.v)[0];return a&&a.v?l+': '+esc(tc(a.n))+' ('+a.v+')':null};
+ if(tv){const m=[...vol].sort((a,b)=>b[1]-a[1])[0];ins.push(['fa-chart-simple',C.t,'Volume layanan',`${esc(m[0])} terbanyak: <b>${fmt(m[1])}</b> pemeriksaan (${pc(m[1],tv)} dari ${fmt(tv)}).`])}
+ const tx=[topx('B','CT'),topx('C','MRI'),topx('D','USG')].filter(Boolean);if(tx.length)ins.push(['fa-microscope',C.p,'Pemeriksaan terbanyak',tx.join('<br>')]);
+ const as={};['B','C','D'].forEach(k=>S[k]&&S[k].d.forEach(x=>as[tc(x.n)]=(as[tc(x.n)]||0)+x.v));const ak=Object.entries(as).sort((a,b)=>b[1]-a[1]),at=ak.reduce((s,x)=>s+x[1],0);
+ if(at&&ak[0][1])ins.push(['fa-hospital-user',C.o,'Asal pasien CT, MRI, USG',`${esc(ak[0][0])} terbanyak: <b>${ak[0][1]}</b> pasien (${pc(ak[0][1],at)}).`]);
+ if(S.G){const g=S.G.r,n=f=>g.filter(x=>stt(x)===f),b=[...n('bad'),...n('info')];ins.push(['fa-award',b.length?C.o:C.g,'Indikator mutu',b.length?`<b>${n('ok').length}</b> dari ${g.length} indikator tercapai. Perlu perhatian: ${b.map(x=>'#'+x.no).join(', ')}.`:`Seluruh <b>${g.length}</b> indikator tercapai.`])}
+ if(ins.length)o.push(`<div class="lh-ins">${ins.slice(0,4).map(x=>`<div class="lh-in" style="--c:${x[1]};--cb:${x[1]}1a"><span><i class="fa-solid ${x[0]}"></i></span><div><small>${x[2]}</small><p>${x[3]}</p></div></div>`).join('')}</div>`);
+ // volume + penjamin
+ const pay={P4:0,P3:0,Asuransi:0,MCU:0};
+ if(S.A)S.A.r.forEach(x=>{const n=x.n.trim().toLowerCase();if(n==='p4')pay.P4+=x.v;else if(n==='p3')pay.P3+=x.v;else if(/^ass|asuransi/.test(n))pay.Asuransi+=x.v;else if(/mcu/.test(n))pay.MCU+=x.v});
+ ['B','C','D'].forEach(k=>S[k]&&S[k].d.forEach(x=>{pay.P4+=x.p4;pay.P3+=x.p3;pay.Asuransi+=x.as}));if(S.E)S.E.r.forEach(x=>{pay.P4+=x.p4;pay.P3+=x.p3;pay.Asuransi+=x.as});
+ const pt=pay.P4+pay.P3+pay.Asuransi+pay.MCU,vf=vol.filter(x=>x[1]>0);
+ o.push(`<div class="lh-g2">${panel('Volume pelayanan per modalitas',cw('lh-vol',hh(vf.length)))}${pt?panel('Komposisi penjamin',cw('lh-pay',Math.max(260,hh(vf.length)))+`<p class="lh-note">${pt===tv?'Total penjamin sama dengan total pemeriksaan ('+fmt(tv)+').':'Total penjamin '+fmt(pt)+' berbeda dari total pemeriksaan '+fmt(tv)+'; periksa kelengkapan rincian.'}</p>`):''}</div>`);
+ Q.push(()=>{ch('lh-vol',vf.map(x=>x[0]),[{label:'Jumlah',data:vf.map(x=>x[1]),backgroundColor:vf.map((_,i)=>[C.t,C.o,C.p,C.g,C.b,C.s][i%6])}],{h:1});const pk=Object.entries(pay).filter(x=>x[1]>0);dn('lh-pay',pk.map(x=>x[0]),pk.map(x=>x[1]),pk.map(x=>({P4:C.t,P3:C.o,Asuransi:C.p,MCU:C.g}[x[0]])),{v:fmt(pt),l:'PEMERIKSAAN'})});
+ // A
+ if(S.A){const c=S.A;o.push(sec('A',c.n,`<div class="lh-ms">${ms('Jumlah',fmt(c.jml||0))}</div><div class="lh-ck">${ck('Σ rincian',sum(c.r),c.jml)}</div><div class="lh-g2"><div><p class="lh-t">Rincian per penjamin</p>${cw('lh-rA',hh(c.r.length))}</div><div>${rtab(c.r,c.jml)}</div></div>`,c.jml));Q.push(()=>ch('lh-rA',c.r.map(x=>tc(x.n)),one(c.r),{h:1}))}
+ // B C D
+ ['B','C','D'].forEach(k=>{const c=S[k];if(!c)return;const rs=[...c.r].sort((a,b)=>b.v-a.v);
+  o.push(sec(k,c.n,`<div class="lh-ms">${ms('Jumlah',fmt(c.jml||0))}${c.d.map(x=>ms(tc(x.n),x.v)).join('')}</div><div class="lh-ck">${ck('Σ distribusi',sum(c.d),c.jml)}${ck('Σ rincian',sum(c.r),c.jml)}</div><div class="lh-g2"><div><p class="lh-t">Distribusi asal pasien (P4, P3, Asuransi)</p>${cw('lh-d'+k,hh(c.d.length))}</div><div><p class="lh-t">Rincian pemeriksaan</p>${cw('lh-r'+k,hh(rs.length))}</div></div><details class="lh-dtl"><summary>Tabel data lengkap</summary><div class="lh-g2"><div>${dtab(c.d,c.jml)}</div><div>${rtab(rs,c.jml)}</div></div></details>`,c.jml));
+  Q.push(()=>{ch('lh-d'+k,c.d.map(x=>tc(x.n)),three(c.d),{h:1,s:1});ch('lh-r'+k,rs.map(x=>tc(x.n)),one(rs),{h:1})})});
+ // E
+ if(S.E){const c=S.E;o.push(sec('E',c.n,`<div class="lh-g2"><div><p class="lh-t">Jumlah per pemeriksaan (P4, P3, Asuransi)</p>${cw('lh-rE',hh(c.r.length))}</div><div>${dtab(c.r,sum(c.r))}</div></div>`,sum(c.r)));Q.push(()=>ch('lh-rE',c.r.map(x=>tc(x.n)),three(c.r),{h:1,s:1}))}
+ // F
+ if(S.F){const c=S.F;o.push(sec('F',c.n,`<div class="lh-g2"><div>${cw('lh-rF',150+c.r.length*24)}</div><div>${T(['Layanan','Jumlah'],c.r.map(x=>[esc(tc(x.n)),x.v]),[0])}</div></div>`));Q.push(()=>ch('lh-rF',c.r.map(x=>tc(x.n)),one(c.r,C.o),{h:1,sm:1}))}
+ // G
+ if(S.G){const c=S.G,m=c.r.filter(x=>x.u==='menit'&&x.t),p=c.r.filter(x=>x.u==='%'),k=c.r.filter(x=>x.u==='kejadian'),n=f=>c.r.filter(x=>stt(x)===f).length,
+   fl=c.r.filter(x=>st.flt==='all'||stt(x)===st.flt),
+   bar=x=>{const s=stt(x);if(x.u==='menit'&&x.t)return `<div class="lh-bar"><i style="width:${Math.min(100,x.v/x.t*100)}%;background:${s==='ok'?C.t:C.r}"></i></div>`;if(x.u==='%')return `<div class="lh-bar"><i style="width:${Math.min(100,x.v)}%;background:${s==='ok'?C.t:C.o}"></i></div>`;return '<span class="m">–</span>'},
+   fc=(v,l,c2)=>`<button class="lh-fc${st.flt===v?' on':''}" data-lh="flt" data-v="${v}">${l} <b>${c2}</b></button>`;
+  o.push(sec('G',c.n,`<div class="lh-ms">${ms('Jumlah indikator',c.r.length)}${ms('Tercapai',n('ok'))}${ms('Tidak tercapai',n('bad'))}${ms('Dipantau',n('info'))}</div><p class="lh-note" style="margin:0 0 16px">Status dihitung dari target menit pada judul indikator dan jumlah kejadian. Indikator persen tanpa target tertulis ditandai Pantau jika di bawah 100% atau berupa keterlambatan.</p><div class="lh-g2"><div><p class="lh-t">Ringkasan status</p>${cw('lh-gs',260)}</div><div><p class="lh-t">Waktu tunggu: hasil dan target (menit)</p>${cw('lh-gm',260)}</div></div><div class="lh-g2" style="margin-top:20px"><div><p class="lh-t">Indikator persen (%)</p>${cw('lh-gp',260)}</div><div><p class="lh-t">Angka kejadian</p>${cw('lh-gk',260)}</div></div><div class="lh-fl lh-noprint">${fc('all','Semua',c.r.length)}${fc('ok','Tercapai',n('ok'))}${fc('bad','Tidak tercapai',n('bad'))}${fc('info','Pantau',n('info'))}</div>${T(['No','Indikator','Target','Hasil','Capaian','Status'],fl.map(x=>[x.no,esc(x.n),x.t?x.op+' '+x.t+' menit':'–',`<b>${esc(x.raw)}</b>`,bar(x),bd(SL[stt(x)][0],SL[stt(x)][1])]),[1])}`,null));
+  Q.push(()=>{dn('lh-gs',['Tercapai','Tidak tercapai','Pantau'],[n('ok'),n('bad'),n('info')],[C.g,C.r,C.o],{v:n('ok')+'/'+c.r.length,l:'TERCAPAI'});
+   ch('lh-gm',m.map(x=>'#'+x.no),[{label:'Hasil (menit)',data:m.map(x=>x.v),backgroundColor:m.map(x=>stt(x)==='ok'?C.t:C.r)},{label:'Target maksimal (menit)',data:m.map(x=>x.t),backgroundColor:'#fbc58a'}],{tt:m.map(x=>x.n)});
+   ch('lh-gp',p.map(x=>'#'+x.no),[{label:'Persen',data:p.map(x=>x.v),backgroundColor:p.map(x=>stt(x)==='ok'?C.t:C.o)}],{tt:p.map(x=>x.n),max:100});
+   ch('lh-gk',k.map(x=>'#'+x.no),[{label:'Kejadian',data:k.map(x=>x.v),backgroundColor:k.map(x=>x.v?C.r:C.t)}],{tt:k.map(x=>x.n),sm:1})})}
+ // H
+ if(S.H){const c=S.H;o.push(sec('H',c.n,`<div class="lh-g2"><div><div class="lh-ms">${ms('Tercapai',ht?ht.v:'–')}${ms('Total',hb?hb.v:'–')}${ms('Capaian',hc?esc(hc.raw):'–')}</div><p class="lh-note">Rekap resmi sesuai isi laporan. Status per indikator pada Bagian G dihitung ulang oleh dashboard dari target yang tertulis.</p></div><div>${cw('lh-rH',210)}</div></div>`));Q.push(()=>{const a=ht?ht.v:0,b=hb?hb.v:0;dn('lh-rH',['Tercapai','Belum tercapai'],[a,Math.max(0,b-a)],[C.g,'#e2e8f0'],{v:hc?hc.raw:pc(a,b),l:'CAPAIAN'})})}
+ if(S.I)o.push(sec('I',S.I.n,T(['Keterangan','Isi'],S.I.r.map(x=>[esc(tc(x.n)),esc(x.raw||'–')]),[0])));
+ // tren
+ const ks=Object.keys(st.arch).sort().slice(-14),tr=ks.length>1?ks.map(k=>[k,vl(parse(st.arch[k].teks).S)]):null;
+ o.push(`<section class="card lh-sec" id="lh-tr" style="--c:${C.t};--cb:${C.t}1a"><div class="lh-sh"><span class="lh-si"><i class="fa-solid fa-chart-line"></i></span><div><b>Tren Harian</b><small>${tr?ks.length+' laporan tersimpan terakhir':'Dari arsip laporan'}</small></div></div>${tr?cw('lh-trc',320):`<p class="lh-note">Simpan laporan setiap hari ke arsip. Tren muncul setelah minimal dua laporan tersimpan.</p>`}</section>`);
+ if(tr)Q.push(()=>{const l=tr.map(x=>x[0].slice(5).split('-').reverse().join('/')),ln=(k,lb,c2,w)=>({label:lb,data:tr.map(x=>x[1][k]),borderColor:c2,backgroundColor:c2,tension:.3,borderWidth:w||2,pointRadius:3,pointHoverRadius:5}),e=document.getElementById('lh-trc');if(!e)return;
+  CHL.push(new Chart(e,{type:'line',data:{labels:l,datasets:[ln('T','Total',C.s,3),ln('A','Rontgen',C.t),ln('B','CT Scan',C.o),ln('C','MRI',C.p),ln('D','USG',C.g)]},options:{responsive:true,maintainAspectRatio:false,animation:false,color:'#64748b',font:FT,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10,usePointStyle:true,font:{size:11,weight:'600'}}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#eef2f6'},border:{display:false}}}}}))});
+ o.push(`<p class="lh-ft lh-noprint">Dashboard dibuat otomatis dari teks laporan. Angka mengikuti isi laporan; ikon ⚠ menandai rincian yang tidak sama dengan jumlah.</p>`);
+ return `<div class="lh">${o.join('')}</div>`}
+function draw(){CHL.forEach(c=>c.destroy());CHL=[];if(!window.Chart)return;Q.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+
+// ----- formulir & arsip -----
+const opts=()=>'<option value="">— Pilih tanggal laporan —</option>'+Object.keys(st.arch).sort().reverse().map(k=>`<option value="${k}">${esc(fdf(k))}</option>`).join('');
+function form(){return `<h3>Input Laporan Harian</h3><div class="lh-fm"><label>Tempel teks laporan harian<textarea id="lht" rows="8" spellcheck="false" placeholder="LAPORAN HARIAN RADIOLOGI&#10;Hari/Tanggal Kamis, 3 Desember 2026&#10;&#10;A. PEMERIKSAAN RONTGEN&#10;Jumlah: ...">${esc(st.txt)}</textarea></label>
+<div class="lh-act"><button type="button" class="btn" data-lh="show"><i class="fa-solid fa-chart-pie"></i> Tampilkan Dashboard</button><button type="button" class="btn" style="background:var(--o)" data-lh="save"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Arsip</button><button type="button" class="btn" style="background:#475569" data-lh="print"><i class="fa-solid fa-print"></i> Cetak / PDF</button><button type="button" class="btn s" style="background:#94a3b8;padding:12px 14px" data-lh="sample">Contoh</button></div>
+<div class="lh-arc"><label>Arsip laporan tersimpan<select id="lha">${opts()}</select></label>${U.role==='admin'?'<button type="button" class="btn s" style="background:var(--bad);padding:12px 16px" data-lh="del"><i class="fa-solid fa-trash"></i> Hapus</button>':''}</div>
+<p class="m" style="margin:0;font-size:12px;line-height:1.6">Laporan tersimpan di server dan bisa dibuka dari perangkat mana pun oleh petugas terdaftar. Satu laporan per tanggal; pembuat atau admin dapat memperbaruinya.</p></div>`}
+async function save(){const t=($('#lht').value||'').trim();st.txt=t;const R=parse(t),d=iso(R.tgl||'');
+ if(!Object.keys(R.S).length)return toast('Format laporan tidak terbaca',1);
+ if(!d)return toast('Tanggal tidak terbaca. Pastikan ada baris “Hari/Tanggal Kamis, 3 Desember 2026”',1);
+ if(t.length<20||t.length>12000)return toast('Panjang laporan harus 20–12.000 karakter',1);
+ const ex=st.arch[d],me=auth.currentUser.uid;
+ try{if(ex){if(ex.uid!==me&&U.role!=='admin')return toast('Laporan '+d+' sudah dibuat oleh '+ex.oleh+'. Hanya pembuat atau admin yang dapat memperbarui.',1);
+   if(ex.teks===t){toast('Tidak ada perubahan',0,1);return list()}
+   if(!await ask('Laporan tanggal '+d+' sudah ada. Timpa dengan versi ini?'))return;
+   await db.ref('laporan/'+d).update({teks:t,upd:Date.now()});audit('ubah','laporan',d,'Laporan harian '+d+' diperbarui')}
+  else{await db.ref('laporan/'+d).set({tanggal:d,teks:t,...base()});audit('tambah','laporan',d,'Laporan harian '+d+' disimpan')}
+  toast('Laporan tersimpan ✓');list()}
+ catch(x){toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Pastikan Rules Firebase untuk node “laporan” sudah dipublikasikan.':'Gagal: '+x.message,1)}}
+async function del(){const k=($('#lha')||{}).value;if(!k)return toast('Pilih laporan di arsip terlebih dahulu',1);
+ if(!await ask('Hapus laporan tanggal '+k+' dari arsip?'))return;
+ try{await db.ref('laporan/'+k).remove();audit('hapus','laporan',k,'Laporan harian '+k+' dihapus');toast('Laporan dihapus')}catch(x){toast('Gagal: '+x.message,1)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!b||!U)return;const a=b.dataset.lh;
+ if(a==='show'){st.txt=($('#lht').value||'').trim();list()}
+ else if(a==='save')save();
+ else if(a==='del')del();
+ else if(a==='print')window.print();
+ else if(a==='sample'){st.txt=SAMPLE;const ta=$('#lht');if(ta)ta.value=SAMPLE;list()}
+ else if(a==='flt'){st.flt=b.dataset.v;list()}
+ else if(a==='go'){const el=document.getElementById(b.dataset.id);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}});
+document.addEventListener('change',e=>{if(e.target.id!=='lha')return;const r=st.arch[e.target.value];if(r){st.txt=r.teks;$('#lht').value=r.teks;list()}});
+return{form,view,draw,
+ set(v){st.arch=v||{};if(!st.txt){const k=Object.keys(st.arch).sort().pop();if(k){st.txt=st.arch[k].teks;const ta=$('#lht');if(ta&&!ta.value)ta.value=st.txt}}
+  if(cur==='lh'){const s=$('#lha');if(s)s.innerHTML=opts();list()}},
+ reset(){st.arch={};st.txt='';st.flt='all'}}})();
+Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
+
+
 // ---------- Sesi ----------
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
@@ -492,5 +822,6 @@ auth.onAuthStateChanged(async u=>{
   if(p.role==='admin'){const ur=db.ref('users');subs.push(ur);ur.on('value',s=>{USR=arr(s.val());list()})}
   const pr=db.ref('pengaturan/ruangan');subs.push(pr);pr.on('value',s=>{applyPG(s.val());if(U)go(cur)},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
+  LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(60);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
   go('dash')});
 </script></body></html>
