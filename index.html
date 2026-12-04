@@ -20,7 +20,7 @@ label{display:grid;gap:4px;font-size:10px;font-weight:900;text-transform:upperca
 input,select,textarea{font:inherit;font-size:13px;padding:12px;background:#f8fafc;border:2px solid var(--b);border-radius:12px;width:100%;color:var(--tx);outline:0;transition:.2s}
 input:focus,select:focus,textarea:focus{border-color:var(--t)}input[type=checkbox]{width:auto;accent-color:var(--t)}
 .ck{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--tx);font-size:13px;text-transform:none;letter-spacing:0}
-#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+#app{display:flex;height:var(--ah);overflow:hidden;zoom:var(--z)}
 #sbar{width:288px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;box-shadow:0 20px 50px #0002;flex-shrink:0;z-index:40;transition:transform .3s}
 .sh0{padding:24px;background:#0a0a0a;display:flex;justify-content:space-between;align-items:center}
 .sh0 h1{margin:0;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}.sh0 h1 i{color:var(--o);margin-right:8px}
@@ -72,9 +72,9 @@ td{padding:12px 16px;border-bottom:1px solid #f1f5f9;white-space:nowrap}tr:hover
 .warn .wi{width:36px;height:36px;border-radius:99px;background:var(--o);color:#fff;display:grid;place-items:center}.warn>div:nth-child(2){flex:1}
 .warn b{display:block;font-size:12px;color:#c4640f;text-transform:uppercase}.warn span{font-size:11px;color:#c2410c}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 #f5832044}50%{box-shadow:0 0 0 8px #f5832000}}
-#np{position:absolute;right:16px;top:64px;width:320px;max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--b);border-radius:16px;box-shadow:0 20px 50px #0003;z-index:30}
+#np{position:absolute;right:16px;top:64px;width:320px;max-height:calc(var(--ah)*.6);overflow:auto;background:#fff;border:1px solid var(--b);border-radius:16px;box-shadow:0 20px 50px #0003;z-index:30}
 #np div{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:12px}
-dialog{border:0;border-radius:20px;padding:28px;width:min(420px,94vw);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0008}
+dialog{border:0;border-radius:20px;padding:24px;width:min(400px,calc(var(--aw) - 24px));max-height:calc(var(--ah) - 40px);overflow:auto;zoom:var(--z);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0008}
 #ov{display:none;position:fixed;inset:0;background:#0008;z-index:35}#ov.show{display:block}
 @media(max-width:768px){#sbar{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}#sbar.open{transform:none}.mo{display:block}#main{padding:16px}.ph h2{font-size:22px}#who,.tl{display:none}}
 .dot{width:9px;height:9px;border-radius:99px;background:#10b981;display:inline-block}.dot.off{background:var(--bad)}
@@ -169,6 +169,13 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* ---- v2.5 Kunci tampilan 90% (otomatis di layar PC; HP tetap 100%) ---- */
+:root{--z:1;--ah:100dvh;--aw:100vw}
+.lc{zoom:var(--z)}
+.swal2-popup{zoom:var(--z)}
+.swal2-popup .swal2-html-container label{margin-top:8px}
+.rm-ov{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed #f5a45a;font-size:12px}
+@media print{#app{zoom:1!important}}
 </style></head><body>
 
 <div id="login"><form class="lc" id="lf">
@@ -210,7 +217,6 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyABv61os-pbi2Dht0Zu_y7YqQ0a6nwWcqk",authDomain:"radv2-a7c91.firebaseapp.com",
@@ -218,6 +224,11 @@ firebase.initializeApp({
   projectId:"radv2-a7c91",storageBucket:"radv2-a7c91.firebasestorage.app",
   messagingSenderId:"823332749827",appId:"1:823332749827:web:129a7c565ec3d82297c436"});
 const auth=firebase.auth(),db=firebase.database();
+// Skala tampilan: ubah 0.9 bila ingin ukuran lain (hanya aktif di layar > 768px). Browser sebaiknya di zoom 100%.
+const UIZ=.9;
+function fitZ(){const z=innerWidth>768&&window.CSS&&CSS.supports('zoom','1')?UIZ:1,r=document.documentElement.style;
+  r.setProperty('--z',z);r.setProperty('--ah',(innerHeight/z)+'px');r.setProperty('--aw',(innerWidth/z)+'px')}
+fitZ();addEventListener('resize',fitZ);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -233,7 +244,7 @@ const ST=['Menunggu','Berlangsung','Selesai','Batal'],STC={Menunggu:'wt',Berlang
 const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])};
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.floor((Date.now()-ts)/36e5);return h<24?h+' jam':Math.floor(h/24)+' hari'};
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lap','fa-chart-column','Laporan','Laporan & Rekap','Rekap bulanan dan ekspor Excel'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
 function toast(m,bad,info){Swal.fire({toast:true,position:'top-end',icon:bad?'error':info?'info':'success',title:m,showConfirmButton:false,timer:3200,timerProgressBar:true})}
@@ -310,9 +321,13 @@ pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Asal Unit Peminjam<input name="unit" required maxlength="60"></label>
   <label>Petugas Radiologi<input name="petugas" value="${esc(U.nama)}" required maxlength="60"></label>
   <button class="btn">Simpan Peminjaman</button></form>`,
- l:()=>`<h3>Riwayat Peminjaman</h3>`+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],S.pinjam.slice(0,LM.pinjam).map(x=>[fdt(x.ts),esc(x.peminjam),esc(x.nik),esc(x.unit),esc(x.petugas),
-   x.status==='Dipinjam'?bd('Dipinjam '+dur(x.ts),Date.now()-x.ts>SLA*36e5?'bad':'wt'):bd(x.status,'ok'),x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
-   `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,`<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`]))+more('pinjam',S.pinjam.length)},
+ l:()=>odl()+`<h3>Riwayat Peminjaman</h3>`+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],S.pinjam.slice(0,LM.pinjam).map(x=>{
+   const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5,ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
+   return [fdt(x.ts),esc(x.peminjam)+(x.lanjutDari?' <span class="bd pr">Lanjutan</span>':''),esc(x.nik),esc(x.unit),esc(x.petugas),
+   x.status==='Dipinjam'?bd((ov?'⚠ ':'')+'Dipinjam '+dur(x.ts)+(ov?' · lewat '+SLA+' jam':''),ov?'bad':'wt'):bd(x.status,'ok'),
+   x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:x.lanjutKe?`<b style="color:var(--o)">Dilanjutkan →</b> ${ln?esc(ln.unit)+' · '+esc(ln.peminjam)+' ('+esc(ln.nik)+')':'peminjam lanjutan'}<br><span class="m">${fdt(x.tglKembali)}</span>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
+   `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,
+   `<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`+(x.status==='Dipinjam'?` <button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button>`:'')]}))+more('pinjam',S.pinjam.length)},
 
 operan:{f(){
   return `<h3>Form Operan Dinas</h3><form data-f="operan" class="g">
@@ -323,11 +338,6 @@ operan:{f(){
   <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form>`},
  l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,(canE(x)?`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`:'-')]))+more('operan',S.operan.length)},
-lap:{f:()=>`<h3>Rekap Bulanan</h3><div class="g"><label>Bulan<input type="month" id="bl" value="${today().slice(0,7)}"></label><button class="btn" data-a="xl">⬇ Ekspor Excel</button><button class="btn" style="background:var(--o)" data-a="pdfr">⬇ PDF Rekap</button></div>`,
- l(){const m=($('#bl')||{}).value||today().slice(0,7),j=S.jadwal.filter(x=>x.tanggal.startsWith(m)),q=S.qc.filter(x=>x.tanggal.startsWith(m)),s=S.suhu.filter(x=>x.tanggal.startsWith(m)),c={};
-  const bad=s.filter(x=>{const d=STD[x.ruangan];return d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])}).length;
-  j.filter(x=>x.status!=='Batal').forEach(x=>c[x.rencana]=(c[x.rencana]||0)+1);
-  return `<div style="padding:20px"><div class="st"><div class="sc">Total pasien<b>${j.filter(x=>x.status!=='Batal').length}</b></div><div class="sc">Selesai<b>${j.filter(x=>x.status==='Selesai').length}</b></div><div class="sc">QC lulus<b>${q.length?Math.round(q.filter(x=>x.hasil==='Lulus').length/q.length*100):0}%</b></div><div class="sc">Suhu di luar standar<b>${bad}</b></div><div class="sc">Dibatalkan<b>${j.filter(x=>x.status==='Batal').length}</b></div></div></div><h3>Per Jenis Pemeriksaan</h3>`+tbl(['Pemeriksaan','Jumlah'],Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[esc(k),v]))+`<h3>Kepatuhan QA/QC & Suhu per Ruangan</h3>`+tbl(['Ruangan','QC diisi','QC lulus','Catatan suhu','Di luar standar'],RUANG.map(r=>{const a=q.filter(x=>x.ruangan===r),b=s.filter(x=>x.ruangan===r);return[esc(r),a.length,a.filter(x=>x.hasil==='Lulus').length,b.length,b.filter(x=>oos(r,x)).length]}))}},
 usr:{f:()=>`<h3>Tambah Pengguna</h3><form data-f="usr" class="g">
  <label>Nama<input name="nama" required maxlength="60"></label><label>Email<input type="email" name="email" required maxlength="80"></label>
  <label>Password awal<input type="password" name="password" minlength="6" required></label>
@@ -401,13 +411,6 @@ function pdf(t,rows,ttd,fn){const d=new window.jspdf.jsPDF();d.setFontSize(14);d
   d.setFontSize(12);d.setTextColor(0);d.text(t,14,24);d.autoTable({startY:30,body:rows,theme:'grid',columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   let y=d.lastAutoTable.finalY+14;const w=182/ttd.length;
   ttd.forEach((n,i)=>{const x=14+i*w;d.setFontSize(10);d.text(n[0],x,y);d.line(x,y+28,x+w-8,y+28);d.text(String(n[1]||''),x,y+34)});d.save(fn)}
-function xl(){const m=$('#bl').value,wb=XLSX.utils.book_new(),A=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(a.length?a:[{}]),n),dt=x=>new Date(x.ts+252e5).toISOString().slice(0,10);
-  A('Jadwal',S.jadwal.filter(x=>x.tanggal.startsWith(m)).map(x=>({Tanggal:x.tanggal,Jam:x.jam,NoRM:x.noRM,NoWA:x.noWA,Pemeriksaan:x.rencana,Status:x.status,Petugas:x.oleh})));
-  A('Suhu',S.suhu.filter(x=>x.tanggal.startsWith(m)).map(x=>({Waktu:fdt(x.ts),Ruangan:x.ruangan,Suhu:x.suhu,Kelembaban:x.kelembaban,Petugas:x.oleh})));
-  A('QAQC',S.qc.filter(x=>x.tanggal.startsWith(m)).map(x=>({Waktu:fdt(x.ts),Ruangan:x.ruangan,Hasil:x.hasil,Catatan:x.catatan,Petugas:x.oleh})));
-  A('Peminjaman',S.pinjam.filter(x=>dt(x).startsWith(m)).map(x=>({Pinjam:fdt(x.ts),Peminjam:x.peminjam,NIK:x.nik,Unit:x.unit,Petugas:x.petugas,Status:x.status,Pengembali:x.pengembali||'',Penerima:x.penerima||''})));
-  A('Operan',S.operan.filter(x=>x.tanggal.startsWith(m)).map(x=>({Tanggal:x.tanggal,Shift:x.shift,PJ:x.pj,Ke:x.ke,Jadwal:x.jadwal,Catatan:x.catatan})));
-  XLSX.writeFile(wb,`BantuIN_Rekap_${m}.xlsx`)}
 const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
 pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text']]},
@@ -424,17 +427,15 @@ async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
 function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUser.uid;
   if(k==='edit'){const x=S.jadwal.find(i=>i.id===id),f=$('#de form');['id','tanggal','jam','noRM','noWA','rencana'].forEach(n=>f.elements[n].value=n==='id'?id:x[n]);de.showModal()}
   if(k==='del'){const x=S.jadwal.find(i=>i.id===id);ask('Hapus jadwal ini?').then(y=>y&&e(db.ref('jadwal/'+id).remove().then(()=>audit('hapus','jadwal',id,descr('jadwal',x),strip(x)))))}
-  if(k==='xl')xl();
   if(k==='rem1'||k==='remall'){const x=k==='rem1'?S.jadwal.find(i=>i.id===id):S.jadwal.filter(i=>i.tanggal===besok()&&i.status==='Menunggu'&&!i.wa).sort((a,b)=>a.jam<b.jam?-1:1)[0];if(!x)return;
     window.open(waUrl(x),'_blank','noopener');e(db.ref('jadwal/'+x.id+'/wa').set(Date.now()))}
   if(k==='more'){LM[n]+=40;list()}
   if(k==='tv')tvOpen();
   if(k==='pdfj'){const r=S.jadwal.filter(x=>vw==='minggu'?x.tanggal>=today()&&x.tanggal<=addd(6):x.tanggal===tgl).sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1),d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);d.setFontSize(12);d.setTextColor(0);d.text(vw==='minggu'?'JADWAL 7 HARI '+today()+' s/d '+addd(6):'JADWAL PEMERIKSAAN '+tgl,14,24);
     d.autoTable({startY:30,head:[['Hari','Tanggal','Jam','No. RM','Pemeriksaan','Status','Petugas']],body:r.map(x=>[hrI(x.tanggal),tglI(x.tanggal),x.jam,x.noRM,x.rencana,x.status,x.oleh])});d.save('jadwal-'+tgl+'.pdf')}
-  if(k==='pdfr'){const m=$('#bl').value,j=S.jadwal.filter(x=>x.tanggal.startsWith(m)),q=S.qc.filter(x=>x.tanggal.startsWith(m)),t=S.suhu.filter(x=>x.tanggal.startsWith(m));
-    pdf('REKAP BULANAN '+m,[['Total pasien',j.filter(x=>x.status!=='Batal').length],['Selesai',j.filter(x=>x.status==='Selesai').length],['Dibatalkan',j.filter(x=>x.status==='Batal').length],['QA/QC diisi',q.length],['QA/QC lulus',q.filter(x=>x.hasil==='Lulus').length],['Catatan suhu',t.length],['Suhu di luar standar',t.filter(x=>oos(x.ruangan,x)).length]],[['Dibuat oleh',U.nama],['Mengetahui','']],'rekap-'+m+'.pdf')}
   if(k==='addrow')$('#rws').insertAdjacentHTML('beforeend',rw());
   if(k==='pulih'){const a=AUD.find(i=>i.id===id);ask('Pulihkan data ini?').then(y=>y&&e(db.ref(a.modul+'/'+a.ref).set(JSON.parse(a.sebelum)).then(()=>{audit('tambah',a.modul,a.ref,'Dipulihkan: '+a.ringkas);toast('Data dipulihkan')})))}
+  if(k==='lanjut')lanjutG(id);
   if(k==='edg')editG(n,id);
   if(k==='delg'){const x=S[n].find(i=>i.id===id);ask('Hapus data ini?').then(y=>y&&e(db.ref(n+'/'+id).remove().then(()=>{toast('Data terhapus');audit('hapus',n,id,descr(n,x),strip(x))})))}
   if(k==='pdfp'){const x=S.pinjam.find(i=>i.id===id),r=[['Alat',x.alat],['Tanggal pinjam',fdt(x.ts)],['Peminjam',x.peminjam],['NIK',x.nik],['Asal unit',x.unit],['Petugas radiologi',x.petugas],['Status',x.status]],t=[['Peminjam',x.peminjam],['Petugas Radiologi',x.petugas]];
@@ -458,7 +459,6 @@ document.addEventListener('change',e=>{
   if(e.target.id==='rc')$('#ln').hidden=e.target.value!=='Lainnya';
   if(e.target.id==='rs'){hint();chart();lock()}
   if(e.target.id==='qr'){$('#cl').innerHTML=cl(e.target.value);lock()}
-  if(e.target.id==='bl')list();
   if(e.target.id==='fm'){fm=e.target.value;list()}
   if(e.target.id==='fs'){fs=e.target.value;list()}
   if(e.target.id==='tg'){tgl=e.target.value;list()}
@@ -539,7 +539,7 @@ function qchart(){const c=$('#qct');if(!window.Chart||!c)return;QCC&&QCC.destroy
 // ---------- v2: peringatan, tren, status, sesi ----------
 function dwarn(){const rb=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu'&&!x.wa),t=today(),sx=new Set(S.suhu.filter(x=>x.tanggal===t).map(x=>x.ruangan)),od=S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5),ot=RUANG.filter(r=>{const x=S.suhu.find(s=>s.ruangan===r&&s.tanggal===t);return x&&oos(r,x)});
   const W=(i,b,m,p,l)=>`<div class="warn"><div class="wi"><i class="${i.startsWith('fa-brands')?'':'fa-solid '}${i}"></i></div><div><b>${b}</b><span>${m}</span></div><button class="btn s" data-p="${p}">${l}</button></div>`;
-  return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam).join(', ')),'pinjam','Lihat'):'')+(rb.length?W('fa-brands fa-whatsapp','Pengingat H-1 belum dikirim',rb.length+' pasien terjadwal besok.','jadwal','Kirim'):'')}
+  return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam+' ('+x.unit+', NIK '+x.nik+')').join('; ')),'pinjam','Lihat'):'')+(rb.length?W('fa-brands fa-whatsapp','Pengingat H-1 belum dikirim',rb.length+' pasien terjadwal besok.','jadwal','Kirim'):'')}
 let TC;function trend(){const c=$('#tr7');if(!window.Chart||!c)return;TC&&TC.destroy();
   const d=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
   TC=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.slice(5)),datasets:[{label:'Total',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status!=='Batal').length),backgroundColor:'#119c9f'},{label:'Selesai',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status==='Selesai').length),backgroundColor:'#f58320'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
@@ -804,6 +804,38 @@ return{form,view,draw,
 Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
 
 
+
+// ---------- v2.5: pinjam lanjutan & pengingat > 24 jam ----------
+const odL=()=>S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5).sort((a,b)=>a.ts-b.ts);
+function odl(){const o=odL();if(!o.length)return '';
+  return `<div class="warn" style="animation:none;display:block;margin:16px 20px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="wi"><i class="fa-solid fa-bell"></i></div><div><b>Pengingat: ${o.length} sarpras dipinjam lebih dari ${SLA} jam</b><span>Hubungi peminjam, catat pengembalian, atau catat pinjam lanjutan.</span></div></div>`+
+  o.map(x=>`<div class="rm-ov"><span style="flex:1;min-width:240px"><b style="display:inline;font-size:12px;color:var(--tx)">${esc(x.peminjam)}</b> · ${esc(x.unit)} · NIK ${esc(x.nik)} · <b style="display:inline;font-size:12px;color:var(--bad)">${dur(x.ts)}</b> sejak ${fdt(x.ts)}</span><button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button><button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button></div>`).join('')+`</div>`}
+async function lanjutG(id){const x=S.pinjam.find(i=>i.id===id);if(!x||x.status!=='Dipinjam')return;
+  const F=[['unit','Asal Unit Peminjam',60],['peminjam','Peminjam (Nama)',60],['nik','NIK',20]];
+  const r=await Swal.fire({title:'Pinjam Lanjutan',showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',
+    html:`<p class="m" style="font-size:12px;line-height:1.6;margin:0;text-align:left">${esc(x.alat||ALAT)} sebelumnya dipinjam <b>${esc(x.peminjam)}</b> (${esc(x.unit)}) sejak ${fdt(x.ts)} · ${dur(x.ts)}. Peminjaman lama otomatis ditutup sebagai serah terima ke peminjam baru di bawah ini.</p>`+
+    F.map(([k,l,m])=>`<label style="text-align:left">${l}<input id="l_${k}" maxlength="${m}"${k==='nik'?' inputmode="numeric"':''}></label>`).join(''),
+    preConfirm:()=>{const v=Object.fromEntries(F.map(([k])=>[k,document.getElementById('l_'+k).value.trim()]));
+      if(!v.unit||!v.peminjam)return Swal.showValidationMessage('Unit dan nama peminjam wajib diisi');
+      if(!/^[0-9]{8,20}$/.test(v.nik))return Swal.showValidationMessage('NIK 8-20 digit angka');return v}});
+  if(!r.isConfirmed)return;
+  const v=r.value,b=base(),nk=db.ref('pinjam').push().key,u={};
+  u['pinjam/'+nk]={alat:x.alat||ALAT,peminjam:v.peminjam,nik:v.nik,unit:v.unit,petugas:U.nama,status:'Dipinjam',lanjutDari:id,...b};
+  u['pinjam/'+id+'/status']='Dikembalikan';u['pinjam/'+id+'/pengembali']=x.peminjam;u['pinjam/'+id+'/nikP']=x.nik;
+  u['pinjam/'+id+'/penerima']=(v.peminjam+' ('+v.unit+')').slice(0,100);u['pinjam/'+id+'/tglKembali']=Date.now();u['pinjam/'+id+'/lanjutKe']=nk;
+  try{await db.ref().update(u);toast('Pinjam lanjutan tersimpan ✓');
+    audit('ubah','pinjam',id,descr('pinjam',x)+' | dilanjutkan ke '+v.peminjam+' ('+v.unit+')',strip(x));
+    audit('tambah','pinjam',nk,'Pinjam lanjutan: '+v.peminjam+' ('+v.unit+') NIK '+v.nik)}
+  catch(y){toast('Gagal: '+y.message,1)}}
+let overShown=false;
+async function chkOver(){if(!U||!auth.currentUser)return;const o=odL();if(!o.length)return;
+  if(!overShown){overShown=true;
+    Swal.fire({icon:'warning',title:'Sarpras belum kembali > '+SLA+' jam',html:'<div style="text-align:left;font-size:13px;line-height:1.8">'+o.map(x=>`• <b>${esc(x.peminjam)}</b> · ${esc(x.unit)} · NIK ${esc(x.nik)} · ${dur(x.ts)}`).join('<br>')+'</div>',
+      showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Buka Peminjaman',cancelButtonText:'Tutup'}).then(r=>{if(r.isConfirmed)go('pinjam')})}
+  for(const x of o){try{const t=await db.ref('pinjam/'+x.id+'/ingat').transaction(c=>c&&Date.now()-c<864e5?undefined:Date.now());
+    if(t.committed)await db.ref('notifikasi').push({pesan:('Sarpras '+(x.alat||ALAT)+' belum kembali >'+SLA+' jam: '+x.peminjam+' ('+x.unit+') NIK '+x.nik).slice(0,200),ts:Date.now(),uid:auth.currentUser.uid})}catch(_){}}}
+setInterval(chkOver,6e5);
+
 // ---------- Sesi ----------
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
@@ -823,5 +855,6 @@ auth.onAuthStateChanged(async u=>{
   const pr=db.ref('pengaturan/ruangan');subs.push(pr);pr.on('value',s=>{applyPG(s.val());if(U)go(cur)},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(60);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
+  overShown=false;setTimeout(chkOver,6000);
   go('dash')});
 </script></body></html>
