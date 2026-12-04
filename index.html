@@ -238,13 +238,13 @@ pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
    x.status==='Dipinjam'?bd('Dipinjam '+dur(x.ts),Date.now()-x.ts>SLA*36e5?'bad':'wt'):bd(x.status,'ok'),x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
    `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,`<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`]))+more('pinjam',S.pinjam.length)},
 
-operan:{f(){const j=S.jadwal.filter(x=>x.tanggal===today());
+operan:{f(){
   return `<h3>Form Operan Dinas</h3><form data-f="operan" class="g">
   <label>Shift<select name="shift">${sel(['Pagi','Siang','Malam'])}</select></label>
   <label>Petugas Penanggung Jawab<input name="pj" value="${esc(U.nama)}" required maxlength="60"></label>
   <label>Diserahkan ke<input name="ke" required maxlength="60"></label>
   <label>Catatan / kendala<textarea name="catatan" rows="3" maxlength="500"></textarea></label>
-  <p class="m">Terintegrasi jadwal hari ini: <b>${j.length}</b> pasien (${j.filter(x=>x.status==='Selesai').length} selesai) akan ikut tersimpan.</p>
+  <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form>`},
  l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`]))+more('operan',S.operan.length)},
 lap:{f:()=>`<h3>Rekap Bulanan</h3><div class="g"><label>Bulan<input type="month" id="bl" value="${today().slice(0,7)}"></label><button class="btn" data-a="xl">⬇ Ekspor Excel</button><button class="btn" style="background:var(--o)" data-a="pdfr">⬇ PDF Rekap</button></div>`,
@@ -287,9 +287,8 @@ async qc(d){const c=CEKR[d.ruangan].map((_,i)=>d['c'+i]?'1':'0').join('');
   if(!t.committed)throw Error('QA/QC '+d.ruangan+' hari ini sudah diinput')},
 pinjam:d=>db.ref('pinjam').push({alat:ALAT,peminjam:d.peminjam,nik:d.nik,unit:d.unit,petugas:d.petugas,status:'Dipinjam',...base()}),
 async kembali(d){await db.ref('pinjam/'+d.id).update({status:'Dikembalikan',penerima:d.penerima,pengembali:d.pengembali,nikP:d.nikP,tglKembali:Date.now()});const x=S.pinjam.find(i=>i.id===d.id);audit('ubah','pinjam',d.id,descr('pinjam',x)+' | status: Dipinjam → Dikembalikan',strip(x));dlg.close()},
-operan(d){const j=S.jadwal.filter(x=>x.tanggal===today()).sort((a,b)=>a.jam<b.jam?-1:1);
-  const ring=`${j.length} pasien (${j.filter(x=>x.status==='Selesai').length} selesai): `+j.map(x=>`${x.jam} ${x.rencana}`).join(', ');
-  return db.ref('operan').push({tanggal:today(),shift:d.shift,pj:d.pj,ke:d.ke,catatan:d.catatan||'',jadwal:ring.slice(0,800),...base()})}
+operan(d){const ring=opr();
+  return db.ref('operan').push({tanggal:today(),shift:d.shift,pj:d.pj,ke:d.ke,catatan:d.catatan||'',jadwal:ring.length>800?ring.slice(0,799)+'…':ring,...base()})}
 };
 
 Object.assign(SAVE,{
@@ -310,7 +309,7 @@ function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}lock();m.scrollTop=sy}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -366,7 +365,7 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
   if(k==='pdfp'){const x=S.pinjam.find(i=>i.id===id),r=[['Alat',x.alat],['Tanggal pinjam',fdt(x.ts)],['Peminjam',x.peminjam],['NIK',x.nik],['Asal unit',x.unit],['Petugas radiologi',x.petugas],['Status',x.status]],t=[['Peminjam',x.peminjam],['Petugas Radiologi',x.petugas]];
     if(x.tglKembali){r.push(['Tanggal kembali',fdt(x.tglKembali)],['Pengembali',x.pengembali+' ('+x.nikP+')'],['Penerima',x.penerima]);t.push(['Pengembali',x.pengembali],['Penerima',x.penerima])}
     pdf('BUKTI SERAH TERIMA SARPRAS',r,t,'serah-terima-'+x.nik+'.pdf')}
-  if(k==='pdfo'){const x=S.operan.find(i=>i.id===id);pdf('OPERAN DINAS RADIOLOGI',[['Tanggal',x.tanggal],['Shift',x.shift],['Penanggung jawab',x.pj],['Diserahkan ke',x.ke],['Jadwal hari ini',x.jadwal],['Catatan',x.catatan||'-']],[['Yang menyerahkan',x.pj],['Yang menerima',x.ke]],'operan-'+x.tanggal+'-'+x.shift+'.pdf')}
+  if(k==='pdfo'){const x=S.operan.find(i=>i.id===id);pdf('OPERAN DINAS RADIOLOGI',[['Tanggal',x.tanggal],['Shift',x.shift],['Penanggung jawab',x.pj],['Diserahkan ke',x.ke],['Jadwal pasien (H s.d H+7)',x.jadwal],['Catatan',x.catatan||'-']],[['Yang menyerahkan',x.pj],['Yang menerima',x.ke]],'operan-'+x.tanggal+'-'+x.shift+'.pdf')}
   if(k==='role'){const u=USR.find(i=>i.id===id);if(id===me)return toast('Tidak bisa mengubah role sendiri',1);{const nr=u.role==='admin'?'petugas':'admin';e(db.ref('users/'+id+'/role').set(nr).then(()=>audit('ubah','users',id,'Role '+u.nama+': '+u.role+' → '+nr)))}}
   if(k==='deluser'&&id!==me){const u=USR.find(i=>i.id===id);ask('Cabut akses pengguna ini?').then(y=>y&&e(db.ref('users/'+id).remove().then(()=>audit('hapus','users',id,'Akses dicabut: '+u.nama+' ('+(u.email||'-')+')'))))};
   if(k==='reset'){const u=USR.find(i=>i.id===id);e(auth.sendPasswordResetEmail(u.email).then(()=>toast('Email reset terkirim')))}}
@@ -434,6 +433,12 @@ const addd=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.g
 const hrI=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'});
 const tglI=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
 const fd=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+function opJ(){const t=today(),e=addd(7);return S.jadwal.filter(x=>x.tanggal>=t&&x.tanggal<=e&&x.status!=='Batal').sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1)}
+function opr(){const j=opJ(),t=today(),h=j.filter(x=>x.tanggal===t);if(!j.length)return 'Tidak ada jadwal pasien H s.d H+7';
+  const g={};j.forEach(x=>(g[x.tanggal]=g[x.tanggal]||[]).push(x));
+  return `Hari ini ${h.length} pasien (${h.filter(x=>x.status==='Selesai').length} selesai); H s.d H+7 total ${j.length} pasien. `+Object.entries(g).map(([k,v])=>`${hrI(k).slice(0,3)} ${tglI(k).slice(0,5)} (${v.length}): `+v.map(x=>`${x.jam} ${x.rencana}`).join('; ')).join(' | ')}
+function opv(){const j=opJ(),t=today(),h=j.filter(x=>x.tanggal===t);
+  return `<p class="m" style="margin:0 0 8px"><b>Jadwal pasien H s.d H+7</b> (otomatis): hari ini <b>${h.length}</b> pasien (${h.filter(x=>x.status==='Selesai').length} selesai), total <b>${j.length}</b> pasien dan ikut tersimpan di operan.</p>`+(j.length?tbl(['Hari','Tanggal','Jam','No. RM','Pemeriksaan','Status'],j.map(x=>[esc(hrI(x.tanggal)),esc(tglI(x.tanggal)),esc(x.jam),esc(x.noRM),esc(x.rencana),bd(x.status,STC[x.status])])):'<p class="m">Belum ada jadwal pasien.</p>')}
 function wk(){return `<div style="padding:16px 20px 4px">${[...Array(7)].map((_,i)=>addd(i)).map(t=>{const n=S.jadwal.filter(x=>x.tanggal===t&&x.status!=='Batal').length;return `<span class="chip ${n?'ok':''}" style="cursor:pointer" data-d="${t}">${esc(fd(t))} · ${n}</span>`}).join('')}</div>`}
 
 // ---------- v2.1: tren QC & pengingat H-1 ----------
