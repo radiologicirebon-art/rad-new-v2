@@ -191,6 +191,11 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 .mqt span{display:inline-block;padding-right:70px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--m)}.mqt b{color:var(--t);font-weight:900}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mqt{animation-duration:120s}}
+/* ---- v2.8 Laporan Mingguan ---- */
+.lw-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:18px 20px}.lw-bar label{flex:1;min-width:210px}.lw-bar .btn{white-space:nowrap}
+.lw-up,.lw-gd{color:var(--ok)}.lw-dn{color:#c4640f}.lw-bd2{color:var(--bad)}.lw-eq{color:var(--m)}
+.lk.lw-w{display:block}
+@media print{.lw-bar{display:none!important}}
 </style></head><body>
 
 <div id="login"><form class="lc" id="lf">
@@ -232,6 +237,7 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyABv61os-pbi2Dht0Zu_y7YqQ0a6nwWcqk",authDomain:"radv2-a7c91.firebaseapp.com",
@@ -266,7 +272,7 @@ const ST=['Menunggu','Berlangsung','Selesai','Batal'],STC={Menunggu:'wt',Berlang
 const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])};
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
 function toast(m,bad,info){Swal.fire({toast:true,position:'top-end',icon:bad?'error':info?'info':'success',title:m,showConfirmButton:false,timer:3200,timerProgressBar:true})}
@@ -414,10 +420,10 @@ async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initialize
 // ---------- Render ----------
 function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
-  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'?' plain':''}" id="list"></div>`;
+  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -824,12 +830,205 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!
  else if(a==='flt'){st.flt=b.dataset.v;list()}
  else if(a==='go'){const el=document.getElementById(b.dataset.id);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('change',e=>{if(e.target.id!=='lha')return;const r=st.arch[e.target.value];if(r){st.txt=r.teks;$('#lht').value=r.teks;list()}});
-return{form,view,draw,
+return{form,view,draw,arch:()=>st.arch,
+ X:{parse,vl,stt,fmt,C,SL,T,ch,dn,arch:()=>st.arch,kill(){CHL.forEach(c=>{try{c.destroy()}catch(_){}});CHL=[]}},
  set(v){st.arch=v||{};if(!st.txt){const k=Object.keys(st.arch).sort().pop();if(k){st.txt=st.arch[k].teks;const ta=$('#lht');if(ta&&!ta.value)ta.value=st.txt}}
-  if(cur==='lh'){const s=$('#lha');if(s)s.innerHTML=opts();list()}},
+  if(cur==='lh'||cur==='lw'){const s=$('#lha');if(s)s.innerHTML=opts();list()}},
  reset(){st.arch={};st.txt='';st.flt='all'}}})();
 Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
 
+
+
+// ---------- v2.8: Dashboard Laporan Mingguan + unduh PowerPoint ----------
+// Sumber data: arsip laporan harian (node "laporan"). Tidak ada struktur database baru.
+const LW=(()=>{
+const X=LH.X,C=X.C,W={sd:4,sel:''};   // sd = hari awal pekan (0=Minggu … 4=Kamis). Contoh PPT memakai pekan Kamis–Rabu.
+try{const v=localStorage.getItem('lwsd');if(v!=null&&v!=='')W.sd=+v}catch(_){}
+const BG='image/jpeg;base64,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N9XeGPAQJ7uen4VW062utb1ApGGZSfnlPTFKEJzdraiso63Oy8HJKdOkml6yP/KukqvY2qWdpHAn3UUAVYr67DU/Z0lE8ypLmk2FFFFbkBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAhANLRRQAUUUUAFFFFABRRRQAUUUUAGOaKKKACiiigAooooAKKKRmCIWY4UDJPpQAtFQG6gaBpBMuwLksD0HrXONDqEUGLbU495IQAtkZx1/lxQB00sEcylZFyDWHd+GLed8xOYyCTwPWoI11DyxIdVjYr94HgdaVIr+Jcvq0bOxy3I4BJx+mKxqYenU+JFRnKOxXh8D2auPPkeQeldLZ2NtYxeXbxhFHpWTJBdSSwtFqK7lBQqT97v+dV2W+ZolXWIwTuyOPmHGP5n8xSpYenT+FDlUlLdnT0Vya2uoRRDOsxlCvzZPU10cd1AsShp0JC8ndW5BZopFYOoZSCpGQR3paACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACmyRrLE0bjKsMH6U6igDMj0KzjgkhCt5cmMjPYCli0OxhcOkfIfeMnvWlRQBmPoNjICrxkgjBGe1I3h/T3JJiOSME5+v+NalFAGdBollbyI6Rncn3cmo28O6czRsYTmPdtOfU5P8q1aKAMqTw7p8jhmiPA24B4xSHw5pzLgxt/30fb/AVrUUANjjWKJI0GFUBQPYU6iigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiue/wCEz0L/AJ/ko/4TPQv+f5KrlfYw+tUf5l950NFc9/wmehf8/wAlH/CZ6F/z/JRyvsH1qj/MvvOhornv+Ez0L/n+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/CZ6F/z/JR/wmehf8/yUcr7B9ao/wAy+86Giue/4TPQv+f5KP8AhM9C/wCf5KOV9g+tUf5l950NFc9/wmehf8/yUf8ACZ6F/wA/yUcr7B9ao/zL7zoaK57/AITPQv8An+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/AAmehf8AP8lH/CZ6F/z/ACUcr7B9ao/zL7zoaK57/hM9C/5/ko/4TPQv+f5KOV9g+tUf5l950NFc9/wmehf8/wAlH/CZ6F/z/JRyvsH1qj/MvvOhornv+Ez0L/n+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/CZ6F/z/JR/wmehf8/yUcr7B9ao/wAy+86Giue/4TPQv+f5KP8AhM9C/wCf5KOV9g+tUf5l950NFc9/wmehf8/yUf8ACZ6F/wA/yUcr7B9ao/zL7zoaK57/AITPQv8An+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/AAmehf8AP8lH/CZ6F/z/ACUcr7B9ao/zL7zoaK57/hM9C/5/ko/4TPQv+f5KOV9g+tUf5l950NFc9/wmehf8/wAlH/CZ6F/z/JRyvsH1qj/MvvOhornv+Ez0L/n+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/CZ6F/z/JR/wmehf8/yUcr7B9ao/wAy+86Giue/4TPQv+f5KP8AhM9C/wCf5KOV9g+tUf5l950NFc9/wmehf8/yUf8ACZ6F/wA/yUcr7B9ao/zL7zoaK57/AITPQv8An+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/AAmehf8AP8lH/CZ6F/z/ACUcr7B9ao/zL7zoaK57/hM9C/5/ko/4TPQv+f5KOV9g+tUf5l950NFc9/wmehf8/wAlH/CZ6F/z/JRyvsH1qj/MvvOhornv+Ez0L/n+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/CZ6F/z/JR/wmehf8/yUcr7B9ao/wAy+86Giue/4TPQv+f5KP8AhM9C/wCf5KOV9g+tUf5l950NFc9/wmehf8/yUf8ACZ6F/wA/yUcr7B9ao/zL7zoaK57/AITPQv8An+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/AAmehf8AP8lH/CZ6F/z/ACUcr7B9ao/zL7zoaK57/hM9C/5/ko/4TPQv+f5KOV9g+tUf5l950NFc9/wmehf8/wAlH/CZ6F/z/JRyvsH1qj/MvvOhornv+Ez0L/n+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/CZ6F/z/JR/wmehf8/yUcr7B9ao/wAy+86Giue/4TPQv+f5KP8AhM9C/wCf5KOV9g+tUf5l950NFc9/wmehf8/yUf8ACZ6F/wA/yUcr7B9ao/zL7zoaK57/AITPQv8An+Sj/hM9C/5/ko5X2D61R/mX3nQ0Vz3/AAmmh/8AP8lPi8XaLMwRL6LcegJxRyvsCxNF/aRvUVDFPHMgaJ1dT0IOaJriOFd0kiqPUmobUdzePvbE1FZDeI9MU4NytJ/wkul/8/K1l9YpfzGvsKv8rNiisf8A4SXS/wDn6Wj/AISXS/8An6Wj6xS/mD2FX+VmxRWP/wAJLpf/AD9LR/wkul/8/S0fWKX8wewq/wArNiisf/hJdL/5+lo/4SXS/wDn6Wj6xS/mD2FX+VmxRWP/AMJLpf8Az9LR/wAJLpf/AD9LR9YpfzB7Cr/KzYorH/4SXS/+fpaP+El0v/n6Wj6xS/mD2FX+VmxRWP8A8JLpf/P0tH/CS6X/AM/S0fWKX8wewq/ys2KKx/8AhJdL/wCfpaP+El0v/n6Wj6xS/mD2FX+VmxRWP/wkul/8/S0f8JLpf/P0tH1il/MHsKv8rNiisf8A4SXS/wDn6Wj/AISXS/8An6Wj6xS/mD2FX+VmxRWP/wAJLpf/AD9LR/wkul/8/S0fWKX8wewq/wArNiisf/hJdL/5+lo/4SXS/wDn6Wj6xS/mD2FX+VmxRWP/AMJLpf8Az8rR/wAJLpf/AD8rR9YpfzB7Cr/KzYorG/4STTP+fpaX/hJdL/5+lo+sUv5h+wq/ys2KKx/+Ek0z/n6Wj/hJdL/5+Vo+sUv5g9hV/lZsUVj/APCSaZ/z9LR/wkul/wDP0tH1il/MHsKv8rNiisf/AISTTP8An6Wk/wCEk0v/AJ+Vo+sUv5hewq/ys2aKx/8AhJNL/wCflaP+Ek0v/n5Wj6xS/mD2FX+VmxRWP/wkml/8/S0f8JLpf/P0tH1il/MHsKn8rPn+iiivYPzq7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuxaTNFLj5sVLdlccU72Ok8K+ItR0y9VI2Mtt0eNjwPpWzqWr3OpTs0rnbnhAeBWPYwpFaLsGCRkn3qzXxuZ42VWq4rRI/Vcgy5YbDKc3eTCiiivJPoAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigLH//Z';
+const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
+ BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+let Q=[];
+
+// ----- tanggal (UTC, tanpa pengaruh zona waktu) -----
+const D0=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)),ds=t=>new Date(t).toISOString().slice(0,10),
+ ad=(d,n)=>ds(D0(d)+n*864e5),dow=d=>new Date(D0(d)).getUTCDay(),wk=d=>ad(d,-((dow(d)-W.sd+7)%7)),
+ P=d=>({d:+d.slice(8),m:+d.slice(5,7)-1,y:+d.slice(0,4)}),
+ rl=s=>{const a=P(s),b=P(ad(s,6));return a.m===b.m&&a.y===b.y?`${a.d} – ${b.d} ${BL[b.m]} ${b.y}`:a.y===b.y?`${a.d} ${BL[a.m]} – ${b.d} ${BL[b.m]} ${b.y}`:`${a.d} ${BL[a.m]} ${a.y} – ${b.d} ${BL[b.m]} ${b.y}`},
+ rs=s=>{const a=P(s),b=P(ad(s,6));return a.m===b.m?`${a.d}–${b.d} ${BS[b.m]}`:`${a.d} ${BS[a.m]}–${b.d} ${BS[b.m]}`},
+ d1=d=>{const a=P(d);return a.d+' '+BS[a.m]},sunOf=s=>ad(s,(7-dow(s))%7);
+
+// ----- angka -----
+const f0=X.fmt,f1=n=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:1}).format(n),
+ sg=n=>(n>0?'+':'')+f0(n),pd=(a,b)=>b?(a-b)/b*100:null,
+ fp=v=>v==null?'–':(v>0?'+':'')+(Math.round(v*10)/10).toFixed(1).replace('.',',')+'%';
+
+// ----- agregasi mingguan dari arsip harian -----
+const PC=new Map(),pr=t=>{let r=PC.get(t);if(!r){if(PC.size>200)PC.clear();r=X.parse(t).S;PC.set(t,r)}return r};
+const payOf=S=>{const p={P4:0,P3:0,Asuransi:0,MCU:0};
+ if(S.A)S.A.r.forEach(x=>{const n=x.n.trim().toLowerCase();if(n==='p4')p.P4+=x.v;else if(n==='p3')p.P3+=x.v;else if(/^ass|asuransi/.test(n))p.Asuransi+=x.v;else if(/mcu/.test(n))p.MCU+=x.v});
+ ['B','C','D'].forEach(k=>S[k]&&S[k].d.forEach(x=>{p.P4+=x.p4;p.P3+=x.p3;p.Asuransi+=x.as}));
+ if(S.E)S.E.r.forEach(x=>{p.P4+=x.p4;p.P3+=x.p3;p.Asuransi+=x.as});return p};
+const low=o=>o.u==='menit'||o.u==='kejadian'||/Keterlambatan|Kerusakan/i.test(o.n);
+function agg(s){const A=X.arch(),days=[];for(let i=0;i<7;i++){const k=ad(s,i);if(A[k])days.push(k)}
+ const r={s,e:ad(s,6),n:days.length,days,tot:{A:0,B:0,C:0,D:0,P:0,O:0,T:0},pay:{P4:0,P3:0,Asuransi:0,MCU:0},ind:{},usg:null};
+ days.forEach(k=>{const S=pr(A[k].teks),v=X.vl(S),p=payOf(S);
+  ['A','B','C','D','P','T'].forEach(q=>r.tot[q]+=v[q]);r.tot.O+=v.T-v.A-v.B-v.C-v.D-v.P;
+  Object.keys(p).forEach(q=>r.pay[q]+=p[q]);
+  if(dow(k)===0)r.usg=(r.usg||0)+v.D;
+  if(S.G)S.G.r.forEach(x=>{const o=r.ind[x.no]||(r.ind[x.no]={no:x.no,sum:0,cnt:0});o.n=x.n;o.u=x.u;o.t=x.t;o.op=x.op;o.sum+=x.v;o.cnt++})});
+ Object.values(r.ind).forEach(o=>{o.v=o.u==='kejadian'?o.sum:Math.round(o.sum/o.cnt*100)/100;o.st=X.stt(o)});
+ return r}
+const cap=w=>{const a=Object.values(w.ind),ok=a.filter(o=>o.st==='ok').length;return{ok,n:a.length,p:a.length?ok/a.length:null,bad:a.filter(o=>o.st!=='ok').sort((x,y)=>x.no-y.no)}};
+const psum=w=>Object.values(w.pay).reduce((a,b)=>a+b,0);
+function ctx(){const A=X.arch(),ks=Object.keys(A).sort();if(!ks.length)return null;
+ const ws=[...new Set(ks.map(wk))].sort().reverse(),s=ws.includes(W.sel)?W.sel:(ws.find(x=>ad(x,6)<=ks[ks.length-1])||ws[0]),tw=[];
+ for(let i=7;i>=0;i--)tw.push(agg(ad(s,-7*i)));
+ const f=tw.findIndex(w=>w.n>0),tr=f<0?[]:tw.slice(f);
+ let sm=0,sn=0;ks.forEach(k=>{if(dow(k)===0){sm+=X.vl(pr(A[k].teks)).D;sn++}});
+ return{ws,s,cur:tw[7],prev:tw[6],tr,cum:{sum:sm,n:sn}}}
+
+// ----- format indikator -----
+const tgt=o=>o.u==='menit'&&o.t?o.op+' '+o.t+' menit':o.u==='kejadian'?'0 kejadian':o.u==='%'?(/Keterlambatan|Kerusakan/i.test(o.n)?'0%':'100%'):'–',
+ iv=o=>!o?'–':f1(o.v)+(o.u==='menit'?' menit':o.u==='%'?'%':o.u==='kejadian'?' kejadian':'');
+function idelta(c,p){if(!c||!p)return{t:'–',k:'eq'};const d=Math.round((c.v-p.v)*10)/10;if(!d)return{t:'Sama',k:'eq'};
+ return{t:(d>0?'+':'')+f1(d)+(c.u==='menit'?' mnt':c.u==='%'?' pt':''),k:(low(c)?d<0:d>0)?'gd':'bd2'}}
+const dr=(a,b)=>b==null?{s:'–',p:'–',k:'eq'}:{s:sg(a-b),p:fp(pd(a,b)),k:a>b?'up':a<b?'dn':'eq'};
+
+// ----- komponen HTML -----
+const cw=(id,h)=>`<div class="lh-c" style="height:${h}px"><canvas id="${id}"></canvas></div>`,
+ kp=(l,v,ic,c,sub)=>`<div class="lh-k" style="--c:${c};--cb:${c}1a"><div class="lh-kt"><span>${l}</span><i class="fa-solid ${ic}"></i></div><b>${v}</b><div class="lh-kf">${sub}</div></div>`,
+ sc=(id,ic,c,t,sm,body)=>`<section class="card lh-sec" id="${id}" style="--c:${c};--cb:${c}1a"><div class="lh-sh"><span class="lh-si"><i class="fa-solid ${ic}"></i></span><div><b>${t}</b><small>${sm}</small></div></div>${body}</section>`,
+ dd=(a,b)=>b==null?'<small>Belum ada data pembanding</small>':`<span class="lh-d ${a>b?'up':a<b?'dn':'eq'}">${a>b?'▲ ':a<b?'▼ ':'● '}${a===b?'sama':f0(Math.abs(a-b))+' ('+fp(pd(a,b))+')'}</span>`,
+ pn=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`,
+ dc=x=>`<b class="lw-${x.k}">${x.s}</b>`;
+const MOD=[['Rontgen','A'],['CT Scan','B'],['MRI','C'],['USG','D'],['Panoramic','P'],['Lainnya','O']];
+const modRows=(c,p)=>[...MOD.filter(([,k])=>c.tot[k]||(p&&p.tot[k])).map(([l,k])=>[l,p?p.tot[k]:null,c.tot[k]]),['Total',p?p.tot.T:null,c.tot.T]];
+const penRows=(c,p)=>[...['P4','P3','Asuransi','MCU'].filter(k=>c.pay[k]||(p&&p.pay[k])).map(k=>[k,p?p.pay[k]:null,c.pay[k]]),['Total',p?psum(p):null,psum(c)]];
+const cmpT=rows=>X.T(['Kategori','Minggu lalu','Minggu ini','Selisih','Perubahan'],rows.map(([l,a,b])=>{const d=dr(b,a),t=l==='Total';
+ return[t?`<b>${l}</b>`:l,a==null?'–':f0(a),t?`<b>${f0(b)}</b>`:f0(b),dc({k:d.k,s:d.s}),dc({k:d.k,s:d.p})]}));
+
+// ----- tampilan web -----
+function empty(){return `<div class="card lh-empty"><div class="lh-ei"><i class="fa-solid fa-calendar-week"></i></div><b>Belum ada laporan harian di arsip</b><p>Laporan mingguan dibuat otomatis dari arsip laporan harian. Simpan laporan harian terlebih dahulu pada menu <b>Laporan Harian</b>.</p></div>`}
+function view(){Q=[];const c=ctx();if(!c)return empty();
+ const {cur,prev,tr,cum}=c,hp=prev.n>0,pT=hp?prev.tot:null,pC=cap(prev),cC=cap(cur),o=[];
+ // toolbar
+ o.push(`<div class="card lw-bar lh-noprint"><label>Minggu laporan<select id="lw-w">${c.ws.map(s=>{const n=agg(s).n;return `<option value="${s}"${s===c.s?' selected':''}>${esc(rl(s))} · ${n} hari</option>`}).join('')}</select></label>
+<label>Pekan dimulai hari<select id="lw-sd">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${d===W.sd?' selected':''}>${HR[d]}</option>`).join('')}</select></label>
+<button type="button" class="btn" data-lw="ppt" style="background:var(--o)"><i class="fa-solid fa-file-powerpoint"></i> Unduh PowerPoint</button></div>`);
+ // hero
+ o.push(`<header class="lh-hero"><div><h2>Laporan Mingguan Pelayanan</h2><div class="lh-dt"><i class="fa-regular fa-calendar"></i>${esc(rl(c.s))}</div><span class="lh-pill ${cur.n>=7?'ok':'pv'}"><i class="fa-solid ${cur.n>=7?'fa-circle-check':'fa-triangle-exclamation'}"></i>${cur.n} dari 7 hari laporan tersedia</span></div><div class="lh-hs"><b>${f0(cur.tot.T)}</b><span>Total pemeriksaan</span>${hp?`<div style="margin-top:8px">${dd(cur.tot.T,prev.tot.T)} <small>vs ${esc(rs(prev.s))}</small></div>`:''}</div></header>`);
+ if(cur.n<7||(hp&&prev.n<7)||!hp)o.push(`<p class="lk lw-w"><i class="fa-solid fa-triangle-exclamation"></i> ${!hp?'Minggu sebelumnya belum punya laporan harian di arsip, perbandingan belum dapat ditampilkan.':'Perbandingan belum seimbang: minggu ini ada '+cur.n+' hari laporan, minggu lalu '+prev.n+' hari. Lengkapi arsip harian agar angka sebanding.'}</p>`);
+ o.push(`<nav class="lh-nav lh-noprint"><button class="lh-nc" data-lh="go" data-id="lw-u"><i class="fa-solid fa-chart-column"></i>Utilisasi</button><button class="lh-nc" data-lh="go" data-id="lw-s"><i class="fa-solid fa-wave-square"></i>USG Hari Minggu</button><button class="lh-nc" data-lh="go" data-id="lw-m"><i class="fa-solid fa-award"></i>Indikator Mutu</button></nav>`);
+ // utilisasi
+ const avg=w=>w.n?w.tot.T/w.n:0,sub=w=>`<small>${esc(rs(w.s))} · ${w.n} hari</small>`;
+ const ub=`<div class="lh-kg">${kp('Minggu lalu',hp?f0(prev.tot.T):'–','fa-calendar-minus',C.s,sub(prev))}${kp('Minggu ini',f0(cur.tot.T),'fa-calendar-check',C.t,sub(cur))}${kp('Perubahan',hp?fp(pd(cur.tot.T,prev.tot.T)):'–','fa-arrow-trend-up',C.o,hp?'<small>Selisih '+sg(cur.tot.T-prev.tot.T)+' pemeriksaan</small>':'&nbsp;')}${kp('Rata-rata per hari',f1(avg(cur)),'fa-gauge',C.p,hp?'<small>Minggu lalu '+f1(avg(prev))+'</small>':'&nbsp;')}</div>
+<div class="lh-g2" style="margin-top:20px"><div><p class="lh-t">Tren total pemeriksaan ${tr.length} minggu terakhir</p>${cw('lw-tr',280)}</div><div><p class="lh-t">Perbandingan per modalitas</p>${cmpT(modRows(cur,pT&&prev))}</div></div>
+<div class="lh-g2" style="margin-top:20px"><div><p class="lh-t">Minggu lalu vs minggu ini per modalitas</p>${cw('lw-md',280)}</div><div><p class="lh-t">Perbandingan per penjamin</p>${cmpT(penRows(cur,hp?prev:null))}</div></div>`;
+ o.push(sc('lw-u','fa-chart-column',C.t,'Utilisasi Pelayanan','Total pemeriksaan minggu lalu dan minggu ini',ub));
+ // USG hari Minggu
+ const su=w=>w.usg,sd=sunOf(c.s),sp=sunOf(prev.s);
+ o.push(sc('lw-s','fa-wave-square',C.g,'Utilisasi USG di Hari Minggu','Pemeriksaan USG pada hari libur',`<div class="lh-ms"><div class="lh-m"><span>Minggu ini (${d1(sd)})</span><b>${su(cur)==null?'–':su(cur)}</b></div><div class="lh-m"><span>Minggu lalu (${d1(sp)})</span><b>${su(prev)==null?'–':su(prev)}</b></div><div class="lh-m"><span>Kumulatif arsip</span><b>${cum.sum}</b></div></div>${cw('lw-us',240)}<p class="lh-note">Kumulatif dihitung dari ${cum.n} hari Minggu yang tersimpan di arsip. Hari Minggu tanpa laporan tersimpan ditampilkan sebagai 0.</p>`));
+ // indikator mutu
+ const ci=Object.values(cur.ind).sort((a,b)=>a.no-b.no);
+ const mb=ci.length?`<div class="lh-kg">${kp('Tercapai minggu lalu',pC.n?pC.ok+' / '+pC.n:'–','fa-calendar-minus',C.s,sub(prev))}${kp('Tercapai minggu ini',cC.ok+' / '+cC.n,'fa-award',C.t,sub(cur))}${kp('Capaian minggu ini',cC.p==null?'–':f1(cC.p*100)+'%','fa-percent',C.g,pC.p==null?'&nbsp;':'<small>Minggu lalu '+f1(pC.p*100)+'%</small>')}${kp('Perlu perhatian',cC.bad.length,'fa-triangle-exclamation',cC.bad.length?C.o:C.g,cC.bad.length?'<small>'+cC.bad.slice(0,8).map(x=>'#'+x.no).join(', ')+(cC.bad.length>8?' …':'')+'</small>':'<small>Semua tercapai</small>')}</div>
+<div class="lh-g2" style="margin-top:20px"><div><p class="lh-t">Capaian indikator per minggu (%)</p>${cw('lw-cp',260)}</div><div><p class="lh-t">Status minggu ini</p>${cw('lw-st',260)}</div></div>
+<p class="lh-note" style="margin:18px 0 10px">Nilai mingguan adalah rata-rata dari laporan harian untuk indikator waktu tunggu dan persen, serta jumlah kejadian untuk indikator angka kejadian. Status memakai aturan yang sama dengan dashboard harian.</p>
+${X.T(['No','Indikator','Target','Minggu lalu','Minggu ini','Perubahan','Status'],ci.map(x=>{const p=prev.ind[x.no],d=idelta(x,p),s=X.SL[x.st];return[x.no,esc(x.n),tgt(x),p?iv(p):'–',`<b>${iv(x)}</b>`,`<b class="lw-${d.k}">${d.t}</b>`,bd(s[0],s[1])]}),[1])}`:`<p class="lh-note">Laporan harian pada minggu ini belum memuat Bagian G (Indikator Mutu).</p>`;
+ o.push(sc('lw-m','fa-award',C.o,'Indikator Mutu','Rata-rata mingguan dibanding minggu lalu',mb));
+ // grafik
+ Q.push(()=>{const cl=i=>i>=tr.length-2?C.o:C.t;
+  X.ch('lw-tr',tr.map(w=>rs(w.s)),[{label:'Total pemeriksaan',data:tr.map(w=>w.tot.T),backgroundColor:tr.map((_,i)=>cl(i))}]);
+  const mr=modRows(cur,pT&&prev).filter(r=>r[0]!=='Total');
+  X.ch('lw-md',mr.map(r=>r[0]),[{label:'Minggu lalu',data:mr.map(r=>r[1]==null?0:r[1]),backgroundColor:C.t},{label:'Minggu ini',data:mr.map(r=>r[2]),backgroundColor:C.o}]);
+  X.ch('lw-us',tr.map(w=>d1(sunOf(w.s))),[{label:'USG hari Minggu',data:tr.map(w=>w.usg||0),backgroundColor:tr.map((_,i)=>cl(i))}],{sm:1});
+  if(ci.length){X.ch('lw-cp',tr.map(w=>rs(w.s)),[{label:'Capaian (%)',data:tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/10}),backgroundColor:tr.map((_,i)=>cl(i))}],{max:100});
+   const n=f=>ci.filter(x=>x.st===f).length;X.dn('lw-st',['Tercapai','Tidak tercapai','Pantau'],[n('ok'),n('bad'),n('info')],[C.g,C.r,C.o],{v:cC.ok+'/'+cC.n,l:'TERCAPAI'})}});
+ return `<div class="lh">${o.join('')}</div>`}
+function draw(){try{X.kill()}catch(_){}if(!window.Chart)return;Q.forEach(f=>{try{f()}catch(e){console.error(e)}})}
+
+// ----- PowerPoint -----
+const TEAL='0F8F8A',ORG='E7772D',INK='1F2D3A',MUT='5A6B78',CARD='F1F7F6',HD='E3EFEE',LN='D3DFDE',GOOD='0F8F8A',BADC='C0392B',AMB='D9731A';
+let busy=false;
+async function pptx(){
+ if(busy)return;if(!window.PptxGenJS)return toast('Library PowerPoint belum termuat, periksa koneksi internet',1);
+ const c=ctx();if(!c)return toast('Belum ada laporan harian di arsip',1);
+ busy=true;
+ try{
+ const {cur,prev,tr,cum}=c,hp=prev.n>0,pres=new PptxGenJS(),cC=cap(cur),pC=cap(prev);
+ pres.layout='LAYOUT_WIDE';pres.title='Laporan Mingguan Radiologi '+rl(c.s);pres.author=(window.U&&U.nama)||'Bantu.IN';pres.subject='Utilisasi dan Indikator Mutu';
+ pres.theme={headFontFace:'Arial',bodyFontFace:'Arial'};
+ pres.defineSlideMaster({title:'RSMP',background:{data:BG},objects:[{placeholder:{options:{name:'title',type:'title',x:.6,y:.3,w:8.8,h:.75,fontFace:'Arial',fontSize:26,bold:true,color:TEAL,margin:0,align:'left',valign:'middle'},text:''}}]});
+ const mk=(t,sec,notes)=>{const s=pres.addSlide({masterName:'RSMP',sectionTitle:sec});s.addText(t,{placeholder:'title'});if(notes)s.addNotes(notes);return s};
+ const txt=(s,t,o)=>s.addText(t,{isTextBox:true,margin:0,fontFace:'Arial',color:INK,...o});
+ const card=(s,x,y,w,lab,val,sub,vc)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w,h:1.65,fill:{color:CARD},line:{color:CARD,width:0},rectRadius:.12});
+  txt(s,lab,{x:x+.25,y:y+.15,w:w-.5,h:.3,fontSize:13,bold:true,color:MUT});
+  txt(s,val,{x:x+.25,y:y+.48,w:w-.5,h:.72,fontSize:38,bold:true,color:vc||TEAL,valign:'middle',fit:'shrink'});
+  txt(s,sub,{x:x+.25,y:y+1.27,w:w-.5,h:.28,fontSize:11,color:MUT})};
+ const cards3=(s,y,a,b,d)=>{[a,b,d].forEach((q,i)=>card(s,.6+i*4.15,y,3.8,...q))};
+ const head=(s,t,y)=>txt(s,t,{x:.6,y,w:12.1,h:.45,fontSize:20,bold:true,color:TEAL,valign:'middle'});
+ const foot=(s,t,y)=>txt(s,t,{x:.6,y:y||6.7,w:12.1,h:.5,fontSize:11,color:MUT,valign:'top'});
+ const srcN=`Sumber: laporan harian radiologi · minggu ini ${cur.n}/7 hari, minggu lalu ${prev.n}/7 hari.`;
+ const bar=(s,o,labels,data,extra={})=>s.addChart(pres.charts.BAR,[{name:o.name,labels,values:data}],{x:.6,y:o.y,w:12.1,h:o.h,barDir:'col',chartColors:labels.map((_,j)=>j>=labels.length-2?ORG:TEAL),showValue:true,dataLabelPosition:'outEnd',dataLabelFontSize:12,dataLabelFontBold:true,dataLabelColor:INK,dataLabelFormatCode:o.fmt||'#,##0',catAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisHidden:true,valGridLine:{style:'none'},catGridLine:{style:'none'},showLegend:false,barGapWidthPct:55,valAxisMinVal:0,...extra});
+ const dsg=(a,b)=>{const d=b-a;return{d,p:fp(pd(b,a))}};
+
+ // 1. ringkasan total
+ pres.addSection({title:'Utilisasi'});
+ const T=cur.tot.T,PT=prev.tot.T,df=T-PT;
+ let s=mk('Ringkasan Total Pemeriksaan Radiologi','Utilisasi',`Total pemeriksaan ${f0(T)} (${rl(cur.s)}) dibanding ${hp?f0(PT)+' ('+rl(prev.s)+')':'tidak ada data minggu lalu'}. Dijumlahkan dari laporan harian: Rontgen, CT Scan, MRI, USG dan pemeriksaan lain. ${srcN}`);
+ cards3(s,1.2,['Minggu lalu',hp?f0(PT):'–',rl(prev.s)],['Minggu ini',f0(T),rl(cur.s)],['Perubahan',hp?fp(pd(T,PT)):'–',hp?'Selisih '+sg(df)+' pemeriksaan':'Belum ada pembanding',hp&&df<0?AMB:TEAL]);
+ head(s,`Tren Total Pemeriksaan ${tr.length} Minggu Terakhir`,3.15);
+ if(tr.length>1)bar(s,{name:'Total pemeriksaan',y:3.6,h:3.0},tr.map(w=>rs(w.s)),tr.map(w=>w.tot.T));
+ const f=tr[0];
+ foot(s,(tr.length>1&&f.s!==cur.s?`Dari ${f0(f.tot.T)} pada ${rl(f.s)}, pemeriksaan ${T>=f.tot.T?'naik':'turun'} ${f0(Math.abs(T-f.tot.T))} (${fp(pd(T,f.tot.T))}) menjadi ${f0(T)} minggu ini. `:'')+srcN,6.7);
+
+ // 2-3. perbandingan tabel + grafik
+ const cmp=(title,rows,unit,notes)=>{const sl=mk(title,'Utilisasi',notes),h=t=>({text:t,options:{bold:true,color:INK,fill:{color:HD},fontSize:12,align:t==='Kategori'?'left':'right'}});
+  const tb=[[h('Kategori'),h('Minggu lalu'),h('Minggu ini'),h('Selisih'),h('Perubahan')]];
+  rows.forEach(([l,a,b])=>{const t=l==='Total',d=a==null?null:dsg(a,b),col=d==null||!d.d?MUT:d.d>0?GOOD:AMB,o={fontSize:13,bold:t,...(t?{fill:{color:CARD}}:{})};
+   tb.push([{text:l,options:{...o,align:'left'}},{text:a==null?'–':f0(a),options:{...o,align:'right'}},{text:f0(b),options:{...o,align:'right'}},{text:d?sg(d.d):'–',options:{...o,align:'right',color:col}},{text:d?d.p:'–',options:{...o,align:'right',color:col}}])});
+  sl.addTable(tb,{x:.6,y:1.3,w:7.3,colW:[2.1,1.4,1.4,1.2,1.2],rowH:.52,fontFace:'Arial',color:INK,valign:'middle',border:{type:'solid',pt:.5,color:LN},margin:[0,.1,0,.1]});
+  const cr=rows.filter(r=>r[0]!=='Total');
+  if(cr.length)sl.addChart(pres.charts.BAR,[{name:'Minggu lalu',labels:cr.map(r=>r[0]),values:cr.map(r=>r[1]==null?0:r[1])},{name:'Minggu ini',labels:cr.map(r=>r[0]),values:cr.map(r=>r[2])}],{x:8.2,y:1.2,w:4.6,h:4.6,barDir:'bar',catAxisOrientation:'maxMin',chartColors:[TEAL,ORG],showValue:true,dataLabelPosition:'outEnd',dataLabelFontSize:10,dataLabelColor:INK,catAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisHidden:true,valGridLine:{style:'none'},catGridLine:{style:'none'},showLegend:true,legendPos:'b',legendFontSize:11,legendColor:MUT,barGapWidthPct:50,valAxisMinVal:0});
+  foot(sl,srcN,6.7)};
+ cmp('Perbandingan Pemeriksaan per Modalitas',modRows(cur,hp?prev:null),'',`Jumlah pemeriksaan per modalitas dari bagian A–E laporan harian, dijumlahkan per minggu. "Lainnya" = pemeriksaan bagian E selain Panoramic (mis. C-Arm, Cathlab). ${srcN}`);
+ cmp('Perbandingan Pemeriksaan per Penjamin',penRows(cur,hp?prev:null),'',`Penjamin dihitung dari rincian Rontgen (P4, P3, Asuransi, MCU) ditambah distribusi CT, MRI, USG dan bagian E. ${srcN}`);
+
+ // 4. USG hari Minggu
+ const sd=sunOf(c.s),sp=sunOf(prev.s),uc=cur.usg,up=prev.usg;
+ s=mk('Utilisasi USG di Hari Minggu','Utilisasi',`Jumlah pemeriksaan USG (bagian D) pada hari Minggu: ${uc==null?'tidak ada laporan':uc} (${sd}) dibanding ${up==null?'tidak ada laporan':up} (${sp}). Kumulatif ${cum.sum} dari ${cum.n} hari Minggu yang tersimpan di arsip.`);
+ cards3(s,1.2,['Minggu ini ('+d1(sd)+')',uc==null?'–':String(uc),'pemeriksaan'],['Minggu lalu ('+d1(sp)+')',up==null?'–':String(up),'pemeriksaan'],['Kumulatif',String(cum.sum),uc?'naik dari '+(cum.sum-uc):'dari '+cum.n+' hari Minggu']);
+ head(s,'Pemeriksaan USG Hari Minggu per Minggu',3.15);
+ if(tr.length>1)bar(s,{name:'USG hari Minggu',y:3.6,h:3.0,fmt:'0'},tr.map(w=>d1(sunOf(w.s))),tr.map(w=>w.usg||0));
+ foot(s,`Kumulatif dihitung dari ${cum.n} hari Minggu yang tersimpan di arsip. Hari Minggu tanpa laporan ditampilkan 0.`,6.7);
+
+ // 5-8. indikator mutu
+ const ci=Object.values(cur.ind).sort((a,b)=>a.no-b.no);
+ if(ci.length){pres.addSection({title:'Indikator Mutu'});
+  const pcnt=cC.p==null?null:cC.p*100,ppn=pC.p==null?null:pC.p*100,dpt=pcnt!=null&&ppn!=null?pcnt-ppn:null;
+  s=mk('Indikator Mutu: Ringkasan Capaian','Indikator Mutu',`Capaian = jumlah indikator tercapai dibagi total indikator, dihitung dari nilai mingguan. Minggu ini ${cC.ok}/${cC.n}${pC.n?', minggu lalu '+pC.ok+'/'+pC.n:''}.`);
+  cards3(s,1.2,['Tercapai minggu lalu',pC.n?pC.ok+' / '+pC.n:'–',rl(prev.s)],['Tercapai minggu ini',cC.ok+' / '+cC.n,rl(cur.s)],['Perubahan capaian',dpt==null?'–':(dpt>0?'+':'')+f1(dpt)+' pt',pcnt==null?'':(ppn!=null?'Dari '+f1(ppn)+'% menjadi ':'Capaian ')+f1(pcnt)+'%',dpt!=null&&dpt<0?AMB:TEAL]);
+  head(s,`Capaian Indikator Mutu ${tr.length} Minggu Terakhir`,3.15);
+  if(tr.length>1)bar(s,{name:'Capaian indikator',y:3.6,h:2.5,fmt:'0.0%'},tr.map(w=>rs(w.s)),tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/1000}),{valAxisMaxVal:1.15});
+  foot(s,cC.bad.length?`Perlu perhatian minggu ini: ${cC.bad.map(x=>'#'+x.no).join(', ')}. Rincian pada slide berikutnya.`:'Seluruh indikator tercapai minggu ini.',6.3);
+  txt(s,'Nilai mingguan = rata-rata laporan harian (waktu tunggu dan persen) atau jumlah (angka kejadian). '+srcN,{x:.6,y:6.8,w:12.1,h:.35,fontSize:10,color:MUT});
+  const k=Math.ceil(ci.length/9),sz=Math.ceil(ci.length/k),h=(t,al)=>({text:t,options:{bold:true,color:INK,fill:{color:HD},fontSize:11,align:al||'center'}});
+  for(let i=0;i<k;i++){const ch=ci.slice(i*sz,(i+1)*sz);
+   const sl=mk(`Indikator Mutu (${i+1}/${k})`,'Indikator Mutu',`Nomor indikator mengikuti Bagian G laporan harian. Target dan status memakai aturan dashboard harian. ${srcN}`);
+   const tb=[[h('No'),h('Indikator','left'),h('Target'),h('Minggu lalu'),h('Minggu ini'),h('Perubahan'),h('Status')]];
+   ch.forEach(x=>{const p=prev.ind[x.no],d=idelta(x,p),st=X.SL[x.st][0],sc2=x.st==='ok'?GOOD:x.st==='bad'?BADC:AMB,dcol=d.k==='gd'?GOOD:d.k==='bd2'?BADC:MUT,o={fontSize:10.5};
+    tb.push([{text:String(x.no),options:{...o,align:'center'}},{text:x.n,options:{...o,align:'left'}},{text:tgt(x),options:{...o,align:'center'}},{text:p?iv(p):'–',options:{...o,align:'center'}},{text:iv(x),options:{...o,align:'center',bold:true}},{text:d.t,options:{...o,align:'center',bold:true,color:dcol}},{text:st,options:{...o,align:'center',bold:true,color:sc2}}])});
+   sl.addTable(tb,{x:.6,y:1.2,w:12.1,colW:[.55,4.75,1.45,1.45,1.45,1.2,1.25],rowH:[.4,...ch.map(()=>.54)],fontFace:'Arial',color:INK,valign:'middle',border:{type:'solid',pt:.5,color:LN},margin:[0,.08,0,.08]});
+   txt(sl,'Perubahan berwarna hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan dan kejadian: makin kecil makin baik; pt = poin persentase). '+srcN,{x:.6,y:6.75,w:12.1,h:.4,fontSize:10,color:MUT})}}
+ await pres.writeFile({fileName:`Laporan_Mingguan_Radiologi_${c.s}_sd_${ad(c.s,6)}.pptx`});
+ toast('PowerPoint diunduh');
+ }catch(e){console.error(e);toast('Gagal membuat PowerPoint: '+e.message,1)}finally{busy=false}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lw]');if(!b||!U)return;if(b.dataset.lw==='ppt')pptx()});
+document.addEventListener('change',e=>{const i=e.target.id;
+ if(i==='lw-w'){W.sel=e.target.value;list()}
+ else if(i==='lw-sd'){W.sd=+e.target.value;W.sel='';try{localStorage.setItem('lwsd',W.sd)}catch(_){}list()}});
+return{view,draw,pptx,ctx}})();
+Object.assign(V,{lw:{l:()=>LW.view()}});
 
 
 // ---------- v2.5: pinjam lanjutan & pengingat > 24 jam ----------
