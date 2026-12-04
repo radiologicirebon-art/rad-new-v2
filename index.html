@@ -231,6 +231,7 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyABv61os-pbi2Dht0Zu_y7YqQ0a6nwWcqk",authDomain:"radv2-a7c91.firebaseapp.com",
@@ -299,7 +300,7 @@ dash:{l(){
     const d=STD[r],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
     return[r,x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad')]});
   const SC=(lb,v,ic,a,b)=>`<div class="sc" style="--g:linear-gradient(90deg,${a},${b})"><div class="sh"><span>${lb}</span><em style="background:${a}22;color:${a}"><i class="fa-solid ${ic}"></i></em></div><b>${v}</b></div>`;
-  return dwarn()+bdw()+(qt.size<RUANG.length?`<div class="warn"><div class="wi"><i class="fa-solid fa-triangle-exclamation"></i></div><div><b>QA/QC hari ini belum lengkap</b><span>${qt.size} dari ${RUANG.length} ruangan sudah diisi.</span></div><button class="btn s" data-p="qc">Isi Sekarang</button></div>`:'')+
+  return dwarn()+bdw()+`<div data-p="pinjam" style="cursor:pointer" title="Buka Peminjaman">${posAlat().replace('margin:16px 20px','margin:0 0 14px')}</div>`+(qt.size<RUANG.length?`<div class="warn"><div class="wi"><i class="fa-solid fa-triangle-exclamation"></i></div><div><b>QA/QC hari ini belum lengkap</b><span>${qt.size} dari ${RUANG.length} ruangan sudah diisi.</span></div><button class="btn s" data-p="qc">Isi Sekarang</button></div>`:'')+
   `<div class="st">${SC('Pasien Hari Ini',j.filter(x=>x.status!=='Batal').length,'fa-hospital-user','#119c9f','#54b0b2')}${SC('Selesai',j.filter(x=>x.status==='Selesai').length,'fa-circle-check','#10b981','#2dd4bf')}${SC('QA/QC Hari Ini',qt.size+'/'+RUANG.length,'fa-screwdriver-wrench','#f58320','#f5a45a')}${SC('Sarpras Dipinjam',S.pinjam.filter(x=>x.status==='Dipinjam').length,'fa-box-archive','#8b5cf6','#a78bfa')}</div>
   <div class="dg" style="margin-top:20px"><div class="card np0"><h3 class="dk">Jadwal Berikutnya</h3>${tbl(['Jam','No. RM','Pemeriksaan','Status'],j.filter(x=>!['Selesai','Batal'].includes(x.status)).slice(0,6).map(x=>[esc(x.jam),esc(x.noRM),esc(x.rencana),bd(x.status,STC[x.status])]))}</div>
   <div class="card np0"><h3 class="dk">Suhu & Kelembaban Terakhir</h3>${tbl(['Ruangan','Suhu','Kelembaban','Status'],sh)}</div></div>
@@ -326,15 +327,15 @@ suhu:{f:()=>`<h3>Input Monitoring Suhu Ruangan</h3><form data-f="suhu" class="g"
   <label>Suhu (°C)<input type="number" step="0.1" name="suhu" required></label>
   <label>Kelembaban (%)<input type="number" step="1" name="kelembaban" required></label>
   <button class="btn">Simpan</button></form><p id="sd" class="m"></p>`,
- l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><div class="cw"><canvas id="ch${i}"></canvas></div></div>`).join('')}</div><h3>Riwayat Suhu</h3>`+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],S.suhu.slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
-   return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`:'-')]}))+more('suhu',S.suhu.length)},
+ l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><div class="cw"><canvas id="ch${i}"></canvas></div></div>`).join('')}</div>`+fbar('suhu','Riwayat Suhu')+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],FD.suhu().slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
+   return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`:'-')]}))+more('suhu',FD.suhu().length)},
 
 qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <label>Ruangan / Alat<select name="ruangan" id="qr">${sel(RUANG)}</select></label>
   <div id="cl">${cl(RUANG[0])}</div>
   <label>Catatan<textarea name="catatan" maxlength="300" rows="3"></textarea></label>
   <button class="btn">Simpan</button></form>`,
- l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div><h3>Riwayat QA/QC</h3>`+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],S.qc.slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`:'-')]))+more('qc',S.qc.length)},
+ l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div>`+fbar('qc','Riwayat QA/QC')+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],FD.qc().slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`:'-')]))+more('qc',FD.qc().length)},
 
 pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (Nama)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{2}.*" title="Isi nama peminjam"></label>
@@ -342,13 +343,13 @@ pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Asal Unit Peminjam<input name="unit" required maxlength="60" pattern=".*[A-Za-z]{2}.*" title="Isi nama unit"></label>
   <label>Petugas Radiologi<input name="petugas" value="${esc(U.nama)}" required maxlength="60"></label>
   <button class="btn">Simpan Peminjaman</button></form>`,
- l:()=>posAlat()+odl()+`<h3>Riwayat Peminjaman</h3>`+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],S.pinjam.slice(0,LM.pinjam).map(x=>{
+ l:()=>posAlat()+odl()+fbar('pinjam','Riwayat Peminjaman')+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],FD.pinjam().slice(0,LM.pinjam).map(x=>{
    const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5,ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
    return [fdt(x.ts),esc(x.peminjam)+(x.lanjutDari?' <span class="bd pr">Lanjutan</span>':''),esc(x.nik),esc(x.unit),esc(x.petugas),
    x.status==='Dipinjam'?bd((ov?'⚠ ':'')+'Dipinjam '+dur(x.ts)+(ov?' · lewat '+SLA+' jam':''),ov?'bad':'wt'):bd(x.status,'ok'),
    x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:x.lanjutKe?`<b style="color:var(--o)">Dilanjutkan →</b> ${ln?esc(ln.unit)+' · '+esc(ln.peminjam)+' ('+esc(ln.nik)+')':'peminjam lanjutan'}<br><span class="m">${fdt(x.tglKembali)}</span>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
    `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,
-   `<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`+(x.status==='Dipinjam'?` <button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button>`:'')]}))+more('pinjam',S.pinjam.length)},
+   `<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`+(x.lanjutDari||x.lanjutKe?` <button class="btn s" style="background:#6366f1" data-a="rantai" data-id="${x.id}">Rantai</button>`:'')+(x.status==='Dipinjam'?` <button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button>`:'')]}))+more('pinjam',FD.pinjam().length)},
 
 operan:{f(){
   return `<h3>Form Operan Dinas</h3><form data-f="operan" class="g">
@@ -416,7 +417,7 @@ function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
@@ -457,10 +458,15 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
   if(k==='addrow')$('#rws').insertAdjacentHTML('beforeend',rw());
   if(k==='pulih'){const a=AUD.find(i=>i.id===id);ask('Pulihkan data ini?').then(y=>y&&e(db.ref(a.modul+'/'+a.ref).set(JSON.parse(a.sebelum)).then(()=>{audit('tambah',a.modul,a.ref,'Dipulihkan: '+a.ringkas);toast('Data dipulihkan')})))}
   if(k==='lanjut')lanjutG(id);
+  if(k==='rantai')rantaiG(id);
+  if(k==='xlm')xlM(n);
+  if(k==='xrs'){XF[n]=JSON.parse(JSON.stringify(XF0[n]));LM[n]=40;list()}
   if(k==='edg')editG(n,id);
   if(k==='delg'){const x=S[n].find(i=>i.id===id);ask('Hapus data ini?').then(y=>y&&e(db.ref(n+'/'+id).remove().then(()=>{toast('Data terhapus');audit('hapus',n,id,descr(n,x),strip(x))})))}
   if(k==='pdfp'){const x=S.pinjam.find(i=>i.id===id),r=[['Alat',x.alat],['Tanggal pinjam',fdt(x.ts)],['Peminjam',x.peminjam],['NIK',x.nik],['Asal unit',x.unit],['Petugas radiologi',x.petugas],['Status',x.status]],t=[['Peminjam',x.peminjam],['Petugas Radiologi',x.petugas]];
     if(x.tglKembali){r.push(['Tanggal kembali',fdt(x.tglKembali)],['Pengembali',x.pengembali+' ('+x.nikP+')'],['Penerima',x.penerima]);t.push(['Pengembali',x.pengembali],['Penerima',x.penerima])}
+    const pv=x.lanjutDari&&S.pinjam.find(i=>i.id===x.lanjutDari),nx=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
+    if(pv)r.push(['Pinjam lanjutan dari',pv.peminjam+' ('+pv.unit+', NIK '+pv.nik+')']);if(nx)r.push(['Dilanjutkan ke',nx.peminjam+' ('+nx.unit+', NIK '+nx.nik+')']);
     pdf('BUKTI SERAH TERIMA SARPRAS',r,t,'serah-terima-'+x.nik+'.pdf')}
   if(k==='pdfo'){const x=S.operan.find(i=>i.id===id);pdf('OPERAN DINAS RADIOLOGI',[['Tanggal',x.tanggal],['Shift',x.shift],['Penanggung jawab',x.pj],['Diserahkan ke',x.ke],['Jadwal pasien (H s.d H+7)',x.jadwal],['Catatan',x.catatan||'-']],[['Yang menyerahkan',x.pj],['Yang menerima',x.ke]],'operan-'+x.tanggal+'-'+x.shift+'.pdf')}
   if(k==='role'){const u=USR.find(i=>i.id===id);if(id===me)return toast('Tidak bisa mengubah role sendiri',1);{const nr=u.role==='admin'?'petugas':'admin';e(db.ref('users/'+id+'/role').set(nr).then(()=>audit('ubah','users',id,'Role '+u.nama+': '+u.role+' → '+nr)))}}
@@ -855,6 +861,46 @@ function posAlat(){const a=S.pinjam.filter(x=>x.status==='Dipinjam').sort((p,q)=
     return box(ov?'#dc2626':'#f58320','fa-location-dot',ov?bd('⚠ lewat '+SLA+' jam','bad'):'',esc(x.unit),`Dipinjam <b>${esc(x.peminjam)}</b> · NIK ${esc(x.nik)} · sejak ${fdt(x.ts)} (${dur(x.ts)})${x.lanjutDari?' · pinjam lanjutan':''}<br>Dicatat oleh ${esc(x.petugas)}`+(a.length>1?`<br><b style="color:var(--bad)">Ada ${a.length} peminjaman aktif untuk alat yang sama, periksa riwayat.</b>`:''))}
   const r=S.pinjam.filter(x=>x.tglKembali&&!x.lanjutKe).sort((p,q)=>q.tglKembali-p.tglKembali)[0];
   return box('#059669','fa-circle-check',bd('Tersedia','ok'),'Di Instalasi Radiologi',r?`Terakhir dikembalikan oleh <b>${esc(r.pengembali)}</b> (${esc(r.unit)}) · ${fdt(r.tglKembali)}`:'Belum ada riwayat peminjaman.')}
+
+// ---------- v2.7: filter + Excel per menu, rantai pinjam lanjutan ----------
+const XF0={pinjam:{q:'',s:'',d1:'',d2:''},suhu:{r:'',d1:'',d2:''},qc:{r:'',d1:'',d2:''}};
+const XF=JSON.parse(JSON.stringify(XF0));
+const dts=ts=>{const d=new Date(ts);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const inR=(ts,f)=>{const d=dts(ts);return(!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2)};
+const FD={
+ pinjam:()=>{const f=XF.pinjam,q=f.q.trim().toLowerCase();return S.pinjam.filter(x=>{
+   const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5;
+   if(q&&![x.peminjam,x.nik,x.unit,x.petugas,x.pengembali,x.nikP,x.penerima].some(v=>String(v||'').toLowerCase().includes(q)))return false;
+   if(f.s==='aktif'&&x.status!=='Dipinjam')return false;if(f.s==='lewat'&&!ov)return false;
+   if(f.s==='kembali'&&x.status!=='Dikembalikan')return false;if(f.s==='lanjutan'&&!x.lanjutDari&&!x.lanjutKe)return false;
+   return inR(x.ts,f)})},
+ suhu:()=>S.suhu.filter(x=>(!XF.suhu.r||x.ruangan===XF.suhu.r)&&inR(x.ts,XF.suhu)),
+ qc:()=>S.qc.filter(x=>(!XF.qc.r||x.ruangan===XF.qc.r)&&inR(x.ts,XF.qc))};
+function fbar(mod,title){const f=XF[mod],n=FD[mod]().length;
+  const o=(a,v)=>a.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('');
+  return `<h3 class="tbh">${title} <span style="opacity:.6;font-weight:600">(${n} data)</span>`+
+   (mod==='pinjam'?`<input id="xf-pinjam-q" placeholder="Cari nama / NIK / unit…" value="${esc(f.q)}" style="min-width:190px"><select id="xf-pinjam-s">${o([['','Semua status'],['aktif','Sedang dipinjam'],['lewat','Lewat '+SLA+' jam'],['kembali','Sudah kembali'],['lanjutan','Pinjam lanjutan']],f.s)}</select>`
+   :`<select id="xf-${mod}-r"><option value="">Semua ruangan</option>${RUANG.map(r=>`<option${f.r===r?' selected':''}>${esc(r)}</option>`).join('')}</select>`)+
+   ` <input type="date" id="xf-${mod}-d1" value="${f.d1}" title="Dari tanggal" style="color-scheme:dark"> s/d <input type="date" id="xf-${mod}-d2" value="${f.d2}" title="Sampai tanggal" style="color-scheme:dark">`+
+   ` <button class="btn s" data-a="xlm" data-n="${mod}" style="background:#059669">⬇ Excel</button> <button class="btn s" data-a="xrs" data-n="${mod}" style="background:#475569">Reset</button></h3>`}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const m=/^xf-(pinjam|suhu|qc)-(\w+)$/.exec(e.target.id||'');if(!m)return;
+  if(XF[m[1]][m[2]]===e.target.value)return;XF[m[1]][m[2]]=e.target.value;LM[m[1]]=40;list()}));
+function xlM(mod){if(!window.XLSX)return toast('Library Excel belum termuat, periksa koneksi internet',1);
+  const d=FD[mod]();if(!d.length)return toast('Tidak ada data untuk diekspor',1,1);let rows,nm;
+  if(mod==='pinjam'){nm='Peminjaman';rows=d.map(x=>{const ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe),ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5;
+    return{'Tgl Pinjam':fdt(x.ts),Alat:x.alat||ALAT,Peminjam:x.peminjam,NIK:String(x.nik),Unit:x.unit,Petugas:x.petugas,Status:x.status==='Dipinjam'?'Dipinjam '+dur(x.ts):'Dikembalikan','Lewat 24 jam':ov?'Ya':'',Pengembali:x.pengembali||'','NIK Pengembali':x.nikP?String(x.nikP):'',Penerima:x.penerima||'','Tgl Kembali':x.tglKembali?fdt(x.tglKembali):'','Pinjam Lanjutan':x.lanjutDari?'Ya':'','Dilanjutkan Ke':ln?ln.unit+' - '+ln.peminjam+' ('+ln.nik+')':''}})}
+  else if(mod==='suhu'){nm='Suhu';rows=d.map(x=>({Waktu:fdt(x.ts),Ruangan:x.ruangan,'Suhu (°C)':x.suhu,'Kelembaban (%)':x.kelembaban,Status:oos(x.ruangan,x)?'Di luar standar':'Normal',Petugas:x.oleh}))}
+  else{nm='QAQC';rows=d.map(x=>({Waktu:fdt(x.ts),Ruangan:x.ruangan,Hasil:x.hasil,'Item lolos':(x.cek||'').split('1').length-1+'/'+(x.cek||'').length,Catatan:x.catatan||'',Petugas:x.oleh}))}
+  const ws=XLSX.utils.json_to_sheet(rows),k=Object.keys(rows[0]);ws['!cols']=k.map(c=>({wch:Math.min(40,Math.max(c.length,...rows.map(r=>String(r[c]??'').length))+2)}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,nm);XLSX.writeFile(wb,`BantuIN_${nm}_${today()}.xlsx`);toast('Excel diunduh: '+rows.length+' baris')}
+const dm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+' mnt':Math.floor(m/60)+' jam '+(m%60)+' mnt'};
+function rantaiG(id){let x=S.pinjam.find(i=>i.id===id);if(!x)return;const sn=new Set();
+  while(x.lanjutDari&&!sn.has(x.id)){sn.add(x.id);const p=S.pinjam.find(i=>i.id===x.lanjutDari);if(!p)break;x=p}
+  const a=[],s2=new Set();while(x&&!s2.has(x.id)){s2.add(x.id);a.push(x);x=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe)}
+  const last=a[a.length-1],tot=(last.tglKembali||Date.now())-a[0].ts;
+  Swal.fire({title:'Rantai Peminjaman',confirmButtonColor:'#119c9f',confirmButtonText:'Tutup',width:560,
+   html:`<div style="text-align:left;font-size:12px;line-height:1.6"><p class="m" style="margin:0 0 10px">${esc(a[0].alat||ALAT)} · total ${dm(tot)} · ${a.length} peminjam${last.status==='Dipinjam'?' · <b style="color:var(--o)">masih dipinjam</b>':''}</p>`+
+   a.map((r,i)=>`<div style="display:flex;gap:10px;margin-bottom:8px"><div style="width:26px;height:26px;border-radius:99px;background:${r.status==='Dipinjam'?'var(--o)':'var(--t)'};color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0">${i+1}</div><div style="flex:1;border:1px solid var(--b);border-radius:12px;padding:8px 12px"><b>${esc(r.unit)}</b> · ${esc(r.peminjam)} <span class="m">(NIK ${esc(r.nik)})</span><br><span class="m">${fdt(r.ts)} → ${r.tglKembali?fdt(r.tglKembali):'sekarang'} · ${dm((r.tglKembali||Date.now())-r.ts)}</span><br><span class="m">Dicatat: ${esc(r.petugas)}</span></div></div>`).join('')+`</div>`})}
 let overShown=false;
 async function chkOver(){if(!U||!auth.currentUser)return;const o=odL();if(!o.length)return;
   if(!overShown){overShown=true;
