@@ -20,7 +20,8 @@ label{display:grid;gap:4px;font-size:10px;font-weight:900;text-transform:upperca
 input,select,textarea{font:inherit;font-size:13px;padding:12px;background:#f8fafc;border:2px solid var(--b);border-radius:12px;width:100%;color:var(--tx);outline:0;transition:.2s}
 input:focus,select:focus,textarea:focus{border-color:var(--t)}input[type=checkbox]{width:auto;accent-color:var(--t)}
 .ck{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--tx);font-size:13px;text-transform:none;letter-spacing:0}
-#app{display:flex;height:var(--ah);overflow:hidden;zoom:var(--z)}
+html,body{height:100%;overflow:hidden}
+#app{display:flex;position:fixed;left:0;top:0;width:calc(100%/var(--z));height:calc(100%/var(--z));overflow:hidden;transform:scale(var(--z));transform-origin:0 0}
 #sbar{width:288px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;box-shadow:0 20px 50px #0002;flex-shrink:0;z-index:40;transition:transform .3s}
 .sh0{padding:24px;background:#0a0a0a;display:flex;justify-content:space-between;align-items:center}
 .sh0 h1{margin:0;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}.sh0 h1 i{color:var(--o);margin-right:8px}
@@ -175,7 +176,7 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 .swal2-popup{zoom:var(--z)}
 .swal2-popup .swal2-html-container label{margin-top:8px}
 .rm-ov{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed #f5a45a;font-size:12px}
-@media print{#app{zoom:1!important}}
+@media print{html,body{height:auto!important;overflow:visible!important}#app{position:static!important;transform:none!important;width:auto!important}}
 </style></head><body>
 
 <div id="login"><form class="lc" id="lf">
