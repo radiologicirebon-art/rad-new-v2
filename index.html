@@ -51,7 +51,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--t)}input[type=checkbo
 #list>h3,.card>h3.dk{margin:0!important;padding:16px 20px!important;background:#0a0a0a;color:#fff!important;font-size:12px!important;text-transform:uppercase;letter-spacing:.05em;flex-wrap:wrap}
 #list>h3::before{background:var(--o)}
 .tbh input,.tbh select{width:auto;padding:7px 10px;font-size:11px;background:#1a1a1a;color:#fff;border:1px solid #334155;border-radius:8px;text-transform:none}
-.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;padding:20px}.cc{border:1px solid var(--b);border-radius:16px;padding:14px}.cc b{display:block;font-size:12px;margin-bottom:8px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;padding:20px}.cc{border:1px solid var(--b);border-radius:16px;padding:14px}.cc b{display:block;font-size:12px;margin-bottom:8px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:end}
 .lk{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:12px;background:#fff7ed;color:#c4640f;font-size:13px;font-weight:700}
 .btn:disabled,input:disabled,textarea:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
@@ -84,7 +84,7 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(400px,calc(var(--aw) -
 #sbar{transition:transform .3s,width .25s}.dt{border:0;background:none;font-size:18px;color:#475569;cursor:pointer;padding:6px 8px}
 body.mini #sbar{width:76px}body.mini .sh0{justify-content:center;padding:24px 0}body.mini .sh0 h1{font-size:0}body.mini .sh0 h1 i{font-size:22px;margin:0}body.mini .sh0 p,body.mini .nl,body.mini .sf>div{display:none}
 body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15px 0;font-size:0;border-right:0}body.mini .sb i{font-size:17px;width:auto}body.mini .sb.on{box-shadow:inset 4px 0 0 var(--o)}body.mini .sf{justify-content:center;padding:14px 0}body.mini #mt i{transform:rotate(180deg)}
-.cw{position:relative;height:220px}
+.cw{position:relative;height:250px}
 #tv{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 15% 10%,#119c9f 0%,#0a3d3e 45%,#050505 100%);color:#fff;display:flex;flex-direction:column;padding:2.2vh 3vw;gap:1.4vh}
 #tv .tvh{display:flex;justify-content:space-between;align-items:center}#tv .tvl{font-size:4.2vh;font-weight:900}#tv .tvl b{color:var(--o)}#tv .tvt{font-size:2vh;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:.4vh}
 #tvc{font-size:7vh;font-weight:900;text-align:right;line-height:1}#tvd{font-size:2.2vh;opacity:.85;text-align:right;margin-top:.6vh}
@@ -224,11 +224,18 @@ firebase.initializeApp({
   projectId:"radv2-a7c91",storageBucket:"radv2-a7c91.firebasestorage.app",
   messagingSenderId:"823332749827",appId:"1:823332749827:web:129a7c565ec3d82297c436"});
 const auth=firebase.auth(),db=firebase.database();
-// Skala tampilan: ubah 0.9 bila ingin ukuran lain (hanya aktif di layar > 768px). Browser sebaiknya di zoom 100%.
-const UIZ=.9;
-function fitZ(){const z=innerWidth>768&&window.CSS&&CSS.supports('zoom','1')?UIZ:1,r=document.documentElement.style;
-  r.setProperty('--z',z);r.setProperty('--ah',(innerHeight/z)+'px');r.setProperty('--aw',(innerWidth/z)+'px')}
+// Skala tampilan terkunci 90% walau zoom browser diubah (Ctrl +/-, Ctrl+scroll, menu browser).
+// Ubah 0.9 bila ingin ukuran lain. Hanya aktif di layar PC.
+const UIZ=.9,BZS=[.25,.33,.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4,5];
+function bzoom(){const r=innerWidth?outerWidth/innerWidth:1;let b=1,m=.04;BZS.forEach(v=>{const d=Math.abs(r-v)/v;if(d<m){m=d;b=v}});return b}
+let _z=0;
+function fitZ(){const b=bzoom(),z=innerWidth*b>768&&window.CSS&&CSS.supports('zoom','1')?UIZ/b:1,r=document.documentElement.style;
+  r.setProperty('--z',z);r.setProperty('--ah',(innerHeight/z)+'px');r.setProperty('--aw',(innerWidth/z)+'px');
+  if(_z&&_z!==z)try{if(U)list()}catch(_){}_z=z}
 fitZ();addEventListener('resize',fitZ);
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','=','-','_','0'].includes(e.key)||['NumpadAdd','NumpadSubtract','Numpad0'].includes(e.code)))e.preventDefault()});
+['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -402,11 +409,11 @@ function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=
 
 let CHS=[];
 function chart(){if(!window.Chart||!$('#ch0'))return;CHS.forEach(c=>c.destroy());
-  CHS=RUANG.map((r,i)=>{const d=S.suhu.filter(x=>x.ruangan===r).slice(0,20).reverse(),g=STD[r],lim=(v,n)=>({label:n,data:d.map(()=>v),borderColor:'#dc2626',borderDash:[5,5],borderWidth:1,pointRadius:0});
+  CHS=RUANG.map((r,i)=>{const d=S.suhu.filter(x=>x.ruangan===r).slice(0,20).reverse(),g=STD[r],lim=(v,n)=>({label:n,data:d.map(()=>v),borderColor:'#dc2626',borderDash:[5,5],borderWidth:1,pointRadius:0,yAxisID:'y'});
     return new Chart($('#ch'+i),{type:'line',data:{labels:d.map(x=>new Date(x.ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})),
-      datasets:[{label:'Suhu °C',data:d.map(x=>x.suhu),borderColor:'#f58320',backgroundColor:'#f5832022',fill:true,tension:.3},
+      datasets:[{label:'Suhu °C',data:d.map(x=>x.suhu),borderColor:'#f58320',backgroundColor:'#f5832022',fill:true,tension:.3,yAxisID:'y'},
       {label:'Kelembaban %',data:d.map(x=>x.kelembaban),borderColor:'#119c9f',tension:.3,yAxisID:'y1'},lim(g[1],'Batas suhu'),lim(g[0],'Batas bawah')]},
-      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10},filter:t=>t.text!=='Batas bawah'}}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:5}},y1:{position:'right',grid:{drawOnChartArea:false}}}}})})}
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10},filter:t=>t.text!=='Batas bawah'}}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:5}},y:{position:'left',suggestedMin:g[0]-3,suggestedMax:g[1]+3,title:{display:true,text:'°C',font:{size:9}}},y1:{position:'right',suggestedMin:Math.max(0,g[2]-10),suggestedMax:Math.min(100,g[3]+10),grid:{drawOnChartArea:false},title:{display:true,text:'%',font:{size:9}}}}}})})}
 function pdf(t,rows,ttd,fn){const d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);
   d.setFontSize(12);d.setTextColor(0);d.text(t,14,24);d.autoTable({startY:30,body:rows,theme:'grid',columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   let y=d.lastAutoTable.finalY+14;const w=182/ttd.length;
