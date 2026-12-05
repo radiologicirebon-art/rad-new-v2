@@ -237,7 +237,6 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
 <script>
 firebase.initializeApp({
   apiKey:"AIzaSyABv61os-pbi2Dht0Zu_y7YqQ0a6nwWcqk",authDomain:"radv2-a7c91.firebaseapp.com",
@@ -917,12 +916,11 @@ Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
 
 
 
-// ---------- v2.8: Dashboard Laporan Mingguan + unduh PowerPoint ----------
+// ---------- v2.8: Dashboard Laporan Mingguan + unduh PDF ----------
 // Sumber data: arsip laporan harian (node "laporan"). Tidak ada struktur database baru.
 const LW=(()=>{
-const X=LH.X,C=X.C,W={sd:4,sel:''};   // sd = hari awal pekan (0=Minggu … 4=Kamis). Contoh PPT memakai pekan Kamis–Rabu.
+const X=LH.X,C=X.C,W={sd:4,sel:''};   // sd = hari awal pekan (0=Minggu … 4=Kamis). Contoh laporan memakai pekan Kamis–Rabu.
 try{const v=localStorage.getItem('lwsd');if(v!=null&&v!=='')W.sd=+v}catch(_){}
-const BG='image/jpeg;base64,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N9XeGPAQJ7uen4VW062utb1ApGGZSfnlPTFKEJzdraiso63Oy8HJKdOkml6yP/KukqvY2qWdpHAn3UUAVYr67DU/Z0lE8ypLmk2FFFFbkBRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAhANLRRQAUUUUAFFFFABRRRQAUUUUAGOaKKKACiiigAooooAKKKRmCIWY4UDJPpQAtFQG6gaBpBMuwLksD0HrXONDqEUGLbU495IQAtkZx1/lxQB00sEcylZFyDWHd+GLed8xOYyCTwPWoI11DyxIdVjYr94HgdaVIr+Jcvq0bOxy3I4BJx+mKxqYenU+JFRnKOxXh8D2auPPkeQeldLZ2NtYxeXbxhFHpWTJBdSSwtFqK7lBQqT97v+dV2W+ZolXWIwTuyOPmHGP5n8xSpYenT+FDlUlLdnT0Vya2uoRRDOsxlCvzZPU10cd1AsShp0JC8ndW5BZopFYOoZSCpGQR3paACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACmyRrLE0bjKsMH6U6igDMj0KzjgkhCt5cmMjPYCli0OxhcOkfIfeMnvWlRQBmPoNjICrxkgjBGe1I3h/T3JJiOSME5+v+NalFAGdBollbyI6Rncn3cmo28O6czRsYTmPdtOfU5P8q1aKAMqTw7p8jhmiPA24B4xSHw5pzLgxt/30fb/AVrUUANjjWKJI0GFUBQPYU6iigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiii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Kx/+Ek0z/n6Wj/hJdL/5+Vo+sUv5g9hV/lZsUVj/APCSaZ/z9LR/wkul/wDP0tH1il/MHsKv8rNiisf/AISTTP8An6Wk/wCEk0v/AJ+Vo+sUv5hewq/ys2aKx/8AhJNL/wCflaP+Ek0v/n5Wj6xS/mD2FX+VmxRWP/wkml/8/S0f8JLpf/P0tH1il/MHsKn8rPn+iiivYPzq7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuwooooC7CiiigLsKKKKAuxaTNFLj5sVLdlccU72Ok8K+ItR0y9VI2Mtt0eNjwPpWzqWr3OpTs0rnbnhAeBWPYwpFaLsGCRkn3qzXxuZ42VWq4rRI/Vcgy5YbDKc3eTCiiivJPoAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigLH//Z';
 const BL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
  BS=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 let Q=[];
@@ -992,7 +990,7 @@ function view(){Q=[];const c=ctx();if(!c)return empty();
  // toolbar
  o.push(`<div class="card lw-bar lh-noprint"><label>Minggu laporan<select id="lw-w">${c.ws.map(s=>{const n=agg(s).n;return `<option value="${s}"${s===c.s?' selected':''}>${esc(rl(s))} · ${n} hari</option>`}).join('')}</select></label>
 <label>Pekan dimulai hari<select id="lw-sd">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${d===W.sd?' selected':''}>${HR[d]}</option>`).join('')}</select></label>
-<button type="button" class="btn" data-lw="ppt" style="background:var(--o)"><i class="fa-solid fa-file-powerpoint"></i> Unduh PowerPoint</button></div>`);
+<button type="button" class="btn" data-lw="pdf" style="background:var(--o)"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button></div>`);
  // hero
  o.push(`<header class="lh-hero"><div><h2>Laporan Mingguan Pelayanan</h2><div class="lh-dt"><i class="fa-regular fa-calendar"></i>${esc(rl(c.s))}</div><span class="lh-pill ${cur.n>=7?'ok':'pv'}"><i class="fa-solid ${cur.n>=7?'fa-circle-check':'fa-triangle-exclamation'}"></i>${cur.n} dari 7 hari laporan tersedia</span></div><div class="lh-hs"><b>${f0(cur.tot.T)}</b><span>Total pemeriksaan</span>${hp?`<div style="margin-top:8px">${dd(cur.tot.T,prev.tot.T)} <small>vs ${esc(rs(prev.s))}</small></div>`:''}</div></header>`);
  if(cur.n<7||(hp&&prev.n<7)||!hp)o.push(`<p class="lk lw-w"><i class="fa-solid fa-triangle-exclamation"></i> ${!hp?'Minggu sebelumnya belum punya laporan harian di arsip, perbandingan belum dapat ditampilkan.':'Perbandingan belum seimbang: minggu ini ada '+cur.n+' hari laporan, minggu lalu '+prev.n+' hari. Lengkapi arsip harian agar angka sebanding.'}</p>`);
@@ -1024,88 +1022,126 @@ ${X.T(['No','Indikator','Target','Minggu lalu','Minggu ini','Perubahan','Status'
  return `<div class="lh">${o.join('')}</div>`}
 function draw(){try{X.kill()}catch(_){}if(!window.Chart)return;Q.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 
-// ----- PowerPoint -----
+// ----- PDF -----
 const TEAL='0F8F8A',ORG='E7772D',INK='1F2D3A',MUT='5A6B78',CARD='F1F7F6',HD='E3EFEE',LN='D3DFDE',GOOD='0F8F8A',BADC='C0392B',AMB='D9731A';
 let busy=false;
-async function pptx(){
- if(busy)return;if(!window.PptxGenJS)return toast('Library PowerPoint belum termuat, periksa koneksi internet',1);
+const rgb=h=>[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+// font bawaan PDF hanya mendukung Latin-1: ganti simbol khusus agar tidak rusak
+const san=t=>String(t==null?'':t).replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/→/g,'->').replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+const loadJs=urls=>new Promise((ok,no)=>{const t=i=>{if(i>=urls.length)return no(Error('Semua sumber gagal dimuat'));const s=document.createElement('script');s.src=urls[i];s.onload=()=>ok();s.onerror=()=>{s.remove();t(i+1)};document.head.appendChild(s)};t(0)});
+async function needPdf(){
+ if(!(window.jspdf&&window.jspdf.jsPDF))await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
+ if(!window.jspdf.jsPDF.API.autoTable)await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js']);
+}
+async function lwPdf(){
+ if(busy)return;
  const c=ctx();if(!c)return toast('Belum ada laporan harian di arsip',1);
  busy=true;
  try{
- const {cur,prev,tr,cum}=c,hp=prev.n>0,pres=new PptxGenJS(),cC=cap(cur),pC=cap(prev);
- pres.layout='LAYOUT_WIDE';pres.title='Laporan Mingguan Radiologi '+rl(c.s);pres.author=(window.U&&U.nama)||'Bantu.IN';pres.subject='Utilisasi dan Indikator Mutu';
- pres.theme={headFontFace:'Arial',bodyFontFace:'Arial'};
- pres.defineSlideMaster({title:'RSMP',background:{data:BG},objects:[{placeholder:{options:{name:'title',type:'title',x:.6,y:.3,w:8.8,h:.75,fontFace:'Arial',fontSize:26,bold:true,color:TEAL,margin:0,align:'left',valign:'middle'},text:''}}]});
- const mk=(t,sec,notes)=>{const s=pres.addSlide({masterName:'RSMP',sectionTitle:sec});s.addText(t,{placeholder:'title'});if(notes)s.addNotes(notes);return s};
- const txt=(s,t,o)=>s.addText(t,{isTextBox:true,margin:0,fontFace:'Arial',color:INK,...o});
- const card=(s,x,y,w,lab,val,sub,vc)=>{s.addShape(pres.shapes.ROUNDED_RECTANGLE,{x,y,w,h:1.65,fill:{color:CARD},line:{color:CARD,width:0},rectRadius:.12});
-  txt(s,lab,{x:x+.25,y:y+.15,w:w-.5,h:.3,fontSize:13,bold:true,color:MUT});
-  txt(s,val,{x:x+.25,y:y+.48,w:w-.5,h:.72,fontSize:38,bold:true,color:vc||TEAL,valign:'middle',fit:'shrink'});
-  txt(s,sub,{x:x+.25,y:y+1.27,w:w-.5,h:.28,fontSize:11,color:MUT})};
- const cards3=(s,y,a,b,d)=>{[a,b,d].forEach((q,i)=>card(s,.6+i*4.15,y,3.8,...q))};
- const head=(s,t,y)=>txt(s,t,{x:.6,y,w:12.1,h:.45,fontSize:20,bold:true,color:TEAL,valign:'middle'});
- const foot=(s,t,y)=>txt(s,t,{x:.6,y:y||6.7,w:12.1,h:.5,fontSize:11,color:MUT,valign:'top'});
- const srcN=`Sumber: laporan harian radiologi · minggu ini ${cur.n}/7 hari, minggu lalu ${prev.n}/7 hari.`;
- const bar=(s,o,labels,data,extra={})=>s.addChart(pres.charts.BAR,[{name:o.name,labels,values:data}],{x:.6,y:o.y,w:12.1,h:o.h,barDir:'col',chartColors:labels.map((_,j)=>j>=labels.length-2?ORG:TEAL),showValue:true,dataLabelPosition:'outEnd',dataLabelFontSize:12,dataLabelFontBold:true,dataLabelColor:INK,dataLabelFormatCode:o.fmt||'#,##0',catAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisHidden:true,valGridLine:{style:'none'},catGridLine:{style:'none'},showLegend:false,barGapWidthPct:55,valAxisMinVal:0,...extra});
+ try{await needPdf()}catch(_){return toast('Library PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.',1)}
+ const {cur,prev,tr,cum}=c,hp=prev.n>0,cC=cap(cur),pC=cap(prev);
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ const PW=297,PH=210,M=14,CW=PW-2*M;
+ const fill=h=>doc.setFillColor(...rgb(h)),ink=h=>doc.setTextColor(...rgb(h)),stroke=h=>doc.setDrawColor(...rgb(h));
+ const tx=(t,x,y,o)=>doc.text(san(t),x,y,o);
+ const font=(sz,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz)};
+ const srcN=`Sumber: laporan harian radiologi | minggu ini ${cur.n}/7 hari, minggu lalu ${prev.n}/7 hari.`;
+ doc.setProperties({title:'Laporan Mingguan Radiologi '+san(rl(c.s)),author:(window.U&&U.nama)||'Bantu.IN',subject:'Utilisasi dan Indikator Mutu'});
+
+ // ----- komponen halaman -----
+ let first=true;
+ const rule=()=>{stroke(LN);doc.setLineWidth(.3);doc.line(M,23,PW-M,23)};
+ const page=t=>{if(!first)doc.addPage();first=false;font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);
+  font(8);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'});
+  if(t){font(18,1);ink(TEAL);tx(t,M,19);rule()}};
+ const head=(t,y)=>{font(12,1);ink(TEAL);tx(t,M,y)};
+ const note=(t,y)=>{font(9);ink(MUT);const l=doc.splitTextToSize(san(t),CW);doc.text(l,M,y);return y+l.length*4};
+ const card=(x,y,w,lab,val,sub,vc)=>{fill(CARD);doc.roundedRect(x,y,w,30,2.5,2.5,'F');
+  font(9,1);ink(MUT);tx(lab,x+5,y+7);font(22,1);ink(vc||TEAL);tx(val,x+5,y+18);font(8);ink(MUT);tx(sub,x+5,y+25)};
+ const cards3=(y,a,b,d)=>{const w=(CW-12)/3;[a,b,d].forEach((q,i)=>card(M+i*(w+6),y,w,...q))};
+ // diagram batang vektor (satu atau beberapa seri)
+ const bars=(x,y,w,h,labels,series,o={})=>{
+  const fm=o.fmt||f0,n=labels.length,ns=series.length,lg=ns>1?7:0,pt=y+lg+5,base=y+h-8,ph=base-pt;
+  const mx=Math.max(...series.flatMap(s=>s.values),1)*1.12;
+  if(lg){let lx=x;font(8);series.forEach(s=>{fill(s.color);doc.rect(lx,y+1,3,3,'F');ink(MUT);tx(s.name,lx+4.5,y+3.6);lx+=doc.getTextWidth(san(s.name))+12})}
+  const gw=w/n,bw=Math.min(gw*.7/ns,18);
+  series.forEach((s,j)=>s.values.forEach((v,i)=>{const bh=Math.max(0,v)/mx*ph,bx=x+i*gw+(gw-bw*ns)/2+j*bw;
+   fill(s.color||(o.hl&&i>=n-2?ORG:TEAL));doc.rect(bx,base-bh,bw,bh,'F');
+   font(ns>1?7:8,1);ink(INK);tx(fm(v),bx+bw/2,base-bh-1.5,{align:'center'})}));
+  stroke(LN);doc.setLineWidth(.3);doc.line(x,base,x+w,base);
+  font(ns>1?7.5:8);ink(MUT);labels.forEach((l,i)=>tx(l,x+i*gw+gw/2,base+5,{align:'center'}))};
+ const tstyle={font:'helvetica',textColor:rgb(INK),lineColor:rgb(LN),lineWidth:.2,valign:'middle'};
+
+ // ----- 1. ringkasan total -----
+ const TT=cur.tot.T,PT=prev.tot.T,df=TT-PT;
+ page('Ringkasan Total Pemeriksaan Radiologi');
+ cards3(30,['Minggu lalu',hp?f0(PT):'-',rl(prev.s)],['Minggu ini',f0(TT),rl(cur.s)],['Perubahan',hp?fp(pd(TT,PT)):'-',hp?'Selisih '+sg(df)+' pemeriksaan':'Belum ada pembanding',hp&&df<0?AMB:TEAL]);
+ head(`Tren Total Pemeriksaan ${tr.length} Minggu Terakhir`,72);
+ if(tr.length>1)bars(M,76,CW,85,tr.map(w=>rs(w.s)),[{values:tr.map(w=>w.tot.T)}],{hl:1});
+ {const f=tr[0];note((tr.length>1&&f.s!==cur.s?`Dari ${f0(f.tot.T)} pada ${rl(f.s)}, pemeriksaan ${TT>=f.tot.T?'naik':'turun'} ${f0(Math.abs(TT-f.tot.T))} (${fp(pd(TT,f.tot.T))}) menjadi ${f0(TT)} minggu ini. `:'')+'Total dijumlahkan dari laporan harian: Rontgen, CT Scan, MRI, USG dan pemeriksaan lain. Dua batang terakhir (oranye) adalah minggu lalu dan minggu ini.',170)}
+
+ // ----- 2-3. perbandingan tabel + grafik -----
  const dsg=(a,b)=>{const d=b-a;return{d,p:fp(pd(b,a))}};
-
- // 1. ringkasan total
- pres.addSection({title:'Utilisasi'});
- const T=cur.tot.T,PT=prev.tot.T,df=T-PT;
- let s=mk('Ringkasan Total Pemeriksaan Radiologi','Utilisasi',`Total pemeriksaan ${f0(T)} (${rl(cur.s)}) dibanding ${hp?f0(PT)+' ('+rl(prev.s)+')':'tidak ada data minggu lalu'}. Dijumlahkan dari laporan harian: Rontgen, CT Scan, MRI, USG dan pemeriksaan lain. ${srcN}`);
- cards3(s,1.2,['Minggu lalu',hp?f0(PT):'–',rl(prev.s)],['Minggu ini',f0(T),rl(cur.s)],['Perubahan',hp?fp(pd(T,PT)):'–',hp?'Selisih '+sg(df)+' pemeriksaan':'Belum ada pembanding',hp&&df<0?AMB:TEAL]);
- head(s,`Tren Total Pemeriksaan ${tr.length} Minggu Terakhir`,3.15);
- if(tr.length>1)bar(s,{name:'Total pemeriksaan',y:3.6,h:3.0},tr.map(w=>rs(w.s)),tr.map(w=>w.tot.T));
- const f=tr[0];
- foot(s,(tr.length>1&&f.s!==cur.s?`Dari ${f0(f.tot.T)} pada ${rl(f.s)}, pemeriksaan ${T>=f.tot.T?'naik':'turun'} ${f0(Math.abs(T-f.tot.T))} (${fp(pd(T,f.tot.T))}) menjadi ${f0(T)} minggu ini. `:'')+srcN,6.7);
-
- // 2-3. perbandingan tabel + grafik
- const cmp=(title,rows,unit,notes)=>{const sl=mk(title,'Utilisasi',notes),h=t=>({text:t,options:{bold:true,color:INK,fill:{color:HD},fontSize:12,align:t==='Kategori'?'left':'right'}});
-  const tb=[[h('Kategori'),h('Minggu lalu'),h('Minggu ini'),h('Selisih'),h('Perubahan')]];
-  rows.forEach(([l,a,b])=>{const t=l==='Total',d=a==null?null:dsg(a,b),col=d==null||!d.d?MUT:d.d>0?GOOD:AMB,o={fontSize:13,bold:t,...(t?{fill:{color:CARD}}:{})};
-   tb.push([{text:l,options:{...o,align:'left'}},{text:a==null?'–':f0(a),options:{...o,align:'right'}},{text:f0(b),options:{...o,align:'right'}},{text:d?sg(d.d):'–',options:{...o,align:'right',color:col}},{text:d?d.p:'–',options:{...o,align:'right',color:col}}])});
-  sl.addTable(tb,{x:.6,y:1.3,w:7.3,colW:[2.1,1.4,1.4,1.2,1.2],rowH:.52,fontFace:'Arial',color:INK,valign:'middle',border:{type:'solid',pt:.5,color:LN},margin:[0,.1,0,.1]});
+ const cmp=(title,rows,nt)=>{page(title);
+  const meta=rows.map(([l,a,b])=>{const d=a==null?null:dsg(a,b);return{tot:l==='Total',col:d==null||!d.d?MUT:d.d>0?GOOD:AMB,d}});
+  const body=rows.map(([l,a,b],i)=>[l,a==null?'-':f0(a),f0(b),meta[i].d?sg(meta[i].d.d):'-',meta[i].d?meta[i].d.p:'-'].map(san));
+  doc.autoTable({startY:30,margin:{left:M,right:M},tableWidth:150,theme:'grid',head:[['Kategori','Minggu lalu','Minggu ini','Selisih','Perubahan']],body,
+   styles:{...tstyle,fontSize:10,cellPadding:3},headStyles:{fillColor:rgb(HD),textColor:rgb(INK),fontStyle:'bold'},
+   didParseCell:h=>{const ci=h.column.index;h.cell.styles.halign=ci===0?'left':'right';
+    if(h.section==='body'){const m=meta[h.row.index];if(m.tot){h.cell.styles.fontStyle='bold';h.cell.styles.fillColor=rgb(CARD)}if(ci>=3)h.cell.styles.textColor=rgb(m.col)}}});
   const cr=rows.filter(r=>r[0]!=='Total');
-  if(cr.length)sl.addChart(pres.charts.BAR,[{name:'Minggu lalu',labels:cr.map(r=>r[0]),values:cr.map(r=>r[1]==null?0:r[1])},{name:'Minggu ini',labels:cr.map(r=>r[0]),values:cr.map(r=>r[2])}],{x:8.2,y:1.2,w:4.6,h:4.6,barDir:'bar',catAxisOrientation:'maxMin',chartColors:[TEAL,ORG],showValue:true,dataLabelPosition:'outEnd',dataLabelFontSize:10,dataLabelColor:INK,catAxisLabelFontSize:11,catAxisLabelColor:MUT,valAxisHidden:true,valGridLine:{style:'none'},catGridLine:{style:'none'},showLegend:true,legendPos:'b',legendFontSize:11,legendColor:MUT,barGapWidthPct:50,valAxisMinVal:0});
-  foot(sl,srcN,6.7)};
- cmp('Perbandingan Pemeriksaan per Modalitas',modRows(cur,hp?prev:null),'',`Jumlah pemeriksaan per modalitas dari bagian A–E laporan harian, dijumlahkan per minggu. "Lainnya" = pemeriksaan bagian E selain Panoramic (mis. C-Arm, Cathlab). ${srcN}`);
- cmp('Perbandingan Pemeriksaan per Penjamin',penRows(cur,hp?prev:null),'',`Penjamin dihitung dari rincian Rontgen (P4, P3, Asuransi, MCU) ditambah distribusi CT, MRI, USG dan bagian E. ${srcN}`);
+  if(cr.length){const se=[];if(hp)se.push({name:'Minggu lalu',color:TEAL,values:cr.map(r=>r[1]==null?0:r[1])});se.push({name:'Minggu ini',color:ORG,values:cr.map(r=>r[2])});
+   bars(172,30,111,100,cr.map(r=>r[0]),se)}
+  note(nt,Math.max(doc.lastAutoTable.finalY,132)+8)};
+ cmp('Perbandingan Pemeriksaan per Modalitas',modRows(cur,hp?prev:null),'Jumlah pemeriksaan per modalitas dari bagian A-E laporan harian, dijumlahkan per minggu. "Lainnya" = pemeriksaan bagian E selain Panoramic (mis. C-Arm, Cathlab). Selisih hijau = naik, oranye = turun.');
+ cmp('Perbandingan Pemeriksaan per Penjamin',penRows(cur,hp?prev:null),'Penjamin dihitung dari rincian Rontgen (P4, P3, Asuransi, MCU) ditambah distribusi CT, MRI, USG dan bagian E. Selisih hijau = naik, oranye = turun.');
 
- // 4. USG hari Minggu
- const sd=sunOf(c.s),sp=sunOf(prev.s),uc=cur.usg,up=prev.usg;
- s=mk('Utilisasi USG di Hari Minggu','Utilisasi',`Jumlah pemeriksaan USG (bagian D) pada hari Minggu: ${uc==null?'tidak ada laporan':uc} (${sd}) dibanding ${up==null?'tidak ada laporan':up} (${sp}). Kumulatif ${cum.sum} dari ${cum.n} hari Minggu yang tersimpan di arsip.`);
- cards3(s,1.2,['Minggu ini ('+d1(sd)+')',uc==null?'–':String(uc),'pemeriksaan'],['Minggu lalu ('+d1(sp)+')',up==null?'–':String(up),'pemeriksaan'],['Kumulatif',String(cum.sum),uc?'naik dari '+(cum.sum-uc):'dari '+cum.n+' hari Minggu']);
- head(s,'Pemeriksaan USG Hari Minggu per Minggu',3.15);
- if(tr.length>1)bar(s,{name:'USG hari Minggu',y:3.6,h:3.0,fmt:'0'},tr.map(w=>d1(sunOf(w.s))),tr.map(w=>w.usg||0));
- foot(s,`Kumulatif dihitung dari ${cum.n} hari Minggu yang tersimpan di arsip. Hari Minggu tanpa laporan ditampilkan 0.`,6.7);
+ // ----- 4. USG hari Minggu -----
+ {const sd=sunOf(c.s),sp=sunOf(prev.s),uc=cur.usg,up=prev.usg;
+  page('Utilisasi USG di Hari Minggu');
+  cards3(30,['Minggu ini ('+d1(sd)+')',uc==null?'-':String(uc),'pemeriksaan'],['Minggu lalu ('+d1(sp)+')',up==null?'-':String(up),'pemeriksaan'],['Kumulatif',String(cum.sum),uc?'naik dari '+(cum.sum-uc):'dari '+cum.n+' hari Minggu']);
+  head('Pemeriksaan USG Hari Minggu per Minggu',72);
+  if(tr.length>1)bars(M,76,CW,85,tr.map(w=>d1(sunOf(w.s))),[{values:tr.map(w=>w.usg||0)}],{hl:1,fmt:v=>String(v)});
+  note(`Jumlah pemeriksaan USG (bagian D) pada hari Minggu. Kumulatif dihitung dari ${cum.n} hari Minggu yang tersimpan di arsip. Hari Minggu tanpa laporan ditampilkan 0.`,170)}
 
- // 5-8. indikator mutu
+ // ----- 5. indikator mutu -----
  const ci=Object.values(cur.ind).sort((a,b)=>a.no-b.no);
- if(ci.length){pres.addSection({title:'Indikator Mutu'});
+ if(ci.length){
   const pcnt=cC.p==null?null:cC.p*100,ppn=pC.p==null?null:pC.p*100,dpt=pcnt!=null&&ppn!=null?pcnt-ppn:null;
-  s=mk('Indikator Mutu: Ringkasan Capaian','Indikator Mutu',`Capaian = jumlah indikator tercapai dibagi total indikator, dihitung dari nilai mingguan. Minggu ini ${cC.ok}/${cC.n}${pC.n?', minggu lalu '+pC.ok+'/'+pC.n:''}.`);
-  cards3(s,1.2,['Tercapai minggu lalu',pC.n?pC.ok+' / '+pC.n:'–',rl(prev.s)],['Tercapai minggu ini',cC.ok+' / '+cC.n,rl(cur.s)],['Perubahan capaian',dpt==null?'–':(dpt>0?'+':'')+f1(dpt)+' pt',pcnt==null?'':(ppn!=null?'Dari '+f1(ppn)+'% menjadi ':'Capaian ')+f1(pcnt)+'%',dpt!=null&&dpt<0?AMB:TEAL]);
-  head(s,`Capaian Indikator Mutu ${tr.length} Minggu Terakhir`,3.15);
-  if(tr.length>1)bar(s,{name:'Capaian indikator',y:3.6,h:2.5,fmt:'0.0%'},tr.map(w=>rs(w.s)),tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/1000}),{valAxisMaxVal:1.15});
-  foot(s,cC.bad.length?`Perlu perhatian minggu ini: ${cC.bad.map(x=>'#'+x.no).join(', ')}. Rincian pada slide berikutnya.`:'Seluruh indikator tercapai minggu ini.',6.3);
-  txt(s,'Nilai mingguan = rata-rata laporan harian (waktu tunggu dan persen) atau jumlah (angka kejadian). '+srcN,{x:.6,y:6.8,w:12.1,h:.35,fontSize:10,color:MUT});
-  const k=Math.ceil(ci.length/9),sz=Math.ceil(ci.length/k),h=(t,al)=>({text:t,options:{bold:true,color:INK,fill:{color:HD},fontSize:11,align:al||'center'}});
-  for(let i=0;i<k;i++){const ch=ci.slice(i*sz,(i+1)*sz);
-   const sl=mk(`Indikator Mutu (${i+1}/${k})`,'Indikator Mutu',`Nomor indikator mengikuti Bagian G laporan harian. Target dan status memakai aturan dashboard harian. ${srcN}`);
-   const tb=[[h('No'),h('Indikator','left'),h('Target'),h('Minggu lalu'),h('Minggu ini'),h('Perubahan'),h('Status')]];
-   ch.forEach(x=>{const p=prev.ind[x.no],d=idelta(x,p),st=X.SL[x.st][0],sc2=x.st==='ok'?GOOD:x.st==='bad'?BADC:AMB,dcol=d.k==='gd'?GOOD:d.k==='bd2'?BADC:MUT,o={fontSize:10.5};
-    tb.push([{text:String(x.no),options:{...o,align:'center'}},{text:x.n,options:{...o,align:'left'}},{text:tgt(x),options:{...o,align:'center'}},{text:p?iv(p):'–',options:{...o,align:'center'}},{text:iv(x),options:{...o,align:'center',bold:true}},{text:d.t,options:{...o,align:'center',bold:true,color:dcol}},{text:st,options:{...o,align:'center',bold:true,color:sc2}}])});
-   sl.addTable(tb,{x:.6,y:1.2,w:12.1,colW:[.55,4.75,1.45,1.45,1.45,1.2,1.25],rowH:[.4,...ch.map(()=>.54)],fontFace:'Arial',color:INK,valign:'middle',border:{type:'solid',pt:.5,color:LN},margin:[0,.08,0,.08]});
-   txt(sl,'Perubahan berwarna hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan dan kejadian: makin kecil makin baik; pt = poin persentase). '+srcN,{x:.6,y:6.75,w:12.1,h:.4,fontSize:10,color:MUT})}}
- await pres.writeFile({fileName:`Laporan_Mingguan_Radiologi_${c.s}_sd_${ad(c.s,6)}.pptx`});
- toast('PowerPoint diunduh');
- }catch(e){console.error(e);toast('Gagal membuat PowerPoint: '+e.message,1)}finally{busy=false}}
+  page('Indikator Mutu: Ringkasan Capaian');
+  cards3(30,['Tercapai minggu lalu',pC.n?pC.ok+' / '+pC.n:'-',rl(prev.s)],['Tercapai minggu ini',cC.ok+' / '+cC.n,rl(cur.s)],['Perubahan capaian',dpt==null?'-':(dpt>0?'+':'')+f1(dpt)+' pt',pcnt==null?'':(ppn!=null?'Dari '+f1(ppn)+'% menjadi ':'Capaian ')+f1(pcnt)+'%',dpt!=null&&dpt<0?AMB:TEAL]);
+  head(`Capaian Indikator Mutu ${tr.length} Minggu Terakhir`,72);
+  if(tr.length>1)bars(M,76,CW,75,tr.map(w=>rs(w.s)),[{values:tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/10})}],{hl:1,fmt:v=>f1(v)+'%'});
+  note((cC.bad.length?`Perlu perhatian minggu ini: ${cC.bad.map(x=>'#'+x.no).join(', ')}. Rincian pada halaman berikutnya. `:'Seluruh indikator tercapai minggu ini. ')+'Capaian = jumlah indikator tercapai dibagi total indikator. Nilai mingguan = rata-rata laporan harian (waktu tunggu dan persen) atau jumlah (angka kejadian).',tr.length>1?160:80);
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lw]');if(!b||!U)return;if(b.dataset.lw==='ppt')pptx()});
+  const meta=ci.map(x=>{const p=prev.ind[x.no];return{x,p,d:idelta(x,p)}});
+  const body=meta.map(({x,p,d})=>[String(x.no),x.n,tgt(x),p?iv(p):'-',iv(x),d.t,X.SL[x.st][0]].map(san));
+  page(null);const p0=doc.getNumberOfPages();
+  doc.autoTable({startY:30,margin:{top:30,left:M,right:M,bottom:16},theme:'grid',head:[['No','Indikator','Target','Minggu lalu','Minggu ini','Perubahan','Status']],body,
+   styles:{...tstyle,fontSize:9,cellPadding:2.2},headStyles:{fillColor:rgb(HD),textColor:rgb(INK),fontStyle:'bold'},
+   columnStyles:{0:{cellWidth:12},1:{cellWidth:112},2:{cellWidth:28},3:{cellWidth:30},4:{cellWidth:30},5:{cellWidth:25},6:{cellWidth:32}},
+   didParseCell:h=>{const ci2=h.column.index;h.cell.styles.halign=ci2===1?'left':'center';
+    if(h.section==='body'){const m=meta[h.row.index];
+     if(ci2===4)h.cell.styles.fontStyle='bold';
+     if(ci2===5){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.d.k==='gd'?GOOD:m.d.k==='bd2'?BADC:MUT)}
+     if(ci2===6){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.x.st==='ok'?GOOD:m.x.st==='bad'?BADC:AMB)}}},
+   didDrawPage:h=>{if(h.pageNumber>p0){font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'})}
+    font(18,1);ink(TEAL);tx('Indikator Mutu: Rincian'+(h.pageNumber>p0?' (lanjutan)':''),M,19);rule()}});
+  const ny=doc.lastAutoTable.finalY+6,nt='Perubahan berwarna hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan dan kejadian: makin kecil makin baik; pt = poin persentase).';
+  if(ny>PH-22){doc.addPage();note(nt,20)}else note(nt,ny)}
+
+ // ----- footer semua halaman -----
+ const np=doc.getNumberOfPages(),dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ for(let i=1;i<=np;i++){doc.setPage(i);font(8);ink(MUT);tx(srcN,M,PH-8);tx(`Dicetak ${dt} | Halaman ${i} dari ${np}`,PW-M,PH-8,{align:'right'})}
+ doc.save(`Laporan_Mingguan_Radiologi_${c.s}_sd_${ad(c.s,6)}.pdf`);
+ toast('PDF diunduh');
+ }catch(e){console.error(e);toast('Gagal membuat PDF: '+e.message,1)}finally{busy=false}}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lw]');if(!b||!U)return;if(b.dataset.lw==='pdf')lwPdf()});
 document.addEventListener('change',e=>{const i=e.target.id;
  if(i==='lw-w'){W.sel=e.target.value;list()}
  else if(i==='lw-sd'){W.sd=+e.target.value;W.sel='';try{localStorage.setItem('lwsd',W.sd)}catch(_){}list()}});
-return{view,draw,pptx,ctx}})();
+return{view,draw,pdf:lwPdf,ctx}})();
 Object.assign(V,{lw:{l:()=>LW.view()}});
 
 
