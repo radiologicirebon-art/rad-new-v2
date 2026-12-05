@@ -1,4 +1,19 @@
 <!DOCTYPE html>
+<!--
+==================================================================
+PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar bagian
+ 1. <style>         = tampilan (warna, sidebar, kartu, tabel, layar TV, dashboard laporan)
+ 2. <body>          = kerangka halaman: Login, Sidebar, Top bar, Layar TV, Pop-up
+ 3. <script>        = logika aplikasi:
+      - Konfigurasi Firebase & fungsi bantu
+      - Menu (NAV) & data master ruangan
+      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Suhu, QA/QC, Peminjaman, Operan Dinas
+      - Simpan data (SAVE), render, aksi tombol (ACT), event
+      - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
+      - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
+      - Pinjam lanjutan, ekspor Excel, sesi login & listener realtime Firebase
+==================================================================
+-->
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bantu.IN v2</title>
@@ -6,9 +21,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
+/* WARNA & DASAR: variabel warna tema (--t teal, --o oranye), reset, font */
 :root{--t:#119c9f;--o:#f58320;--bg:#f8fafc;--tx:#1e293b;--m:#64748b;--b:#e2e8f0;--ok:#059669;--bad:#dc2626}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font:14px Inter,Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-tap-highlight-color:transparent}button{font-family:inherit}
+/* LOGIN: tampilan kartu login */
 #login{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 20% 20%,#119c9f 0%,#0a3d3e 45%,#0a0a0a 100%)}
 .lc{width:100%;max-width:380px;background:#fff;border-radius:24px;padding:36px 32px;box-shadow:0 25px 70px #0007;display:grid;gap:6px;animation:up .4s ease}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
@@ -17,12 +34,15 @@ body{margin:0;font:14px Inter,Arial,sans-serif;background:var(--bg);color:var(--
 .ls{margin:0 0 14px;text-align:center;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--t)}
 .lf{margin:12px 0 0;text-align:center;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:#94a3b8}
 #le{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:8px 12px;font-size:11px;font-weight:600}#le:empty{display:none}
+/* FORM: label, kolom isian, checkbox */
 label{display:grid;gap:4px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--m)}
 input,select,textarea{font:inherit;font-size:13px;padding:12px;background:#f8fafc;border:2px solid var(--b);border-radius:12px;width:100%;color:var(--tx);outline:0;transition:.2s}
 input:focus,select:focus,textarea:focus{border-color:var(--t)}input[type=checkbox]{width:auto;accent-color:var(--t)}
 .ck{display:flex;gap:8px;align-items:center;font-weight:500;color:var(--tx);font-size:13px;text-transform:none;letter-spacing:0}
 html,body{height:100%;overflow:hidden}
+/* KERANGKA APLIKASI: sidebar + area konten */
 #app{display:flex;position:fixed;left:0;top:0;width:calc(100%/var(--z));height:calc(100%/var(--z));overflow:hidden;transform:scale(var(--z));transform-origin:0 0}
+/* SIDEBAR KIRI & menu navigasi */
 #sbar{width:288px;background:#fff;border-right:1px solid var(--b);display:flex;flex-direction:column;box-shadow:0 20px 50px #0002;flex-shrink:0;z-index:40;transition:transform .3s}
 .sh0{padding:24px;background:#0a0a0a;display:flex;justify-content:space-between;align-items:center}
 .sh0 h1{margin:0;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}.sh0 h1 i{color:var(--o);margin-right:8px}
@@ -35,6 +55,7 @@ html,body{height:100%;overflow:hidden}
 .sf{padding:16px;border-top:1px solid var(--b);display:flex;justify-content:space-between;align-items:center}
 .sf small{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase}#cj{font-size:20px;font-weight:900;letter-spacing:-.05em}
 #out{width:36px;height:36px;border:0;border-radius:12px;background:#fef2f2;color:#ef4444;cursor:pointer}#out:hover{background:#fee2e2}
+/* AREA KANAN & TOP BAR: tombol menu, status koneksi, lonceng notifikasi */
 #wrap{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
 .tbar{height:60px;background:#fff;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
 .tl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m)}
@@ -42,6 +63,7 @@ html,body{height:100%;overflow:hidden}
 #bell{position:relative;width:40px;height:40px;border:0;border-radius:12px;background:#eef7f8;color:var(--t);font-size:16px;cursor:pointer}
 #cnt{position:absolute;top:-5px;right:-5px;background:var(--o);color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:2px 6px}
 .mo{display:none;border:0;background:none;font-size:22px;color:#475569;cursor:pointer}
+/* ISI HALAMAN: judul, kartu (.card), grid form */
 #main{flex:1;min-height:0;overflow-y:auto;padding:28px 28px 48px;display:grid;grid-auto-rows:max-content;gap:20px;align-content:start;min-width:0}
 .ph h2{margin:0;font-size:28px;font-weight:900;display:flex;align-items:center;gap:10px}.bar{width:8px;height:32px;border-radius:99px;background:var(--t)}
 .ph p{margin:2px 0 0 18px;font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#94a3b8}
@@ -56,6 +78,7 @@ html,body{height:100%;overflow:hidden}
 .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;padding:20px}.cc{border:1px solid var(--b);border-radius:16px;padding:14px}.cc b{display:block;font-size:12px;margin-bottom:8px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:end}
 .lk{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:12px;background:#fff7ed;color:#c4640f;font-size:13px;font-weight:700}
+/* TOMBOL, TABEL & BADGE STATUS */
 .btn:disabled,input:disabled,textarea:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 .btn{background:linear-gradient(90deg,var(--t),#3ea4ac);color:#fff;border:0;border-radius:12px;padding:14px 18px;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;box-shadow:0 8px 20px #119c9f40;transition:.2s}
 .btn:hover{transform:translateY(-1px)}.btn.s{padding:6px 10px;font-size:10px;border-radius:8px;box-shadow:none}
@@ -64,6 +87,7 @@ th{background:#f8fafc;color:var(--m);font-size:10px;text-transform:uppercase;let
 td{padding:12px 16px;border-bottom:1px solid #f1f5f9;white-space:nowrap}tr:hover td{background:#f8fafc}.m{color:var(--m)}
 .bd{display:inline-block;padding:3px 10px;border-radius:99px;font-size:10px;font-weight:800;background:#f1f5f9;color:#475569}
 .bd.ok{background:#ecfdf5;color:var(--ok)}.bd.bad{background:#fef2f2;color:var(--bad)}.bd.wt{background:#fff7ed;color:#c4640f}
+/* DASHBOARD: kartu statistik (.sc) & kotak peringatan (.warn) */
 .st{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .sc{position:relative;overflow:hidden;background:#fff;border:1px solid var(--b);border-radius:16px;padding:20px 16px 16px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8}
 .sc::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:var(--g,linear-gradient(90deg,#119c9f,#54b0b2))}
@@ -74,6 +98,7 @@ td{padding:12px 16px;border-bottom:1px solid #f1f5f9;white-space:nowrap}tr:hover
 .warn .wi{width:36px;height:36px;border-radius:99px;background:var(--o);color:#fff;display:grid;place-items:center}.warn>div:nth-child(2){flex:1}
 .warn b{display:block;font-size:12px;color:#c4640f;text-transform:uppercase}.warn span{font-size:11px;color:#c2410c}
 @keyframes pl{0%,100%{box-shadow:0 0 0 0 #f5832044}50%{box-shadow:0 0 0 8px #f5832000}}
+/* PANEL NOTIFIKASI (lonceng), POP-UP (dialog), OVERLAY & tampilan HP */
 #np{position:absolute;right:16px;top:64px;width:320px;max-height:calc(var(--ah)*.6);overflow:auto;background:#fff;border:1px solid var(--b);border-radius:16px;box-shadow:0 20px 50px #0003;z-index:30}
 #np div{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:12px}
 dialog{border:0;border-radius:20px;padding:24px;width:min(400px,calc(var(--aw) - 24px));max-height:calc(var(--ah) - 40px);overflow:auto;zoom:var(--z);box-shadow:0 20px 60px #0004}dialog::backdrop{background:#0008}
@@ -87,6 +112,7 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(400px,calc(var(--aw) -
 body.mini #sbar{width:76px}body.mini .sh0{justify-content:center;padding:24px 0}body.mini .sh0 h1{font-size:0}body.mini .sh0 h1 i{font-size:22px;margin:0}body.mini .sh0 p,body.mini .nl,body.mini .sf>div{display:none}
 body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15px 0;font-size:0;border-right:0}body.mini .sb i{font-size:17px;width:auto}body.mini .sb.on{box-shadow:inset 4px 0 0 var(--o)}body.mini .sf{justify-content:center;padding:14px 0}body.mini #mt i{transform:rotate(180deg)}
 .cw{position:relative;height:250px}
+/* LAYAR TV JADWAL PASIEN */
 #tv{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 15% 10%,#119c9f 0%,#0a3d3e 45%,#050505 100%);color:#fff;display:flex;flex-direction:column;padding:2.2vh 3vw;gap:1.4vh}
 #tv .tvh{display:flex;justify-content:space-between;align-items:center}#tv .tvl{font-size:4.2vh;font-weight:900}#tv .tvl b{color:var(--o)}#tv .tvt{font-size:2vh;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:.4vh}
 #tvc{font-size:7vh;font-weight:900;text-align:right;line-height:1}#tvd{font-size:2.2vh;opacity:.85;text-align:right;margin-top:.6vh}
@@ -198,6 +224,7 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 @media print{.lw-bar{display:none!important}}
 </style></head><body>
 
+<!-- ===== HALAMAN LOGIN: form email & password sebelum masuk aplikasi ===== -->
 <div id="login"><form class="lc" id="lf">
 <img class="logo lgl" alt="Bantu.IN" src="data:image/png;base64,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"><p class="ls">Bantu.IN · Area Terbatas</p>
 <label>Email</label><input type="email" name="e" required autocomplete="username" placeholder="nama@email.com">
@@ -205,24 +232,30 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 <div id="le"></div><button class="btn" id="lbt" style="margin-top:8px">Masuk</button>
 <p class="lf">Akses hanya untuk akun yang diotorisasi</p></form></div>
 
+<!-- ===== APLIKASI UTAMA (tampil setelah login berhasil) ===== -->
 <div id="app" hidden>
 <div id="ov"></div>
+<!-- SIDEBAR KIRI: logo Bantu.IN, menu navigasi (isinya dibuat dari NAV di JavaScript), jam, tombol keluar -->
 <aside id="sbar"><div class="sh0"><div class="lgw"><img class="logo" alt="Bantu.IN" src="data:image/png;base64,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"><p>v2 · develop by ino 2026</p></div><button id="cx" class="mo"><i class="fa-solid fa-xmark"></i></button></div>
 <nav id="nav"></nav>
 <div class="sf"><div><small id="ct"></small><div id="cj">00:00:00</div></div><button id="out" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button></div></aside>
+<!-- AREA KANAN: top bar (tombol menu, status koneksi, nama user, lonceng notifikasi) + isi halaman (#main) -->
 <div id="wrap"><div class="tbar"><button id="mb" class="mo"><i class="fa-solid fa-bars-staggered"></i></button><button id="mt" class="dt" title="Kecilkan / lebarkan menu"><i class="fa-solid fa-angles-left"></i></button><div class="mq" title="Bantu.IN"><div class="mqt"><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span></div></div>
 <div class="tr"><span id="net" title="Status koneksi"><i class="dot"></i></span><span id="who"></span><button id="bell" title="Notifikasi"><i class="fa-solid fa-bell"></i><span id="cnt" hidden>0</span></button></div></div>
 <div id="np" hidden></div><main id="main"></main></div></div>
 
+<!-- LAYAR TV JADWAL PASIEN (fullscreen untuk ruang tunggu) -->
 <div id="tv" hidden><div class="tvh"><div><div class="tvl">Bantu<b>.IN</b> · Jadwal Pasien Radiologi</div></div><div><div id="tvc">00:00:00</div><div id="tvd"></div></div></div>
 <div class="tvrow hd"><span>Jam</span><span>No. RM</span><span>Pemeriksaan</span><span>Status</span></div><div id="tvb"></div>
 <div class="tvf"><span id="tvs"></span><span>Mohon menunggu sesuai panggilan petugas</span></div><button id="tvx" onclick="tvClose()">✕ Tutup TV</button></div>
+<!-- POP-UP PENGEMBALIAN SARPRAS (menu Peminjaman) -->
 <dialog id="dlg"><form data-f="kembali" class="g" style="grid-template-columns:1fr">
 <h3>Pengembalian Sarpras</h3><input type="hidden" name="id">
 <label>Penerima (Petugas Rad)<input name="penerima" required></label>
 <label>Pengembali (Nama)<input name="pengembali" required></label>
 <label>NIK Pengembali<input name="nikP" required inputmode="numeric" pattern="[0-9]{8,20}"></label>
 <button class="btn">Simpan</button><button type="button" class="btn s" onclick="dlg.close()">Batal</button></form></dialog>
+<!-- POP-UP EDIT JADWAL PASIEN -->
 <dialog id="de"><form data-f="editj" class="g" style="grid-template-columns:1fr"><h3>Edit Jadwal</h3><input type="hidden" name="id">
 <label>Tanggal<input type="date" name="tanggal" required></label><label>Jam<input type="time" name="jam" required></label>
 <label>No. RM<input name="noRM" pattern="[0-9]{1,15}" required></label><label>No. WA<input name="noWA" pattern="08[0-9]{8,12}" required></label>
@@ -238,6 +271,7 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+// ===== BAGIAN: KONFIGURASI FIREBASE — koneksi ke proyek radv2 (login + database realtime) =====
 firebase.initializeApp({
   apiKey:"AIzaSyABv61os-pbi2Dht0Zu_y7YqQ0a6nwWcqk",authDomain:"radv2-a7c91.firebaseapp.com",
   databaseURL:"https://radv2-a7c91-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -257,9 +291,11 @@ addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&(['+','=','-','_','0'].includes(e.key)||['NumpadAdd','NumpadSubtract','Numpad0'].includes(e.code)))e.preventDefault()});
 ['gesturestart','gesturechange'].forEach(t=>addEventListener(t,e=>e.preventDefault()));
 const $=s=>document.querySelector(s);
+// ===== BAGIAN: FUNGSI BANTU UMUM — esc (amankan teks HTML), today (tanggal hari ini), arr (ubah data Firebase jadi array) =====
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const arr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v}));
+// ===== BAGIAN: DATA MASTER RUANGAN — daftar ruangan, standar suhu/kelembaban, checklist QA/QC, nama alat yang dipinjam =====
 const RUANG=['Rontgen 1','Rontgen 2','CT Scan','Admin','Panoramic','MRI'];
 // Standar [sMin,sMax,hMin,hMax] — sesuaikan dengan ketentuan vendor/BAPETEN di unit Anda
 const STD={'Rontgen 1':[20,26,40,60],'Rontgen 2':[20,26,40,60],'CT Scan':[18,24,40,60],'Admin':[23,27,40,60],'Panoramic':[20,26,40,60],'MRI':[18,22,40,60]};
@@ -271,25 +307,33 @@ const ST=['Menunggu','Berlangsung','Selesai','Batal'],STC={Menunggu:'wt',Berlang
 const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelembaban<d[2]||x.kelembaban>d[3])};
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
+// ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
 const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+// ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
+// ===== BAGIAN: NOTIFIKASI & AUDIT — toast = pesan sukses/gagal, audit = catat riwayat perubahan ke node "audit" =====
 function toast(m,bad,info){Swal.fire({toast:true,position:'top-end',icon:bad?'error':info?'info':'success',title:m,showConfirmButton:false,timer:3200,timerProgressBar:true})}
 const strip=x=>{const o={...x};delete o.id;return o};
 const DS={jadwal:x=>`RM ${x.noRM} · ${x.rencana} · ${x.tanggal} ${x.jam}`,suhu:x=>`${x.ruangan} ${x.suhu}°C / ${x.kelembaban}%`,qc:x=>`${x.ruangan} · ${x.hasil}`,pinjam:x=>`${x.peminjam} (${x.unit})`,operan:x=>`${x.shift} ${x.tanggal} · PJ ${x.pj}`};
 const descr=(n,x)=>DS[n]?DS[n](x):'';
 const diff=(x,v)=>Object.keys(v).filter(k=>x[k]!==v[k]).map(k=>`${k}: ${x[k]??'-'} → ${v[k]}`).join('; ')||'tanpa perubahan';
 const audit=(aksi,modul,ref,ringkas,sb)=>{const o={ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama,aksi,modul,ref:String(ref),ringkas:String(ringkas).slice(0,300)};if(sb){const j=JSON.stringify(sb);if(j.length<=2000)o.sebelum=j}return db.ref('audit').push(o).catch(()=>{})};
+// applyPG: terapkan pengaturan ruangan dari database (halaman Pengaturan) ke daftar RUANG / STD / CEKR
 function applyPG(v){const a=arr(v).sort((x,y)=>x.urut-y.urut);if(!a.length)return;RUANG.splice(0,RUANG.length,...a.map(x=>x.nama));[STD,CEKR].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));a.forEach(x=>{STD[x.nama]=[x.smin,x.smax,x.hmin,x.hmax];CEKR[x.nama]=x.cek.split('|')})}
+// rw: satu baris pengaturan ruangan (dipakai di halaman Pengaturan admin)
 function rw(n='',a=[20,26,40,60],c=[]){return `<div class="rw card" style="padding:16px;border-radius:16px;box-shadow:none"><div class="g"><label>Nama ruangan<input class="rn" value="${esc(n)}" maxlength="30" required></label><label>Suhu min (°C)<input class="a0" type="number" step="0.1" value="${a[0]}" required></label><label>Suhu maks (°C)<input class="a1" type="number" step="0.1" value="${a[1]}" required></label><label>RH min (%)<input class="a2" type="number" value="${a[2]}" required></label><label>RH maks (%)<input class="a3" type="number" value="${a[3]}" required></label><button type="button" class="btn s" style="background:var(--bad)" data-a="rmrow">Hapus Ruangan</button></div><label style="margin-top:12px">Checklist QA/QC (1 item per baris, maks 10)<textarea class="rc" rows="4">${esc(c.join('\n'))}</textarea></label></div>`}
+// ===== BAGIAN: KOMPONEN TAMPILAN — ask = konfirmasi Ya/Batal, tbl = tabel, bd = badge status, fdt = format tanggal-jam =====
 const ask=t=>Swal.fire({title:t,icon:'warning',showCancelButton:true,confirmButtonColor:'#119c9f',cancelButtonColor:'#94a3b8',confirmButtonText:'Ya',cancelButtonText:'Batal'}).then(r=>r.isConfirmed);
 const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.length?r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="m">Belum ada data</td></tr>`}</table></div>`;
 const bd=(t,c)=>`<span class="bd ${c||''}">${esc(t)}</span>`;
 const fdt=ts=>new Date(ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+// base = data wajib tiap simpan (waktu, uid, nama pembuat); canE = boleh edit? (admin / pembuat dalam 24 jam); dup & dkey = cegah input ganda Suhu/QC per hari
 const base=()=>({ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama});
 const canE=x=>U.role==='admin'||(x.uid===auth.currentUser.uid&&Date.now()-x.ts<864e5);
 const dup=(n,r)=>S[n].some(x=>x.tanggal===today()&&x.ruangan===r);
 const dkey=r=>today()+'_'+r.replace(/[.#$\/\[\]]/g,'-');
+// lock: kunci form Suhu/QC bila ruangan tersebut sudah diinput hari ini
 function lock(){const n=cur==='suhu'||cur==='qc'?cur:null;if(!n)return;const f=document.querySelector('form[data-f="'+n+'"]');if(!f||!f.elements.ruangan)return;
   const r=f.elements.ruangan.value,x=S[n].find(i=>i.tanggal===today()&&i.ruangan===r);
   [...f.elements].forEach(el=>{if(el.name!=='ruangan')el.disabled=!!x});
@@ -299,6 +343,7 @@ const sel=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
 
 // ---------- Tampilan per modul: f = formulir (statis), l = daftar (live) ----------
 const V={
+// --- DASHBOARD: ringkasan hari ini (kartu statistik, peringatan, tren 7 hari) ---
 dash:{l(){
   const t=today(),j=S.jadwal.filter(x=>x.tanggal===t).sort((a,b)=>a.jam<b.jam?-1:1),qt=new Set(S.qc.filter(x=>x.tanggal===t).map(x=>x.ruangan)),o=S.operan[0];
   const sh=RUANG.map(r=>{const x=S.suhu.find(s=>s.ruangan===r);if(!x)return[r,'-','-',bd('Belum ada')];
@@ -313,6 +358,7 @@ dash:{l(){
   ${bdv()}
   <div class="card np0" style="margin-top:20px"><h3 class="dk">Operan Dinas Terakhir</h3><div style="padding:16px 20px">${o?`<b>${esc(o.shift)}</b> · ${esc(o.tanggal)} · PJ ${esc(o.pj)}<p class="m" style="margin:6px 0 0">${esc(o.catatan||'-')}</p>`:'<span class="m">Belum ada</span>'}</div></div>`}},
 
+// --- JADWAL PASIEN: form input (f) dan daftar jadwal (l) ---
 jadwal:{f:()=>`<h3>Input Jadwal Harian</h3><form data-f="jadwal" class="g">
   <label>Tanggal<input type="date" name="tanggal" value="${today()}" required></label>
   <label>Rencana Jam Pemeriksaan<input type="time" name="jam" required></label>
@@ -327,6 +373,7 @@ jadwal:{f:()=>`<h3>Input Jadwal Harian</h3><form data-f="jadwal" class="g">
    `${x.status==='Menunggu'?`<button class="btn s" style="background:#2563eb" data-a="mulai" data-id="${x.id}">Mulai</button> `:''}${['Menunggu','Berlangsung'].includes(x.status)?`<button class="btn s" data-a="selesai" data-id="${x.id}">Selesai</button> <button class="btn s" style="background:#64748b" data-a="batal" data-id="${x.id}">Batal</button> `:''}<a class="btn s" style="background:#25d366;text-decoration:none" target="_blank" rel="noopener" href="${wa}">WA</a> <button class="btn s" data-a="edit" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="del" data-id="${x.id}">Hapus</button>`])}))},
  l:()=>`<h3 class="tbh">Daftar Jadwal <select id="vw" style="width:auto"><option value="hari"${vw==='hari'?' selected':''}>Per Hari</option><option value="minggu"${vw==='minggu'?' selected':''}>7 Hari ke Depan</option></select><input type="date" id="tg" value="${tgl}" style="width:auto"${vw==='minggu'?' hidden':''}><input id="fq" placeholder="Cari RM / WA / pemeriksaan" value="${esc(fq)}" style="width:auto"><select id="fs" style="width:auto"><option value="">Semua status${ST.map(v=>`<option${fs===v?' selected':''}>${v}</option>`).join('')}</select><button class="btn s" data-a="pdfj">Cetak PDF</button></h3><div id="jt">${V.jadwal.t()}</div>`},
 
+// --- SUHU RUANGAN: input suhu & kelembaban, grafik tren ---
 suhu:{f:()=>`<h3>Input Monitoring Suhu Ruangan</h3><form data-f="suhu" class="g">
   <label>Ruangan<select name="ruangan" id="rs">${sel(RUANG)}</select></label>
   <label>Suhu (°C)<input type="number" step="0.1" name="suhu" required></label>
@@ -335,6 +382,7 @@ suhu:{f:()=>`<h3>Input Monitoring Suhu Ruangan</h3><form data-f="suhu" class="g"
  l:()=>`<h3>Grafik Suhu & Kelembaban per Ruangan</h3><div class="cg">${RUANG.map((r,i)=>`<div class="cc"><b>${esc(r)} <span class="m" style="font-weight:500">· standar ${STD[r][0]}–${STD[r][1]} °C</span></b><div class="cw"><canvas id="ch${i}"></canvas></div></div>`).join('')}</div>`+fbar('suhu','Riwayat Suhu')+tbl(['Waktu','Ruangan','Suhu','Kelembaban','Status','Petugas','Aksi'],FD.suhu().slice(0,LM.suhu).map(x=>{const d=STD[x.ruangan]||[0,99,0,99],ok=x.suhu>=d[0]&&x.suhu<=d[1]&&x.kelembaban>=d[2]&&x.kelembaban<=d[3];
    return[fdt(x.ts),esc(x.ruangan),x.suhu+' °C',x.kelembaban+' %',ok?bd('Normal','ok'):bd('Di luar standar','bad'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="suhu" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="suhu" data-id="${x.id}">Hapus</button>`:'-')]}))+more('suhu',FD.suhu().length)},
 
+// --- SARPRAS QA/QC: checklist pemeriksaan alat harian ---
 qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <label>Ruangan / Alat<select name="ruangan" id="qr">${sel(RUANG)}</select></label>
   <div id="cl">${cl(RUANG[0])}</div>
@@ -342,6 +390,7 @@ qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
   <button class="btn">Simpan</button></form>`,
  l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div>`+fbar('qc','Riwayat QA/QC')+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],FD.qc().slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`:'-')]))+more('qc',FD.qc().length)},
 
+// --- PEMINJAMAN SARPRAS: form pinjam, riwayat, tombol kembalikan ---
 pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (Nama)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{2}.*" title="Isi nama peminjam"></label>
   <label>NIK<input name="nik" inputmode="numeric" pattern="[0-9]{8,20}" required></label>
@@ -356,6 +405,7 @@ pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
    `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,
    `<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`+(x.lanjutDari||x.lanjutKe?` <button class="btn s" style="background:#6366f1" data-a="rantai" data-id="${x.id}">Rantai</button>`:'')+(x.status==='Dipinjam'?` <button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button>`:'')]}))+more('pinjam',FD.pinjam().length)},
 
+// --- OPERAN DINAS: serah terima antar shift ---
 operan:{f(){
   return `<h3>Form Operan Dinas</h3><form data-f="operan" class="g">
   <label>Shift<select name="shift">${sel(['Pagi','Siang','Malam'])}</select></label>
@@ -365,15 +415,18 @@ operan:{f(){
   <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form>`},
  l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,(canE(x)?`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`:'-')]))+more('operan',S.operan.length)},
+// --- ADMIN: tambah pengguna ---
 usr:{f:()=>`<h3>Tambah Pengguna</h3><form data-f="usr" class="g">
  <label>Nama<input name="nama" required maxlength="60"></label><label>Email<input type="email" name="email" required maxlength="80"></label>
  <label>Password awal<input type="password" name="password" minlength="6" required></label>
  <label>Role<select name="role"><option>petugas<option>admin</select></label><button class="btn">Buat Akun</button></form>`,
  l:()=>`<h3>Daftar Pengguna</h3>`+tbl(['Nama','Email','Role','UID','Aksi'],USR.map(x=>[esc(x.nama),esc(x.email||'-'),bd(x.role,x.role==='admin'?'wt':''),`<span class="m">${esc(x.id)}</span>`,
    `<button class="btn s" data-a="role" data-id="${x.id}">Ubah role</button> ${x.email?`<button class="btn s" data-a="reset" data-id="${x.id}">Reset PW</button> `:''}<button class="btn s" style="background:var(--bad)" data-a="deluser" data-id="${x.id}">Cabut</button>`]))},
+// --- ADMIN: pengaturan ruangan, standar suhu & checklist ---
 set:{f:()=>`<h3>Ruangan, Standar Suhu & Checklist QA/QC</h3><form data-f="set"><div id="rws" style="display:grid;gap:14px">${RUANG.map(r=>rw(r,STD[r],CEKR[r])).join('')}</div>
  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn s" style="background:var(--o);padding:12px 16px" data-a="addrow">+ Tambah Ruangan</button><button class="btn">Simpan Pengaturan</button></div></form><div id="tgw">${LH.tgEd()}</div>`,
  l:()=>`<h3>Catatan</h3><div class="m" style="padding:16px 20px;line-height:1.7">Perubahan berlaku untuk semua perangkat secara langsung. Setiap perubahan pengaturan tercatat di Jejak Audit. Data lama tidak ikut berubah, hanya standar dan checklist untuk input berikutnya.</div>`},
+// --- ADMIN: riwayat perubahan (audit) + tombol pulihkan ---
 aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">Semua modul${['jadwal','suhu','qc','pinjam','operan','laporan','users','pengaturan'].map(m=>`<option${fm===m?' selected':''}>${m}</option>`).join('')}</select></h3>`+
  tbl(['Waktu','Petugas','Aksi','Modul','Keterangan',''],AUD.filter(x=>!fm||x.modul===fm).slice(0,150).map(x=>[fdt(x.ts),esc(x.oleh),bd(x.aksi,x.aksi==='hapus'?'bad':x.aksi==='ubah'?'wt':'ok'),esc(x.modul),`<span style="white-space:normal;display:block;max-width:440px">${esc(x.ringkas)}</span>`,
   x.aksi==='hapus'&&x.sebelum&&DS[x.modul]?`<button class="btn s" data-a="pulih" data-id="${x.id}">Pulihkan</button>`:'']))}
@@ -381,67 +434,84 @@ aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">S
 
 // ---------- Simpan data ----------
 const SAVE={
+// SIMPAN JADWAL PASIEN baru (+ notifikasi "Ada Pasien Baru" ke semua perangkat)
 async jadwal(d){const r=d.rencana==='Lainnya'?(d.lain||'').trim():d.rencana;
   if(!r||r.length>20)throw Error('Isi pemeriksaan (maks 20 karakter)');
   if(S.jadwal.find(x=>x.tanggal===d.tanggal&&x.noRM===d.noRM&&x.rencana===r&&x.status!=='Batal')&&!await ask('Jadwal dengan RM & pemeriksaan sama sudah ada di tanggal ini. Tetap simpan?'))throw Error('Dibatalkan');
   const k=db.ref('jadwal').push().key,b=base();
   await db.ref().update({['jadwal/'+k]:{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,status:'Menunggu',...b},
    ['notifikasi/'+k]:{pesan:`Ada Pasien Baru: RM ${d.noRM} · ${r} · ${d.jam}`,ts:b.ts,uid:b.uid}})},
+// SIMPAN SUHU RUANGAN (1x per ruangan per hari; ada notifikasi bila di luar standar)
 async suhu(d){const v=+d.suhu,h=+d.kelembaban;if(!(v>=0&&v<=60)||!(h>=0&&h<=100))throw Error('Suhu 0-60 °C, kelembaban 0-100 %');
   if(dup('suhu',d.ruangan))throw Error('Suhu '+d.ruangan+' hari ini sudah diinput');
   const b=base(),x={ruangan:d.ruangan,suhu:v,kelembaban:h,tanggal:today(),...b};
   const t=await db.ref('suhu/'+dkey(d.ruangan)).transaction(c=>c?undefined:x);
   if(!t.committed)throw Error('Suhu '+d.ruangan+' hari ini sudah diinput');
   if(oos(d.ruangan,x))await db.ref('notifikasi').push({pesan:`Peringatan: ${d.ruangan} ${v}°C / ${h}% di luar standar`,ts:b.ts,uid:b.uid})},
+// SIMPAN QA/QC harian alat (1x per ruangan per hari)
 async qc(d){const c=CEKR[d.ruangan].map((_,i)=>d['c'+i]?'1':'0').join('');
   if(dup('qc',d.ruangan))throw Error('QA/QC '+d.ruangan+' hari ini sudah diinput');
   const x={ruangan:d.ruangan,cek:c,hasil:!c.includes('0')?'Lulus':'Perlu Tindak Lanjut',catatan:d.catatan||'',tanggal:today(),...base()};
   const t=await db.ref('qc/'+dkey(d.ruangan)).transaction(v=>v?undefined:x);
   if(!t.committed)throw Error('QA/QC '+d.ruangan+' hari ini sudah diinput')},
+// SIMPAN PEMINJAMAN sarpras baru
 pinjam:d=>db.ref('pinjam').push({alat:ALAT,peminjam:d.peminjam,nik:d.nik,unit:d.unit,petugas:d.petugas,status:'Dipinjam',...base()}),
+// SIMPAN PENGEMBALIAN sarpras
 async kembali(d){await db.ref('pinjam/'+d.id).update({status:'Dikembalikan',penerima:d.penerima,pengembali:d.pengembali,nikP:d.nikP,tglKembali:Date.now()});const x=S.pinjam.find(i=>i.id===d.id);audit('ubah','pinjam',d.id,descr('pinjam',x)+' | status: Dipinjam → Dikembalikan',strip(x));dlg.close()},
+// SIMPAN OPERAN DINAS (jadwal 7 hari ke depan ikut dirangkum otomatis)
 operan(d){const ring=opr();
   return db.ref('operan').push({tanggal:today(),shift:d.shift,pj:d.pj,ke:d.ke,catatan:d.catatan||'',jadwal:ring.length>800?ring.slice(0,799)+'…':ring,...base()})}
 };
 
 Object.assign(SAVE,{
+// SIMPAN EDIT JADWAL pasien
 async editj(d){const r=d.rencana.trim();if(!r||r.length>20)throw Error('Pemeriksaan maks 20 karakter');
   await db.ref('jadwal/'+d.id).update({tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,wa:null});audit('ubah','jadwal',d.id,descr('jadwal',S.jadwal.find(i=>i.id===d.id))+' | '+diff(S.jadwal.find(i=>i.id===d.id),{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r}),strip(S.jadwal.find(i=>i.id===d.id)));de.close()},
+// SIMPAN PENGATURAN ruangan & checklist (admin)
 async set(){const rows=[...document.querySelectorAll('.rw')].map(r=>({nama:r.querySelector('.rn').value.trim(),a:[0,1,2,3].map(i=>parseFloat(r.querySelector('.a'+i).value)),cek:r.querySelector('.rc').value.split('\n').map(x=>x.trim()).filter(Boolean)}));
   if(!rows.length)throw Error('Minimal satu ruangan');if(new Set(rows.map(r=>r.nama)).size<rows.length)throw Error('Nama ruangan harus unik');
   const o={};rows.forEach((r,i)=>{if(r.nama&&!/^[A-Za-z0-9 _()&+-]{1,30}$/.test(r.nama))throw Error('Nama ruangan hanya boleh huruf, angka, spasi dan _ ( ) & + - : '+r.nama);if(!r.nama||r.a.some(isNaN)||r.a[0]>=r.a[1]||r.a[2]>=r.a[3])throw Error('Periksa nama dan batas (min < maks): '+(r.nama||'baris '+(i+1)));
     if(!r.cek.length||r.cek.length>10||r.cek.join('|').length>800)throw Error('Checklist 1-10 item: '+r.nama);o['r'+i]={nama:r.nama,smin:r.a[0],smax:r.a[1],hmin:r.a[2],hmax:r.a[3],cek:r.cek.join('|'),urut:i}});
   await db.ref('pengaturan/ruangan').set(o);audit('ubah','pengaturan','ruangan','Pengaturan ruangan & checklist diperbarui ('+rows.length+' ruangan: '+rows.map(r=>r.nama).join(', ')+')')},
+// BUAT AKUN pengguna baru (admin)
 async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(firebase.app().options,'sec');
   const c=await ap.auth().createUserWithEmailAndPassword(d.email,d.password);
   await db.ref('users/'+c.user.uid).set({nama:d.nama,role:d.role,email:d.email});audit('tambah','users',c.user.uid,'Akun baru '+d.nama+' ('+d.role+')');await ap.auth().signOut()}});
 
 // ---------- Render ----------
+// go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
+// list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
 function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+// hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
+// bell: angka merah di ikon lonceng notifikasi
 function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
   $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
 
 let CHS=[];
+// chart: grafik tren suhu
 function chart(){if(!window.Chart||!$('#ch0'))return;CHS.forEach(c=>c.destroy());
   CHS=RUANG.map((r,i)=>{const d=S.suhu.filter(x=>x.ruangan===r).slice(0,20).reverse(),g=STD[r],lim=(v,n)=>({label:n,data:d.map(()=>v),borderColor:'#dc2626',borderDash:[5,5],borderWidth:1,pointRadius:0,yAxisID:'y'});
     return new Chart($('#ch'+i),{type:'line',data:{labels:d.map(x=>new Date(x.ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})),
       datasets:[{label:'Suhu °C',data:d.map(x=>x.suhu),borderColor:'#f58320',backgroundColor:'#f5832022',fill:true,tension:.3,yAxisID:'y'},
       {label:'Kelembaban %',data:d.map(x=>x.kelembaban),borderColor:'#119c9f',tension:.3,yAxisID:'y1'},lim(g[1],'Batas suhu'),lim(g[0],'Batas bawah')]},
       options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10},filter:t=>t.text!=='Batas bawah'}}},scales:{x:{ticks:{font:{size:9},maxTicksLimit:5}},y:{position:'left',suggestedMin:g[0]-3,suggestedMax:g[1]+3,title:{display:true,text:'°C',font:{size:9}}},y1:{position:'right',suggestedMin:Math.max(0,g[2]-10),suggestedMax:Math.min(100,g[3]+10),grid:{drawOnChartArea:false},title:{display:true,text:'%',font:{size:9}}}}}})})}
+// pdf: cetak PDF serah terima peminjaman / operan dinas
 function pdf(t,rows,ttd,fn){const d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);
   d.setFontSize(12);d.setTextColor(0);d.text(t,14,24);d.autoTable({startY:30,body:rows,theme:'grid',columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   let y=d.lastAutoTable.finalY+14;const w=182/ttd.length;
   ttd.forEach((n,i)=>{const x=14+i*w;d.setFontSize(10);d.text(n[0],x,y);d.line(x,y+28,x+w-8,y+28);d.text(String(n[1]||''),x,y+34)});d.save(fn)}
+// ED: daftar kolom untuk pop-up edit (Suhu, QA/QC, Peminjaman, Operan Dinas)
 const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
 pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text']]},
 operan:{t:'Edit Operan Dinas',f:[['shift','Shift','select',['Pagi','Siang','Malam']],['pj','Penanggung Jawab','text'],['ke','Diserahkan ke','text'],['catatan','Catatan','text']]}};
+// editG: buka pop-up edit lalu simpan perubahan
 async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
   const r=await Swal.fire({title:c.t,showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',
    html:c.f.map(([k,l,ty,o])=>`<label style="text-align:left;margin-top:10px">${l}${ty==='select'?`<select id="e_${k}">${o.map(v=>`<option${v===x[k]?' selected':''}>${esc(v)}</option>`).join('')}</select>`:`<input id="e_${k}" type="${ty}"${ty==='number'?' step="0.1"':''} value="${esc(x[k]??'')}">`}</label>`).join(''),
@@ -451,6 +521,7 @@ async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
     if(n==='operan'&&(!v.pj||!v.ke))return Swal.showValidationMessage('PJ dan penerima wajib diisi');
     return v}});
   if(r.isConfirmed)db.ref(n+'/'+id).update(r.value).then(()=>{toast('Perubahan tersimpan');audit('ubah',n,id,descr(n,x)+' | '+diff(x,r.value),strip(x))}).catch(y=>toast(y.message,1))}
+// ACT: semua aksi tombol di tabel (hapus, kirim WA, kembalikan, pulihkan, ubah role, reset password, dll)
 function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUser.uid;
   if(k==='edit'){const x=S.jadwal.find(i=>i.id===id),f=$('#de form');['id','tanggal','jam','noRM','noWA','rencana'].forEach(n=>f.elements[n].value=n==='id'?id:x[n]);de.showModal()}
   if(k==='del'){const x=S.jadwal.find(i=>i.id===id);ask('Hapus jadwal ini?').then(y=>y&&e(db.ref('jadwal/'+id).remove().then(()=>audit('hapus','jadwal',id,descr('jadwal',x),strip(x)))))}
@@ -499,18 +570,24 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)re
   try{await SAVE[f.dataset.f](Object.fromEntries(new FormData(f)));f.reset();if(f.dataset.f==='qc')$('#cl').innerHTML=cl(f.elements.ruangan.value);if(f.dataset.f==='suhu')hint();lock();toast('Tersimpan ✓');
     if(f.dataset.f==='jadwal')$('#ln').hidden=true}catch(x){toast('Gagal: '+x.message,1)}});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;list()}});
+// Tombol lonceng: buka/tutup panel notifikasi
 $('#bell').onclick=()=>{const n=$('#np');n.hidden=!n.hidden;if(!n.hidden){seen=Date.now();localStorage.seen=seen;bell();
   if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}};
+// Tombol keluar (logout)
 $('#out').onclick=()=>auth.signOut();
 if(localStorage.mini)document.body.classList.add('mini');
+// Tombol kecilkan/lebarkan sidebar (PC)
 $('#mt').onclick=()=>{document.body.classList.toggle('mini');localStorage.mini=document.body.classList.contains('mini')?1:''};
+// FORM LOGIN: masuk dengan email & password
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#le').textContent='';const f=e.target;
   const b=$('#lbt');b.disabled=true;b.textContent='Memproses...';
   try{await auth.signInWithEmailAndPassword(f.e.value.trim(),f.p.value)}catch(x){$('#le').textContent='Email atau password salah.'}
   b.disabled=false;b.textContent='Masuk'};
 
+// Buka/tutup sidebar di HP
 const sbt=()=>{$('#sbar').classList.toggle('open');$('#ov').classList.toggle('show')};
 $('#mb').onclick=$('#cx').onclick=$('#ov').onclick=sbt;
+// Jam digital di sidebar
 setInterval(()=>{const d=new Date();$('#cj').textContent=d.toLocaleTimeString('id-ID',{hour12:false});$('#ct').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'})},1000);
 
 // ---------- v2.3: TV jadwal pasien ----------
@@ -519,10 +596,12 @@ const mask=n=>String(n).length>4?'•'.repeat(String(n).length-4)+String(n).slic
 const tvrows=()=>S.jadwal.filter(x=>x.tanggal===today()&&x.status!=='Batal').sort((a,c)=>a.jam<c.jam?-1:1);
 Object.assign(V,{tv:{f:()=>`<h3>Tampilkan TV Jadwal Pasien</h3><p class="m" style="line-height:1.7;margin:0 0 14px">Tampilan layar penuh untuk TV ruang tunggu: jadwal hari ini, jam digital, update otomatis, dan daftar bergulir sendiri bila panjang. No. RM disamarkan (hanya 4 digit terakhir) dan no. WA tidak ditampilkan. Tekan Esc atau tombol Tutup untuk keluar. Sesi tidak otomatis keluar selama TV aktif.</p><button class="btn" data-a="tv">📺 Tampilkan TV (layar penuh)</button>`,
  l:()=>`<h3>Pratinjau Hari Ini</h3>`+tbl(['Jam','No. RM','Pemeriksaan','Status'],tvrows().map(x=>[esc(x.jam),esc(mask(x.noRM)),esc(x.rencana),bd(x.status,STC[x.status])]))}});
+// tvr: gambar daftar pasien hari ini di layar TV (nomor RM disamarkan)
 function tvr(){const b=$('#tvb');if(!b)return;const r=tvrows(),st=b.scrollTop;
   $('#tvd').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('#tvs').textContent=r.filter(x=>x.status!=='Selesai').length+' menunggu / berlangsung · '+r.filter(x=>x.status==='Selesai').length+' selesai';
   b.innerHTML=r.length?r.map(x=>`<div class="tvrow ${x.status}"><span>${esc(x.jam)}</span><span>${esc(mask(x.noRM))}</span><span>${esc(x.rencana)}</span><span><i class="tvbd">${esc(x.status)}</i></span></div>`).join(''):'<div class="tve">Belum ada jadwal hari ini</div>';b.scrollTop=st}
+// tvOpen / tvClose: buka & tutup layar TV fullscreen
 function tvOpen(){tvOn=true;$('#tv').hidden=false;$('#tvc').textContent=new Date().toLocaleTimeString('id-ID',{hour12:false});tvr();
   try{const f=document.documentElement.requestFullscreen;f&&f.call(document.documentElement).catch(()=>{})}catch(_){}
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(_){}}
@@ -540,12 +619,14 @@ const addd=n=>{const d=new Date();d.setDate(d.getDate()+n);return new Date(d-d.g
 const hrI=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'});
 const tglI=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
 const fd=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'});
+// opJ / opr / opv: jadwal 7 hari ke depan untuk Operan Dinas
 function opJ(){const t=today(),e=addd(7);return S.jadwal.filter(x=>x.tanggal>=t&&x.tanggal<=e&&x.status!=='Batal').sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1)}
 function opr(){const j=opJ(),t=today(),h=j.filter(x=>x.tanggal===t);if(!j.length)return 'Tidak ada jadwal pasien H s.d H+7';
   const g={};j.forEach(x=>(g[x.tanggal]=g[x.tanggal]||[]).push(x));
   return `Hari ini ${h.length} pasien (${h.filter(x=>x.status==='Selesai').length} selesai); H s.d H+7 total ${j.length} pasien. `+Object.entries(g).map(([k,v])=>`${hrI(k).slice(0,3)} ${tglI(k).slice(0,5)} (${v.length}): `+v.map(x=>`${x.jam} ${x.rencana}`).join('; ')).join(' | ')}
 function opv(){const j=opJ(),t=today(),h=j.filter(x=>x.tanggal===t);
   return `<p class="m" style="margin:0 0 8px"><b>Jadwal pasien H s.d H+7</b> (otomatis): hari ini <b>${h.length}</b> pasien (${h.filter(x=>x.status==='Selesai').length} selesai), total <b>${j.length}</b> pasien dan ikut tersimpan di operan.</p>`+(j.length?tbl(['Hari','Tanggal','Jam','No. RM','Pemeriksaan','Status'],j.map(x=>[esc(hrI(x.tanggal)),esc(tglI(x.tanggal)),esc(x.jam),esc(x.noRM),esc(x.rencana),bd(x.status,STC[x.status])])):'<p class="m">Belum ada jadwal pasien.</p>')}
+// DAFTAR ULANG TAHUN petugas (muncul sebagai ucapan di Dashboard)
 const BD=[['Salsa Dea Charira, A.Md.Kes.Rad','2003-01-05'],['Rita Riana, A.Md.Rad','1994-01-13'],['Zhafira Nur Hasanah, A.Md.Rad','2000-02-20'],['Feby Fardianto, A.Md.Rad','1984-02-24'],['Muhammad Rizky Maulana, A. Md. Kes.','2001-03-06'],['Muhammad Rafi Azhar, A. Md. Kes','2003-03-08'],['dr. Maryadi, Sp.Rad','1966-03-12'],['Mochamad Taufik Hidayat, A.Md.Kes.Rad','2002-04-14'],['Arief Maulana, A.Md.Kes','2000-06-28'],['Gilang Nurgianti Fadilah, A.Md.Rad','1995-07-31'],['dr. Amelia Rusli Asali, Sp.Rad','1985-08-10'],['Tikha Kania, A.Md.Rad','1997-08-25'],['Dwi Alfi Pramesti, A.Md.Rad','2001-09-08'],['dr. Ahmad Rifai, Sp.Rad','1989-09-28'],['Mohamad Vinggih Hernanda, A.Md.Rad','1989-10-16'],['Sri Cahyati, A.Md.Rad','1993-10-26'],['Ardi Pratama Oktafiansyah, A.Md.Rad','1996-10-26'],['Dias Riyandi, A.Md. Kes','2002-10-30'],['Ipu Yoga Pradetza, A.Md.Rad','1990-11-12'],['Opan Sopandi, A.Md.Rad','1988-11-21'],['Fahmi Puja Ashri, A.Md.Rad','1994-12-27'],['dr. Maria, Agustina, Sp. Rad','1990-06-15']];
 function bdL(){const t=today(),mo=t.slice(5,7),y=+t.slice(0,4),td=+t.slice(8);
   return BD.map(([nm,d])=>({nm,d:+d.slice(8),m:d.slice(5,7),age:y-+d.slice(0,4)})).filter(x=>x.m===mo).sort((a,b)=>a.d-b.d).map(x=>({...x,td}))}
@@ -553,15 +634,19 @@ function bdw(){const t=today(),h=bdL().filter(x=>x.d===x.td);if(!h.length)return
   return `<div class="warn"><div class="wi"><i class="fa-solid fa-cake-candles"></i></div><div><b>Selamat ulang tahun hari ini 🎂</b><span>${h.map(x=>esc(x.nm)+' ('+x.age+' th)').join(', ')}</span></div></div>`}
 function bdv(){const b=bdL(),bl=new Date(today()+'T00:00:00').toLocaleDateString('id-ID',{month:'long'});
   return `<div class="card np0" style="margin-top:20px"><h3 class="dk"><i class="fa-solid fa-cake-candles"></i> Karyawan Berulang Tahun Bulan Ini (${esc(bl)})</h3>`+tbl(['Nama','Tanggal Lahir','Usia','Status'],b.map(x=>[esc(x.nm),x.d+' '+bl,x.age+' th',x.d===x.td?bd('Hari ini 🎂','ok'):x.d>x.td?bd((x.d-x.td)+' hari lagi','wt'):bd('Sudah lewat','')]))+(b.length?'':'')+`</div>`}
+// wk: kartu jadwal 7 hari ke depan
 function wk(){return `<div style="padding:16px 20px 4px">${[...Array(7)].map((_,i)=>addd(i)).map(t=>{const n=S.jadwal.filter(x=>x.tanggal===t&&x.status!=='Batal').length;return `<span class="chip ${n?'ok':''}" style="cursor:pointer" data-d="${t}">${esc(fd(t))} · ${n}</span>`}).join('')}</div>`}
 
 // ---------- v2.1: tren QC & pengingat H-1 ----------
 const besok=()=>{const d=new Date();d.setDate(d.getDate()+1);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+// waUrl: membuat link WhatsApp untuk mengingatkan pasien
 const waUrl=x=>'https://wa.me/62'+x.noWA.slice(1)+'?text='+encodeURIComponent(`Yth. Bapak/Ibu, pengingat: besok ${x.tanggal} pukul ${x.jam} Anda terjadwal pemeriksaan ${x.rencana} di Radiologi RS Mitra Plumbon. Mohon hadir 15 menit lebih awal. Terima kasih.`);
+// rem: daftar pasien besok (H-1) yang perlu diingatkan lewat WA
 function rem(){const b=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu').sort((a,c)=>a.jam<c.jam?-1:1);if(!b.length)return '';const p=b.filter(x=>!x.wa);
   return `<div class="warn" style="animation:none;margin:16px 20px"><div class="wi"><i class="fa-brands fa-whatsapp"></i></div><div><b>Pengingat H-1 · ${b.length} pasien besok</b><span>${p.length} belum diingatkan</span></div>${p.length?`<button class="btn s" data-a="remall">Kirim Berikutnya (${p.length})</button>`:''}</div>`+
   tbl(['Jam','No. RM','Pemeriksaan','Pengingat','Aksi'],b.map(x=>[esc(x.jam),esc(x.noRM),esc(x.rencana),x.wa?bd('Terkirim '+fdt(x.wa),'ok'):bd('Belum','wt'),`<button class="btn s" style="background:#25d366" data-a="rem1" data-id="${x.id}">${x.wa?'Kirim ulang':'Kirim WA'}</button>`]))}
 let QCC;const PAL=['#119c9f','#f58320','#8b5cf6','#dc2626','#059669','#2563eb','#db2777','#ca8a04'];
+// qchart: grafik tren QA/QC
 function qchart(){const c=$('#qct');if(!window.Chart||!c)return;QCC&&QCC.destroy();
   const d=[...Array(14)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-13+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
   QCC=new Chart(c,{type:'line',data:{labels:d.map(x=>x.slice(5)),datasets:RUANG.map((r,i)=>({label:r,borderColor:PAL[i%8],backgroundColor:PAL[i%8],tension:.3,spanGaps:true,
@@ -569,14 +654,18 @@ function qchart(){const c=$('#qct');if(!window.Chart||!c)return;QCC&&QCC.destroy
     options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}}}})}
 
 // ---------- v2: peringatan, tren, status, sesi ----------
+// dwarn: peringatan jadwal besok yang belum diingatkan
 function dwarn(){const rb=S.jadwal.filter(x=>x.tanggal===besok()&&x.status==='Menunggu'&&!x.wa),t=today(),sx=new Set(S.suhu.filter(x=>x.tanggal===t).map(x=>x.ruangan)),od=S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5),ot=RUANG.filter(r=>{const x=S.suhu.find(s=>s.ruangan===r&&s.tanggal===t);return x&&oos(r,x)});
   const W=(i,b,m,p,l)=>`<div class="warn"><div class="wi"><i class="${i.startsWith('fa-brands')?'':'fa-solid '}${i}"></i></div><div><b>${b}</b><span>${m}</span></div><button class="btn s" data-p="${p}">${l}</button></div>`;
   return (sx.size<RUANG.length?W('fa-temperature-half','Suhu hari ini belum lengkap',sx.size+' dari '+RUANG.length+' ruangan sudah dicatat.','suhu','Catat'):'')+(ot.length?W('fa-fire','Suhu di luar standar (terakhir)',esc(ot.join(', ')),'suhu','Lihat'):'')+(od.length?W('fa-box-archive','Sarpras belum kembali > '+SLA+' jam',od.length+' peminjaman: '+esc(od.map(x=>x.peminjam+' ('+x.unit+', NIK '+x.nik+')').join('; ')),'pinjam','Lihat'):'')+(rb.length?W('fa-brands fa-whatsapp','Pengingat H-1 belum dikirim',rb.length+' pasien terjadwal besok.','jadwal','Kirim'):'')}
+// trend: grafik jadwal 7 hari di Dashboard
 let TC;function trend(){const c=$('#tr7');if(!window.Chart||!c)return;TC&&TC.destroy();
   const d=[...Array(7)].map((_,i)=>{const t=new Date();t.setDate(t.getDate()-6+i);return new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
   TC=new Chart(c,{type:'bar',data:{labels:d.map(x=>x.slice(5)),datasets:[{label:'Total',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status!=='Batal').length),backgroundColor:'#119c9f'},{label:'Selesai',data:d.map(x=>S.jadwal.filter(j=>j.tanggal===x&&j.status==='Selesai').length),backgroundColor:'#f58320'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+// setSt: ubah status jadwal (Menunggu / Berlangsung / Selesai / Batal)
 async function setSt(id,v){const x=S.jadwal.find(i=>i.id===id);if(!x)return;if(v==='Batal'&&!await ask('Batalkan jadwal ini?'))return;
   try{await db.ref('jadwal/'+id+'/status').set(v);audit('ubah','jadwal',id,descr('jadwal',x)+' | status: '+x.status+' → '+v)}catch(y){toast(y.message,1)}}
+// Logout otomatis bila 30 menit tidak ada aktivitas
 let idle;const rst=()=>{clearTimeout(idle);if(auth.currentUser)idle=setTimeout(()=>{if(tvOn)return rst();auth.signOut();toast('Sesi berakhir karena tidak aktif',0,1)},18e5)};
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,rst,{passive:true}));
 
@@ -586,6 +675,7 @@ const LH=(()=>{
 const st={txt:'',arch:{},flt:'all'},MO=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'],
  C={t:'#119c9f',o:'#f58320',p:'#8b5cf6',g:'#10b981',s:'#64748b',r:'#dc2626',b:'#2563eb'},KEEP=new Set(['CT','MRI','USG','IGD','MCU','PME','PMI','CTA','MRA','RM','P4','P3']);
 let CHL=[],Q=[],TG={},TGV=0;
+// SAMPLE: contoh teks laporan harian (dipakai sebagai contoh format)
 const SAMPLE=`LAPORAN HARIAN RADIOLOGI
 Hari/Tanggal Kamis, 3 Desember 2026
 
@@ -695,6 +785,7 @@ const num=s=>{const m=String(s).replace(',','.').match(/\d+(\.\d+)?/);return m?+
 const iso=t=>{const m=String(t).toLowerCase().match(/(\d{1,2})\s+([a-z]+)\s+(\d{4})/),i=m?MO.indexOf(m[2]):-1;return i<0?null:m[3]+'-'+String(i+1).padStart(2,'0')+'-'+m[1].padStart(2,'0')};
 const tc=s=>String(s).toLowerCase().replace(/[a-z0-9]+/g,w=>KEEP.has(w.toUpperCase())?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1));
 function ent(s){const m=s.match(/^(.+?)\s*:\s*([^()]*?)\s*(?:\((.*)\))?\s*$/);if(!m)return{n:s,v:0,raw:'',p4:0,p3:0,as:0};const g=k=>{const x=(m[3]||'').match(new RegExp(k+'\\s*:\\s*(-|\\d+)','i'));return x?num(x[1]):0};return{n:m[1].trim(),raw:m[2].trim(),v:num(m[2]),p4:g('P4'),p3:g('P3'),as:g('Ass')}}
+// parse: membaca teks laporan harian menjadi data (bagian A sampai I)
 function parse(t){const R={tgl:'',S:{}};let c=null,m;
  for(let l of t.split(/\r?\n/)){l=l.trim();if(!l)continue;
   if(m=l.match(/^Hari\s*\/?\s*Tanggal\s*:?\s*(.+)$/i)){R.tgl=m[1];continue}
@@ -706,6 +797,7 @@ function parse(t){const R={tgl:'',S:{}};let c=null,m;
   if(/^Rincian/i.test(l)){c.mode='r';continue}
   if(m=l.match(/^[*•\-]\s*(.+)$/))c[c.mode].push(ent(m[1]))}
  return R}
+// stt: tentukan status indikator (Tercapai / Tidak tercapai / Pantau)
 function stt(x){if(x.ov||(x.u==='menit'&&x.t)){const ok=x.op==='≥'?x.v>=x.t:x.op==='='?x.v===x.t:x.v<=x.t;return ok?'ok':'bad'}if(x.u==='kejadian')return x.v===0?'ok':'bad';if(x.u==='%')return /Keterlambatan|Kerusakan/i.test(x.n)?(x.v===0?'ok':'info'):x.v>=100?'ok':'info';return'info'}
 const SL={ok:['Tercapai','ok'],bad:['Tidak tercapai','bad'],info:['Pantau','wt']};
 const fmt=n=>new Intl.NumberFormat('id-ID').format(n),sum=a=>a.reduce((s,x)=>s+x.v,0);
@@ -739,6 +831,7 @@ const prev=d=>{const k=Object.keys(st.arch).filter(x=>d&&x<d).sort().pop();retur
 
 // ----- tampilan -----
 function empty(msg){return `<div class="card lh-empty"><div class="lh-ei"><i class="fa-solid fa-file-medical"></i></div><b>${msg||'Belum ada laporan yang ditampilkan'}</b><p>Tempel teks laporan harian pada formulir di atas lalu tekan <b>Tampilkan Dashboard</b>, atau pilih laporan dari arsip.</p><button class="btn s" data-lh="sample" style="padding:10px 16px">Muat contoh laporan</button></div>`}
+// view: isi halaman Dashboard Laporan Harian
 function view(){Q=[];const t=st.txt.trim();if(!t)return empty();
  const R=parse(t),S=R.S;if(!Object.keys(S).length)return empty('Format laporan tidak terbaca');
  const d=iso(R.tgl||''),pv=prev(d),P=pv&&pv.v,V0=vl(S),sv=d&&st.arch[d]&&st.arch[d].teks.trim()===t?st.arch[d]:null,
@@ -802,10 +895,12 @@ function draw(){CHL.forEach(c=>c.destroy());CHL=[];if(!window.Chart)return;Q.for
 
 // ----- formulir & arsip -----
 const opts=()=>'<option value="">— Pilih tanggal laporan —</option>'+Object.keys(st.arch).sort().reverse().map(k=>`<option value="${k}">${esc(fdf(k))}</option>`).join('');
+// form: kolom tempel teks laporan + pilihan arsip
 function form(){return `<h3>Input Laporan Harian</h3><div class="lh-fm"><label>Tempel teks laporan harian<textarea id="lht" rows="8" spellcheck="false" placeholder="LAPORAN HARIAN RADIOLOGI&#10;Hari/Tanggal Kamis, 3 Desember 2026&#10;&#10;A. PEMERIKSAAN RONTGEN&#10;Jumlah: ...">${esc(st.txt)}</textarea></label>
 <div class="lh-act"><button type="button" class="btn" data-lh="show"><i class="fa-solid fa-chart-pie"></i> Tampilkan Dashboard</button><button type="button" class="btn" style="background:var(--o)" data-lh="save"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Arsip</button><button type="button" class="btn" style="background:#475569" data-lh="print"><i class="fa-solid fa-print"></i> Cetak / PDF</button><button type="button" class="btn s" style="background:#94a3b8;padding:12px 14px" data-lh="sample">Contoh</button></div>
 <div class="lh-arc"><label>Arsip laporan tersimpan<select id="lha">${opts()}</select></label>${U.role==='admin'?'<button type="button" class="btn s" style="background:var(--bad);padding:12px 16px" data-lh="del"><i class="fa-solid fa-trash"></i> Hapus</button>':''}</div>
 <p class="m" style="margin:0;font-size:12px;line-height:1.6">Laporan tersimpan di server dan bisa dibuka dari perangkat mana pun oleh petugas terdaftar. Satu laporan per tanggal; pembuat atau admin dapat memperbaruinya.</p></div>`}
+// save: simpan laporan harian ke arsip (node "laporan")
 async function save(){const t=($('#lht').value||'').trim();st.txt=t;const R=parse(t),d=iso(R.tgl||'');
  if(!Object.keys(R.S).length)return toast('Format laporan tidak terbaca',1);
  if(!d)return toast('Tanggal tidak terbaca. Pastikan ada baris “Hari/Tanggal Kamis, 3 Desember 2026”',1);
@@ -819,6 +914,7 @@ async function save(){const t=($('#lht').value||'').trim();st.txt=t;const R=pars
   else{await db.ref('laporan/'+d).set({tanggal:d,teks:t,...base()});audit('tambah','laporan',d,'Laporan harian '+d+' disimpan')}
   toast('Laporan tersimpan ✓');list()}
  catch(x){toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Pastikan Rules Firebase untuk node “laporan” sudah dipublikasikan.':'Gagal: '+x.message,1)}}
+// del: hapus laporan dari arsip
 async function del(){const k=($('#lha')||{}).value;if(!k)return toast('Pilih laporan di arsip terlebih dahulu',1);
  if(!await ask('Hapus laporan tanggal '+k+' dari arsip?'))return;
  try{await db.ref('laporan/'+k).remove();audit('hapus','laporan',k,'Laporan harian '+k+' dihapus');toast('Laporan dihapus')}catch(x){toast('Gagal: '+x.message,1)}}
@@ -829,6 +925,7 @@ const tgx=x=>x.ov||(x.u==='menit'&&x.t)?x.op+' '+f2(x.t)+un(x):x.u==='kejadian'?
 function setTG(v){TG={};Object.values(v||{}).forEach(o=>{if(o&&o.no!=null&&isFinite(o.t)&&['≤','≥','='].includes(o.op))TG[o.no]={op:o.op,t:+o.t}});TGV++}
 function tgList(){const ks=Object.keys(st.arch).sort(),t=ks.length?st.arch[ks[ks.length-1]].teks:SAMPLE,R=parse(t);return R.S.G?R.S.G.r:[]}
 const dfl=x=>x.b&&x.b.t?x.b.op+' '+f2(x.b.t)+un(x):x.u==='kejadian'?'0 kejadian':x.u==='%'?(/Keterlambatan|Kerusakan/i.test(x.n)?'0% (hanya dipantau)':'100%'):'–';
+// tgEd / tgSave / tgReset: editor target indikator di Pengaturan (admin)
 function tgEd(){const g=tgList();
  return `<h3 style="margin-top:32px">Target Indikator Mutu (Laporan Harian dan Mingguan)</h3><p class="m" style="font-size:12px;line-height:1.7;margin:0 0 14px">Kosongkan operator dan angka untuk memakai target bawaan (dibaca dari judul indikator). Jika diisi, status Tercapai atau Tidak tercapai dihitung dari target ini. Perubahan berlaku untuk semua perangkat dan seluruh laporan, termasuk yang sudah tersimpan.</p>
 <div id="tgbox">`+T(['No','Indikator','Target bawaan','Operator','Target baru'],g.map(x=>{const o=TG[x.no];
@@ -895,6 +992,7 @@ function popup(is,o){const n=k=>is.filter(x=>x.sev===k).length;
  return Swal.fire({icon:n('bad')?'error':n('warn')?'warning':'info',title:'Pemeriksaan Format Laporan',width:900,confirmButtonColor:'#119c9f',confirmButtonText:o&&o.save?'Tetap simpan':'Tutup',showCancelButton:!!(o&&o.save),cancelButtonText:'Perbaiki dulu',
   html:`<div style="text-align:left;font-size:12px"><p style="margin:0 0 10px;line-height:1.6"><b>${n('bad')}</b> baris tidak terbaca · <b>${n('warn')}</b> data tidak sesuai · <b>${n('info')}</b> catatan. Nomor baris dihitung dari baris pertama teks laporan.</p><div style="max-height:52vh;overflow:auto;border:1px solid var(--b);border-radius:12px"><table><tr><th>Baris</th><th>Bagian</th><th>Isi baris</th><th>Masalah</th></tr>${rows}</table></div></div>`})}
 
+// Klik tombol di Laporan Harian (simpan, hapus, pemeriksa format, dll)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!b||!U)return;const a=b.dataset.lh;
  if(a==='show'){st.txt=($('#lht').value||'').trim();list();if(st.txt){const is=chk(st.txt);if(is.some(x=>x.sev!=='info'))popup(is)}}
  else if(a==='iss'){popup(chk(st.txt))}
@@ -912,6 +1010,7 @@ return{form,view,draw,arch:()=>st.arch,setTG,tgEd,tgRefresh,chk,
  set(v){st.arch=v||{};if(!st.txt){const k=Object.keys(st.arch).sort().pop();if(k){st.txt=st.arch[k].teks;const ta=$('#lht');if(ta&&!ta.value)ta.value=st.txt}}
   if(cur==='lh'||cur==='lw'){const s=$('#lha');if(s)s.innerHTML=opts();list()}if(cur==='set')tgRefresh()},
  reset(){st.arch={};st.txt='';st.flt='all'}}})();
+// Daftarkan halaman Laporan Harian ke menu
 Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
 
 
@@ -945,6 +1044,7 @@ const payOf=S=>{const p={P4:0,P3:0,Asuransi:0,MCU:0};
  ['B','C','D'].forEach(k=>S[k]&&S[k].d.forEach(x=>{p.P4+=x.p4;p.P3+=x.p3;p.Asuransi+=x.as}));
  if(S.E)S.E.r.forEach(x=>{p.P4+=x.p4;p.P3+=x.p3;p.Asuransi+=x.as});return p};
 const low=o=>o.ov?o.op==='≤':o.u==='menit'||o.u==='kejadian'||/Keterlambatan|Kerusakan/i.test(o.n);
+// agg: jumlahkan laporan harian dalam satu pekan
 function agg(s){const A=X.arch(),days=[];for(let i=0;i<7;i++){const k=ad(s,i);if(A[k])days.push(k)}
  const r={s,e:ad(s,6),n:days.length,days,tot:{A:0,B:0,C:0,D:0,P:0,O:0,T:0},pay:{P4:0,P3:0,Asuransi:0,MCU:0},ind:{},usg:null};
  days.forEach(k=>{const S=pr(A[k].teks),v=X.vl(S),p=payOf(S);
@@ -956,6 +1056,7 @@ function agg(s){const A=X.arch(),days=[];for(let i=0;i<7;i++){const k=ad(s,i);if
  return r}
 const cap=w=>{const a=Object.values(w.ind),ok=a.filter(o=>o.st==='ok').length;return{ok,n:a.length,p:a.length?ok/a.length:null,bad:a.filter(o=>o.st!=='ok').sort((x,y)=>x.no-y.no)}};
 const psum=w=>Object.values(w.pay).reduce((a,b)=>a+b,0);
+// ctx: siapkan data minggu ini, minggu lalu & tren 8 minggu
 function ctx(){const A=X.arch(),ks=Object.keys(A).sort();if(!ks.length)return null;
  const ws=[...new Set(ks.map(wk))].sort().reverse(),s=ws.includes(W.sel)?W.sel:(ws.find(x=>ad(x,6)<=ks[ks.length-1])||ws[0]),tw=[];
  for(let i=7;i>=0;i--)tw.push(agg(ad(s,-7*i)));
@@ -985,6 +1086,7 @@ const cmpT=rows=>X.T(['Kategori','Minggu lalu','Minggu ini','Selisih','Perubahan
 
 // ----- tampilan web -----
 function empty(){return `<div class="card lh-empty"><div class="lh-ei"><i class="fa-solid fa-calendar-week"></i></div><b>Belum ada laporan harian di arsip</b><p>Laporan mingguan dibuat otomatis dari arsip laporan harian. Simpan laporan harian terlebih dahulu pada menu <b>Laporan Harian</b>.</p></div>`}
+// view: isi halaman Dashboard Laporan Mingguan (tombol Unduh PDF ada di toolbar atas)
 function view(){Q=[];const c=ctx();if(!c)return empty();
  const {cur,prev,tr,cum}=c,hp=prev.n>0,pT=hp?prev.tot:null,pC=cap(prev),cC=cap(cur),o=[];
  // toolbar
@@ -1033,6 +1135,7 @@ async function needPdf(){
  if(!(window.jspdf&&window.jspdf.jsPDF))await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js']);
  if(!window.jspdf.jsPDF.API.autoTable)await loadJs(['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.5.31/dist/jspdf.plugin.autotable.min.js']);
 }
+// lwPdf: buat & unduh PDF Laporan Mingguan (tiap blok "// 1.", "// 2." di bawah = satu halaman PDF)
 async function lwPdf(){
  if(busy)return;
  const c=ctx();if(!c)return toast('Belum ada laporan harian di arsip',1);
@@ -1055,7 +1158,7 @@ async function lwPdf(){
   font(8);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'});
   if(t){font(18,1);ink(TEAL);tx(t,M,19);rule()}};
  const head=(t,y)=>{font(12,1);ink(TEAL);tx(t,M,y)};
- const note=(t,y)=>{font(9);ink(MUT);const l=doc.splitTextToSize(san(t),CW);doc.text(l,M,y);return y+l.length*4};
+ const note=(t,y,sz)=>{font(sz||9);ink(MUT);const l=doc.splitTextToSize(san(t),CW);doc.text(l,M,y);return y+l.length*4};
  const card=(x,y,w,lab,val,sub,vc)=>{fill(CARD);doc.roundedRect(x,y,w,30,2.5,2.5,'F');
   font(9,1);ink(MUT);tx(lab,x+5,y+7);font(22,1);ink(vc||TEAL);tx(val,x+5,y+18);font(8);ink(MUT);tx(sub,x+5,y+25)};
  const cards3=(y,a,b,d)=>{const w=(CW-12)/3;[a,b,d].forEach((q,i)=>card(M+i*(w+6),y,w,...q))};
@@ -1070,6 +1173,8 @@ async function lwPdf(){
    font(ns>1?7:8,1);ink(INK);tx(fm(v),bx+bw/2,base-bh-1.5,{align:'center'})}));
   stroke(LN);doc.setLineWidth(.3);doc.line(x,base,x+w,base);
   font(ns>1?7.5:8);ink(MUT);labels.forEach((l,i)=>tx(l,x+i*gw+gw/2,base+5,{align:'center'}))};
+ // noTrend: kotak keterangan bila grafik tren belum bisa dibuat (data baru 1 minggu)
+ const noTrend=(y,h)=>{fill(CARD);doc.roundedRect(M,y,CW,h,2.5,2.5,'F');font(10);ink(MUT);tx('Grafik tren akan tampil setelah minimal 2 minggu laporan harian tersimpan di arsip.',PW/2,y+h/2,{align:'center'})};
  const tstyle={font:'helvetica',textColor:rgb(INK),lineColor:rgb(LN),lineWidth:.2,valign:'middle'};
 
  // ----- 1. ringkasan total -----
@@ -1077,8 +1182,8 @@ async function lwPdf(){
  page('Ringkasan Total Pemeriksaan Radiologi');
  cards3(30,['Minggu lalu',hp?f0(PT):'-',rl(prev.s)],['Minggu ini',f0(TT),rl(cur.s)],['Perubahan',hp?fp(pd(TT,PT)):'-',hp?'Selisih '+sg(df)+' pemeriksaan':'Belum ada pembanding',hp&&df<0?AMB:TEAL]);
  head(`Tren Total Pemeriksaan ${tr.length} Minggu Terakhir`,72);
- if(tr.length>1)bars(M,76,CW,85,tr.map(w=>rs(w.s)),[{values:tr.map(w=>w.tot.T)}],{hl:1});
- {const f=tr[0];note((tr.length>1&&f.s!==cur.s?`Dari ${f0(f.tot.T)} pada ${rl(f.s)}, pemeriksaan ${TT>=f.tot.T?'naik':'turun'} ${f0(Math.abs(TT-f.tot.T))} (${fp(pd(TT,f.tot.T))}) menjadi ${f0(TT)} minggu ini. `:'')+'Total dijumlahkan dari laporan harian: Rontgen, CT Scan, MRI, USG dan pemeriksaan lain. Dua batang terakhir (oranye) adalah minggu lalu dan minggu ini.',170)}
+ if(tr.length>1)bars(M,76,CW,85,tr.map(w=>rs(w.s)),[{values:tr.map(w=>w.tot.T)}],{hl:1});else noTrend(76,85);
+ {const f=tr[0];note((tr.length>1&&f.s!==cur.s?`Dari ${f0(f.tot.T)} pada ${rl(f.s)}, pemeriksaan ${TT>=f.tot.T?'naik':'turun'} ${f0(Math.abs(TT-f.tot.T))} (${fp(pd(TT,f.tot.T))}) menjadi ${f0(TT)} minggu ini. `:'')+'Total dijumlahkan dari laporan harian: Rontgen, CT Scan, MRI, USG dan pemeriksaan lain.'+(tr.length>1?' Dua batang terakhir (oranye) adalah minggu lalu dan minggu ini.':''),170)}
 
  // ----- 2-3. perbandingan tabel + grafik -----
  const dsg=(a,b)=>{const d=b-a;return{d,p:fp(pd(b,a))}};
@@ -1101,7 +1206,7 @@ async function lwPdf(){
   page('Utilisasi USG di Hari Minggu');
   cards3(30,['Minggu ini ('+d1(sd)+')',uc==null?'-':String(uc),'pemeriksaan'],['Minggu lalu ('+d1(sp)+')',up==null?'-':String(up),'pemeriksaan'],['Kumulatif',String(cum.sum),uc?'naik dari '+(cum.sum-uc):'dari '+cum.n+' hari Minggu']);
   head('Pemeriksaan USG Hari Minggu per Minggu',72);
-  if(tr.length>1)bars(M,76,CW,85,tr.map(w=>d1(sunOf(w.s))),[{values:tr.map(w=>w.usg||0)}],{hl:1,fmt:v=>String(v)});
+  if(tr.length>1)bars(M,76,CW,85,tr.map(w=>d1(sunOf(w.s))),[{values:tr.map(w=>w.usg||0)}],{hl:1,fmt:v=>String(v)});else noTrend(76,85);
   note(`Jumlah pemeriksaan USG (bagian D) pada hari Minggu. Kumulatif dihitung dari ${cum.n} hari Minggu yang tersimpan di arsip. Hari Minggu tanpa laporan ditampilkan 0.`,170)}
 
  // ----- 5. indikator mutu -----
@@ -1111,24 +1216,24 @@ async function lwPdf(){
   page('Indikator Mutu: Ringkasan Capaian');
   cards3(30,['Tercapai minggu lalu',pC.n?pC.ok+' / '+pC.n:'-',rl(prev.s)],['Tercapai minggu ini',cC.ok+' / '+cC.n,rl(cur.s)],['Perubahan capaian',dpt==null?'-':(dpt>0?'+':'')+f1(dpt)+' pt',pcnt==null?'':(ppn!=null?'Dari '+f1(ppn)+'% menjadi ':'Capaian ')+f1(pcnt)+'%',dpt!=null&&dpt<0?AMB:TEAL]);
   head(`Capaian Indikator Mutu ${tr.length} Minggu Terakhir`,72);
-  if(tr.length>1)bars(M,76,CW,75,tr.map(w=>rs(w.s)),[{values:tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/10})}],{hl:1,fmt:v=>f1(v)+'%'});
-  note((cC.bad.length?`Perlu perhatian minggu ini: ${cC.bad.map(x=>'#'+x.no).join(', ')}. Rincian pada halaman berikutnya. `:'Seluruh indikator tercapai minggu ini. ')+'Capaian = jumlah indikator tercapai dibagi total indikator. Nilai mingguan = rata-rata laporan harian (waktu tunggu dan persen) atau jumlah (angka kejadian).',tr.length>1?160:80);
+  if(tr.length>1)bars(M,76,CW,75,tr.map(w=>rs(w.s)),[{values:tr.map(w=>{const k=cap(w);return k.p==null?0:Math.round(k.p*1000)/10})}],{hl:1,fmt:v=>f1(v)+'%'});else noTrend(76,75);
+  note((cC.bad.length?`Perlu perhatian minggu ini: ${cC.bad.map(x=>'#'+x.no).join(', ')}. Rincian pada halaman berikutnya. `:'Seluruh indikator tercapai minggu ini. ')+'Capaian = jumlah indikator tercapai dibagi total indikator. Nilai mingguan = rata-rata laporan harian (waktu tunggu dan persen) atau jumlah (angka kejadian).',160);
 
   const meta=ci.map(x=>{const p=prev.ind[x.no];return{x,p,d:idelta(x,p)}});
   const body=meta.map(({x,p,d})=>[String(x.no),x.n,tgt(x),p?iv(p):'-',iv(x),d.t,X.SL[x.st][0]].map(san));
-  page(null);const p0=doc.getNumberOfPages();
-  doc.autoTable({startY:30,margin:{top:30,left:M,right:M,bottom:16},theme:'grid',head:[['No','Indikator','Target','Minggu lalu','Minggu ini','Perubahan','Status']],body,
-   styles:{...tstyle,fontSize:9,cellPadding:2.2},headStyles:{fillColor:rgb(HD),textColor:rgb(INK),fontStyle:'bold'},
-   columnStyles:{0:{cellWidth:12},1:{cellWidth:112},2:{cellWidth:28},3:{cellWidth:30},4:{cellWidth:30},5:{cellWidth:25},6:{cellWidth:32}},
+  page(null);const p0=doc.getNumberOfPages(),pn=()=>doc.internal.getCurrentPageInfo().pageNumber;
+  doc.autoTable({startY:30,margin:{top:30,left:M,right:M,bottom:20},theme:'grid',head:[['No','Indikator','Target','Minggu lalu','Minggu ini','Perubahan','Status']],body,
+   styles:{...tstyle,fontSize:8,cellPadding:1.3},headStyles:{fillColor:rgb(HD),textColor:rgb(INK),fontStyle:'bold'},
+   columnStyles:{0:{cellWidth:10},1:{cellWidth:128},2:{cellWidth:26},3:{cellWidth:26},4:{cellWidth:26},5:{cellWidth:24},6:{cellWidth:29}},
    didParseCell:h=>{const ci2=h.column.index;h.cell.styles.halign=ci2===1?'left':'center';
     if(h.section==='body'){const m=meta[h.row.index];
      if(ci2===4)h.cell.styles.fontStyle='bold';
      if(ci2===5){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.d.k==='gd'?GOOD:m.d.k==='bd2'?BADC:MUT)}
      if(ci2===6){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.x.st==='ok'?GOOD:m.x.st==='bad'?BADC:AMB)}}},
-   didDrawPage:h=>{if(h.pageNumber>p0){font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'})}
-    font(18,1);ink(TEAL);tx('Indikator Mutu: Rincian'+(h.pageNumber>p0?' (lanjutan)':''),M,19);rule()}});
-  const ny=doc.lastAutoTable.finalY+6,nt='Perubahan berwarna hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan dan kejadian: makin kecil makin baik; pt = poin persentase).';
-  if(ny>PH-22){doc.addPage();note(nt,20)}else note(nt,ny)}
+   didDrawPage:h=>{if(pn()>p0){font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'})}
+    font(18,1);ink(TEAL);tx('Indikator Mutu: Rincian'+(pn()>p0?' (lanjutan)':''),M,19);rule()}});
+  const ny=doc.lastAutoTable.finalY+5,nt='Perubahan hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan, kejadian: makin kecil makin baik; pt = poin persentase).';
+  if(ny>PH-10){doc.addPage();note(nt,20,8)}else note(nt,ny,8)}
 
  // ----- footer semua halaman -----
  const np=doc.getNumberOfPages(),dt=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
@@ -1137,11 +1242,13 @@ async function lwPdf(){
  toast('PDF diunduh');
  }catch(e){console.error(e);toast('Gagal membuat PDF: '+e.message,1)}finally{busy=false}}
 
+// Klik tombol Unduh PDF di Laporan Mingguan
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lw]');if(!b||!U)return;if(b.dataset.lw==='pdf')lwPdf()});
 document.addEventListener('change',e=>{const i=e.target.id;
  if(i==='lw-w'){W.sel=e.target.value;list()}
  else if(i==='lw-sd'){W.sd=+e.target.value;W.sel='';try{localStorage.setItem('lwsd',W.sd)}catch(_){}list()}});
 return{view,draw,pdf:lwPdf,ctx}})();
+// Daftarkan halaman Laporan Mingguan ke menu
 Object.assign(V,{lw:{l:()=>LW.view()}});
 
 
@@ -1150,6 +1257,7 @@ const odL=()=>S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5
 function odl(){const o=odL();if(!o.length)return '';
   return `<div class="warn" style="animation:none;display:block;margin:16px 20px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><div class="wi"><i class="fa-solid fa-bell"></i></div><div><b>Pengingat: ${o.length} sarpras dipinjam lebih dari ${SLA} jam</b><span>Hubungi peminjam, catat pengembalian, atau catat pinjam lanjutan.</span></div></div>`+
   o.map(x=>`<div class="rm-ov"><span style="flex:1;min-width:240px"><b style="display:inline;font-size:12px;color:var(--tx)">${esc(x.peminjam)}</b> · ${esc(x.unit)} · NIK ${esc(x.nik)} · <b style="display:inline;font-size:12px;color:var(--bad)">${dur(x.ts)}</b> sejak ${fdt(x.ts)}</span><button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button><button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button></div>`).join('')+`</div>`}
+// lanjutG: pinjam lanjutan (alat dipindah ke unit / peminjam lain)
 async function lanjutG(id){const x=S.pinjam.find(i=>i.id===id);if(!x||x.status!=='Dipinjam')return;
   const F=[['unit','Asal Unit Peminjam',60],['peminjam','Peminjam (Nama)',60],['nik','NIK',20]];
   const r=await Swal.fire({title:'Pinjam Lanjutan',showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',
@@ -1168,6 +1276,7 @@ async function lanjutG(id){const x=S.pinjam.find(i=>i.id===id);if(!x||x.status!=
     audit('tambah','pinjam',nk,'Pinjam lanjutan: '+v.peminjam+' ('+v.unit+') NIK '+v.nik)}
   catch(y){toast('Gagal: '+y.message,1)}}
 
+// posAlat: kartu posisi alat saat ini ada di unit mana
 function posAlat(){const a=S.pinjam.filter(x=>x.status==='Dipinjam').sort((p,q)=>q.ts-p.ts);
   const box=(c,ic,t,big,sub)=>`<div style="margin:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 20px;border-radius:16px;border:2px solid ${c};background:${c}14"><div style="width:48px;height:48px;border-radius:14px;background:${c};color:#fff;display:grid;place-items:center;font-size:20px"><i class="fa-solid ${ic}"></i></div><div style="flex:1;min-width:240px"><div style="font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8">Posisi terakhir · ${esc(ALAT)}</div><div style="font-size:22px;font-weight:900;color:${c};margin:2px 0">${big}</div><div style="font-size:12px;color:#475569;line-height:1.6">${sub}</div></div>${t}</div>`;
   if(a.length){const x=a[0],ov=Date.now()-x.ts>SLA*36e5;
@@ -1180,6 +1289,7 @@ const XF0={pinjam:{q:'',s:'',d1:'',d2:''},suhu:{r:'',d1:'',d2:''},qc:{r:'',d1:''
 const XF=JSON.parse(JSON.stringify(XF0));
 const dts=ts=>{const d=new Date(ts);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const inR=(ts,f)=>{const d=dts(ts);return(!f.d1||d>=f.d1)&&(!f.d2||d<=f.d2)};
+// FD: data yang bisa diekspor per menu (Peminjaman, Suhu, QA/QC)
 const FD={
  pinjam:()=>{const f=XF.pinjam,q=f.q.trim().toLowerCase();return S.pinjam.filter(x=>{
    const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5;
@@ -1189,6 +1299,7 @@ const FD={
    return inR(x.ts,f)})},
  suhu:()=>S.suhu.filter(x=>(!XF.suhu.r||x.ruangan===XF.suhu.r)&&inR(x.ts,XF.suhu)),
  qc:()=>S.qc.filter(x=>(!XF.qc.r||x.ruangan===XF.qc.r)&&inR(x.ts,XF.qc))};
+// fbar: bar filter tanggal + tombol Excel
 function fbar(mod,title){const f=XF[mod],n=FD[mod]().length;
   const o=(a,v)=>a.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('');
   return `<h3 class="tbh">${title} <span style="opacity:.6;font-weight:600">(${n} data)</span>`+
@@ -1198,6 +1309,7 @@ function fbar(mod,title){const f=XF[mod],n=FD[mod]().length;
    ` <button class="btn s" data-a="xlm" data-n="${mod}" style="background:#059669">⬇ Excel</button> <button class="btn s" data-a="xrs" data-n="${mod}" style="background:#475569">Reset</button></h3>`}
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const m=/^xf-(pinjam|suhu|qc)-(\w+)$/.exec(e.target.id||'');if(!m)return;
   if(XF[m[1]][m[2]]===e.target.value)return;XF[m[1]][m[2]]=e.target.value;LM[m[1]]=40;list()}));
+// xlM: ekspor data ke Excel
 function xlM(mod){if(!window.XLSX)return toast('Library Excel belum termuat, periksa koneksi internet',1);
   const d=FD[mod]();if(!d.length)return toast('Tidak ada data untuk diekspor',1,1);let rows,nm;
   if(mod==='pinjam'){nm='Peminjaman';rows=d.map(x=>{const ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe),ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5;
@@ -1207,6 +1319,7 @@ function xlM(mod){if(!window.XLSX)return toast('Library Excel belum termuat, per
   const ws=XLSX.utils.json_to_sheet(rows),k=Object.keys(rows[0]);ws['!cols']=k.map(c=>({wch:Math.min(40,Math.max(c.length,...rows.map(r=>String(r[c]??'').length))+2)}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,nm);XLSX.writeFile(wb,`BantuIN_${nm}_${today()}.xlsx`);toast('Excel diunduh: '+rows.length+' baris')}
 const dm=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+' mnt':Math.floor(m/60)+' jam '+(m%60)+' mnt'};
+// rantaiG: tampilkan rantai pinjam lanjutan
 function rantaiG(id){let x=S.pinjam.find(i=>i.id===id);if(!x)return;const sn=new Set();
   while(x.lanjutDari&&!sn.has(x.id)){sn.add(x.id);const p=S.pinjam.find(i=>i.id===x.lanjutDari);if(!p)break;x=p}
   const a=[],s2=new Set();while(x&&!s2.has(x.id)){s2.add(x.id);a.push(x);x=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe)}
@@ -1215,6 +1328,7 @@ function rantaiG(id){let x=S.pinjam.find(i=>i.id===id);if(!x)return;const sn=new
    html:`<div style="text-align:left;font-size:12px;line-height:1.6"><p class="m" style="margin:0 0 10px">${esc(a[0].alat||ALAT)} · total ${dm(tot)} · ${a.length} peminjam${last.status==='Dipinjam'?' · <b style="color:var(--o)">masih dipinjam</b>':''}</p>`+
    a.map((r,i)=>`<div style="display:flex;gap:10px;margin-bottom:8px"><div style="width:26px;height:26px;border-radius:99px;background:${r.status==='Dipinjam'?'var(--o)':'var(--t)'};color:#fff;display:grid;place-items:center;font-weight:800;flex-shrink:0">${i+1}</div><div style="flex:1;border:1px solid var(--b);border-radius:12px;padding:8px 12px"><b>${esc(r.unit)}</b> · ${esc(r.peminjam)} <span class="m">(NIK ${esc(r.nik)})</span><br><span class="m">${fdt(r.ts)} → ${r.tglKembali?fdt(r.tglKembali):'sekarang'} · ${dm((r.tglKembali||Date.now())-r.ts)}</span><br><span class="m">Dicatat: ${esc(r.petugas)}</span></div></div>`).join('')+`</div>`})}
 let overShown=false;
+// chkOver: pengingat bila alat dipinjam lebih dari 24 jam
 async function chkOver(){if(!U||!auth.currentUser)return;const o=odL();if(!o.length)return;
   if(!overShown){overShown=true;
     Swal.fire({icon:'warning',title:'Sarpras belum kembali > '+SLA+' jam',html:'<div style="text-align:left;font-size:13px;line-height:1.8">'+o.map(x=>`• <b>${esc(x.peminjam)}</b> · ${esc(x.unit)} · NIK ${esc(x.nik)} · ${dur(x.ts)}`).join('<br>')+'</div>',
@@ -1224,6 +1338,7 @@ async function chkOver(){if(!U||!auth.currentUser)return;const o=odL();if(!o.len
 setInterval(chkOver,6e5);
 
 // ---------- Sesi ----------
+// Dipanggil saat login/logout: cek akun terdaftar, lalu pasang listener realtime (jadwal, suhu, qc, pinjam, operan, notifikasi, pengaturan, audit, laporan)
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
   if(!u){U=null;$('#app').hidden=true;$('#login').hidden=false;return}
