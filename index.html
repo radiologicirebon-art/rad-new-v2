@@ -11,6 +11,7 @@ PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar
       - Simpan data (SAVE), render, aksi tombol (ACT), event
       - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
       - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
+      - Audit Ino (khusus Super Admin: Thorax, Identifikasi Pasien, Hand Hygiene + dashboard kepatuhan bulanan)
       - Pinjam lanjutan, ekspor Excel, sesi login & listener realtime Firebase
 ==================================================================
 -->
@@ -222,6 +223,30 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 .lw-up,.lw-gd{color:var(--ok)}.lw-dn{color:#c4640f}.lw-bd2{color:var(--bad)}.lw-eq{color:var(--m)}
 .lk.lw-w{display:block}
 @media print{.lw-bar{display:none!important}}
+/* ---- v3.0 Audit Ino (Super Admin) ---- */
+.ai{display:grid;gap:20px;min-width:0}
+.ai-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 20px}
+.ai-bar label{min-width:130px}.ai-bar .sp{flex:1}
+.ai-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.ai-kc{background:#fff;border:1px solid var(--b);border-radius:20px;padding:18px 20px;border-top:5px solid var(--c);box-shadow:0 4px 14px #0000000a}
+.ai-kc small{display:flex;gap:8px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--m)}
+.ai-kc b{display:block;font-size:40px;font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin:8px 0 4px;color:var(--c)}
+.ai-kc p{margin:0;font-size:12px;color:var(--m);line-height:1.6}
+.ai-sec{background:#fff;border:1px solid var(--b);border-radius:24px;padding:22px 24px;box-shadow:0 4px 14px #0000000a;min-width:0}
+.ai-sec>h3{margin:0 0 14px;font-size:15px}
+.ai-ch{position:relative;height:300px}
+.ai-p{font-weight:900;white-space:nowrap}.ai-p.ok{color:var(--ok)}.ai-p.wt{color:#c4640f}.ai-p.bad{color:var(--bad)}.ai-p.na{color:#94a3b8;font-weight:600}
+.ai-pb{display:flex;align-items:center;gap:8px;min-width:150px}.ai-pb i{flex:1;height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden;font-style:normal}.ai-pb i s{display:block;height:100%;border-radius:9px;background:var(--bc)}
+.ai-it{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--b);border-radius:12px;background:#fff}
+.ai-it>span{flex:1;min-width:220px;font-size:13px;line-height:1.5;font-weight:600}
+.ai-rd{display:flex;gap:6px}
+.ai-o{display:inline-flex!important;grid-template-columns:none;align-items:center;gap:5px;padding:6px 12px;border:2px solid var(--b);border-radius:9px;font-size:12px!important;font-weight:800!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx)!important;cursor:pointer;background:#f8fafc}
+.ai-o:has(input:checked){border-color:var(--t);background:#119c9f14;color:var(--t)!important}
+.ai-o input{width:auto;margin:0;padding:0}
+.ai-fl{display:grid;gap:10px}
+.ai-lock{max-width:460px;margin:0 auto;text-align:center;padding:26px 10px}
+.ai-lock .ic{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#0a3d3e,#119c9f)}
+.ai-lock p{color:var(--m);font-size:13px;line-height:1.7}
 </style></head><body>
 
 <!-- ===== HALAMAN LOGIN: form email & password sebelum masuk aplikasi ===== -->
@@ -308,7 +333,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -481,12 +506,12 @@ async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initialize
 // ---------- Render ----------
 // go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
-  $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>!['usr','set','aud'].includes(n[0])||U.role==='admin').map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
-  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'?' plain':''}" id="list"></div>`;
+  $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
+  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
 // list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 // hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 // bell: angka merah di ikon lonceng notifikasi
@@ -1263,6 +1288,126 @@ return{view,draw,pdf:lwPdf,ctx}})();
 Object.assign(V,{lw:{l:()=>LW.view()}});
 
 
+// ---------- v3.0: Audit Ino (khusus Super Admin Ino) ----------
+// Data disimpan di node "auditino" (tx = thorax, id = identifikasi pasien, hh = hand hygiene).
+// Node itu hanya bisa dibaca/ditulis oleh akun yang UID-nya tercatat di node "superadmin" (lihat Rules Firebase).
+const AI=(()=>{
+const TG={tx:90,id:100,hh:85};   // TARGET kepatuhan (%) per audit — ubah di sini bila standar RS berbeda
+const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const BLF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const TXI=['Identitas pasien, marker L/R, dan tanggal tercantum benar','Posisi simetris, tidak rotasi (ujung medial klavikula simetris terhadap prosesus spinosus)','Inspirasi cukup (iga posterior ke-9 sampai ke-10 terlihat di atas diafragma)','Skapula keluar dari lapang paru','Seluruh lapang paru tercakup (apeks sampai sudut kostofrenikus kanan dan kiri)','Densitas dan kontras optimal (trabekulasi paru terlihat, vertebra thorakal samar di balik jantung)','Tidak ada artefak (perhiasan, kancing, kabel, pakaian) dan tidak ada motion blur','Kolimasi sesuai dan tidak ada bagian anatomi yang terpotong'];
+const IDI=['Petugas menyapa lalu meminta pasien/keluarga menyebutkan nama lengkap sendiri (pertanyaan terbuka)','Pasien/keluarga menyebutkan tanggal lahir','Minimal 2 identitas (nama, tanggal lahir, No. RM) dicocokkan dengan order/permintaan','Gelang identitas diperiksa dan sesuai (rawat inap/IGD)','Identitas pada worklist/RIS sesuai dengan order','Nomor kamar atau lokasi tidak dipakai sebagai identitas','Identitas dan jenis pemeriksaan (sisi kiri/kanan, kehamilan bila relevan) diverifikasi ulang sebelum eksposi','Identitas pada gambar/hasil pemeriksaan sesuai dengan identitas pasien'];
+const MOM=['Sebelum kontak dengan pasien','Sebelum tindakan aseptik','Setelah terpapar cairan tubuh','Setelah kontak dengan pasien','Setelah kontak dengan lingkungan pasien'];
+const PRO=['Radiografer','Perawat','Dokter','Petugas lain'];
+const J={tx:{n:'Mutu & Kualitas Foto Thorax',s:'Thorax',ic:'fa-lungs',c:'#119c9f',it:TXI,o:'No. RM',u:'Ruangan'},
+ id:{n:'Kepatuhan Identifikasi Pasien',s:'Identifikasi Pasien',ic:'fa-id-badge',c:'#f58320',it:IDI,o:'Petugas yang diaudit',u:'Asal pasien'},
+ hh:{n:'Kepatuhan Hand Hygiene (PPI)',s:'Hand Hygiene',ic:'fa-hands-bubbles',c:'#8b5cf6',o:'Nama petugas (opsional)',u:'Unit/Ruangan'}};
+const K=Object.keys(J);
+const st={sup:false,until:0,d:{},yr:new Date().getFullYear(),bl:new Date().getMonth(),jn:'tx',ch:null};
+const unlocked=()=>st.sup&&Date.now()<st.until;
+const rec=j=>arr(st.d[j]);
+// score: [jumlah patuh, jumlah yang dinilai] untuk satu catatan audit
+function score(j,x){if(j==='hh')return x.aksi==='none'?[0,1]:[1,1];let y=0,t=0;for(const c of String(x.cek||'')){if(c==='1'){y++;t++}else if(c==='0')t++}return[y,t]}
+// monthly: 12 bulan {y,t,n} untuk satu jenis audit pada satu tahun
+function monthly(j,yr){const m=Array.from({length:12},()=>({y:0,t:0,n:0}));rec(j).forEach(x=>{if(!x.tanggal||x.tanggal.slice(0,4)!==String(yr))return;const k=+x.tanggal.slice(5,7)-1,[y,t]=score(j,x);m[k].y+=y;m[k].t+=t;m[k].n++});return m}
+const pc=o=>o&&o.t?Math.round(o.y/o.t*1000)/10:null;
+const cls=(p,t)=>p==null?'na':p>=t?'ok':p>=t-10?'wt':'bad';
+const pt=(p,t)=>p==null?'<span class="ai-p na">–</span>':`<span class="ai-p ${cls(p,t)}">${String(p).replace('.',',')}%</span>`;
+const colr={ok:'#059669',wt:'#f58320',bad:'#dc2626',na:'#94a3b8'};
+const pbar=(y,t,tg)=>{const p=t?Math.round(y/t*1000)/10:null;return p==null?'<span class="ai-p na">–</span>':`<div class="ai-pb" style="--bc:${colr[cls(p,tg)]}"><i><s style="width:${p}%"></s></i>${pt(p,tg)}</div>`};
+// ---- gerbang masuk: harus login ulang dengan email & password Ino ----
+async function gate(){
+ const r=await Swal.fire({title:'Audit Ino',confirmButtonColor:'#119c9f',showCancelButton:true,confirmButtonText:'Masuk',cancelButtonText:'Batal',focusConfirm:false,
+  html:'<p style="font-size:12px;line-height:1.7;color:#64748b;margin:0 0 6px">Area khusus Super Admin. Masukkan email dan password akun Ino.</p><input id="ai_e" type="email" class="swal2-input" placeholder="Email" autocomplete="username"><input id="ai_p" type="password" class="swal2-input" placeholder="Password" autocomplete="current-password">',
+  preConfirm:async()=>{const e=document.getElementById('ai_e').value.trim(),p=document.getElementById('ai_p').value;
+   if(!e||!p)return Swal.showValidationMessage('Email dan password wajib diisi');
+   try{if(e.toLowerCase()!==String(auth.currentUser.email||'').toLowerCase())throw{code:'x'};
+    await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(e,p))}
+   catch(x){return Swal.showValidationMessage(x.code==='auth/network-request-failed'?'Koneksi gagal, coba lagi':'Email atau password tidak sesuai akun Ino')}
+   return true}});
+ if(r.isConfirmed){st.until=Date.now()+9e5;go('ai');toast('Audit Ino terbuka (15 menit)')}}
+const lockV=()=>`<div class="ai-lock"><div class="ic"><i class="fa-solid fa-user-shield"></i></div><h3 style="margin:0 0 6px">Audit Ino terkunci</h3><p>${st.sup?'Sesi berakhir. Masukkan kembali email dan password Ino untuk membuka.':'Akun ini tidak memiliki akses Super Admin.'}</p>${st.sup?'<button class="btn" data-ai="gate"><i class="fa-solid fa-lock-open"></i> Buka dengan akun Ino</button>':''}</div>`;
+// ---- formulir input ----
+const rad=(n,o,req)=>`<div class="ai-rd">${o.map(([v,l])=>`<label class="ai-o"><input type="radio" name="${n}" value="${v}"${req?' required':''}> ${l}</label>`).join('')}</div>`;
+const YTN=[['1','Ya'],['0','Tidak'],['2','N/A']];
+function fb(j){const o=J[j],hd=`<label>Tanggal audit<input type="date" name="tanggal" value="${today()}" max="${today()}" required></label>`;
+ if(j==='hh')return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(['Rontgen 1','Rontgen 2','CT Scan','MRI','Panoramic','USG','Admin/Pendaftaran'])}</select></label><label>Profesi<select name="profesi">${sel(PRO)}</select></label><label>Momen (5 momen WHO)<select name="momen">${MOM.map((m,i)=>`<option value="${i+1}">${i+1}. ${m}</option>`).join('')}</select></label><label>${o.o}<input name="objek" maxlength="60"></label></div>
+ <div class="ai-fl" style="margin-top:14px"><div class="ai-it"><span>Tindakan kebersihan tangan pada momen ini<br><small class="m">Handrub 20–30 detik, atau handwash sabun dan air 40–60 detik</small></span>${rad('aksi',[['rub','Handrub'],['wash','Handwash'],['none','Tidak melakukan']],1)}</div>
+ <div class="ai-it"><span>Teknik 6 langkah benar dan durasi sesuai</span>${rad('teknik',[['1','Ya'],['0','Tidak'],['-','N/A']],1)}</div>
+ <div class="ai-it"><span>Kuku pendek, tanpa perhiasan atau jam tangan di tangan/pergelangan</span>${rad('kuku',[['1','Ya'],['0','Tidak']],1)}</div></div>
+ <label style="margin-top:14px">Catatan<input name="catatan" maxlength="200"></label>`;
+ return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(j==='tx'?RUANG:['Rawat Jalan','Rawat Inap','IGD','Rujukan luar'])}</select></label><label>${o.o}<input name="objek" maxlength="60" required></label></div>
+ <div class="ai-fl" style="margin-top:14px">${o.it.map((t,i)=>`<div class="ai-it"><span>${i+1}. ${esc(t)}</span>${rad('i'+i,YTN,1)}</div>`).join('')}</div>
+ <label style="margin-top:14px">Catatan temuan / tindak lanjut<input name="catatan" maxlength="200"></label>`}
+function form(){if(!unlocked())return lockV();
+ return `<h3>Input Audit</h3><form data-ai="form"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${K.map(j=>`<button type="button" class="btn s" data-ai="tab" data-j="${j}" style="padding:10px 14px;background:${st.jn===j?J[j].c:'#94a3b8'}"><i class="fa-solid ${J[j].ic}"></i> ${J[j].s}</button>`).join('')}</div><div id="ai-fb">${fb(st.jn)}</div><button class="btn" style="margin-top:16px"><i class="fa-solid fa-floppy-disk"></i> Simpan Audit ${esc(J[st.jn].s)}</button></form>`}
+async function save(f){const j=st.jn,v=Object.fromEntries(new FormData(f).entries());
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(v.tanggal||''))return toast('Tanggal tidak valid',1);
+ const o={tanggal:v.tanggal,unit:String(v.unit||'').slice(0,60),objek:String(v.objek||'').trim().slice(0,60),catatan:String(v.catatan||'').trim().slice(0,200),...base()};
+ if(j==='hh'){Object.assign(o,{profesi:v.profesi,momen:+v.momen,aksi:v.aksi,teknik:v.teknik,kuku:v.kuku})}
+ else o.cek=J[j].it.map((_,i)=>v['i'+i]).join('');
+ if(j!=='hh'&&!/^[012]{8}$/.test(o.cek))return toast('Lengkapi semua butir penilaian',1);
+ try{await db.ref('auditino/'+j).push(o);toast('Audit tersimpan ✓');const d=v.tanggal;f.reset();const t=f.elements.tanggal;if(t)t.value=d}
+ catch(x){toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Pastikan Rules node “auditino” dan “superadmin” sudah dipasang.':'Gagal: '+x.message,1)}}
+// ---- dashboard ----
+function avgAll(M,k){const a=K.map(j=>pc(M[j][k])).filter(p=>p!=null);return a.length?Math.round(a.reduce((s,p)=>s+p,0)/a.length*10)/10:null}
+function detail(j,yr,k){const o=J[j],rs=rec(j).filter(x=>x.tanggal&&x.tanggal.slice(0,7)===yr+'-'+String(k+1).padStart(2,'0'));
+ if(!rs.length)return `<p class="lh-note">Belum ada audit ${esc(o.s)} pada ${BLF[k]} ${yr}.</p>`;
+ if(j==='hh'){const g=(arr2,f)=>arr2.map(([l,fn])=>{const a=rs.filter(fn),y=a.filter(x=>x.aksi!=='none').length;return[esc(l),a.length,y,pbar(y,a.length,TG.hh)]});
+  const m=g(MOM.map((l,i)=>[(i+1)+'. '+l,x=>x.momen===i+1])),p=g(PRO.map(l=>[l,x=>x.profesi===l])).filter(r=>r[1]);
+  const dn=rs.filter(x=>x.aksi!=='none'&&x.teknik!=='-'),tb=dn.filter(x=>x.teknik==='1').length,kk=rs.filter(x=>x.kuku==='1').length;
+  return `<h4 style="margin:0 0 8px;font-size:12px">Kepatuhan per momen</h4>`+tbl(['Momen','Peluang diamati','Patuh','Kepatuhan'],m.filter(r=>r[1]))+`<h4 style="margin:16px 0 8px;font-size:12px">Kepatuhan per profesi</h4>`+tbl(['Profesi','Peluang diamati','Patuh','Kepatuhan'],p)+`<p class="lh-note">Teknik 6 langkah benar: <b>${dn.length?Math.round(tb/dn.length*100)+'%':'–'}</b> (${tb}/${dn.length} tindakan yang dinilai). Kuku pendek dan tanpa perhiasan: <b>${Math.round(kk/rs.length*100)}%</b> (${kk}/${rs.length}).</p>`}
+ const r=o.it.map((t,i)=>{let y=0,n=0;rs.forEach(x=>{const c=String(x.cek||'')[i];if(c==='1'){y++;n++}else if(c==='0')n++});return[i+1,esc(t),n,pbar(y,n,TG[j])]});
+ return tbl(['No','Butir penilaian','Dinilai','Kepatuhan'],r)}
+function view(){if(!unlocked())return '';
+ const yr=st.yr,k=st.bl,M={};K.forEach(j=>M[j]=monthly(j,yr));
+ const yrs=[...new Set([new Date().getFullYear(),...K.flatMap(j=>rec(j).map(x=>+String(x.tanggal||'').slice(0,4)))].filter(Boolean))].sort((a,b)=>b-a);
+ const tot=K.reduce((s,j)=>s+M[j].reduce((a,m)=>a+m.n,0),0),av=avgAll(M,k),sisa=Math.max(0,Math.ceil((st.until-Date.now())/6e4));
+ const o=[];
+ o.push(`<div class="card ai-bar lh-noprint"><label>Tahun<select id="ai-y">${yrs.map(y=>`<option${y===yr?' selected':''}>${y}</option>`).join('')}</select></label><label>Bulan (detail)<select id="ai-m">${BLF.map((b,i)=>`<option value="${i}"${i===k?' selected':''}>${b}</option>`).join('')}</select></label><span class="sp"></span><button class="btn s" data-ai="xl" style="background:#059669;padding:10px 14px">⬇ Excel</button><button class="btn s" data-ai="lock" style="background:#475569;padding:10px 14px"><i class="fa-solid fa-lock"></i> Kunci</button></div>`);
+ o.push(`<header class="lh-hero"><div><small>Super Admin · Audit Ino</small><h2>Kepatuhan ${BLF[k]} ${yr}</h2><div class="lh-dt"><i class="fa-solid fa-user-shield"></i>Thorax · Identifikasi Pasien · Hand Hygiene</div><span class="lh-pill ok"><i class="fa-solid fa-lock-open"></i>${tot} audit tahun ${yr} · sesi terbuka ±${sisa} menit</span></div><div class="lh-hs"><b>${av==null?'–':String(av).replace('.',',')+'%'}</b><span>Rata-rata kepatuhan bulan ini</span></div></header>`);
+ o.push(`<div class="ai-k">${K.map(j=>{const c=J[j],m=M[j][k],p=pc(m),pv=k>0?pc(M[j][k-1]):null,d=p!=null&&pv!=null?Math.round((p-pv)*10)/10:null;
+  return `<div class="ai-kc" style="--c:${c.c}"><small><i class="fa-solid ${c.ic}"></i>${esc(c.n)}</small><b>${p==null?'–':String(p).replace('.',',')+'%'}</b><p>${p==null?'Belum ada audit bulan ini':`${m.n} audit · ${m.y}/${m.t} ${j==='hh'?'peluang patuh':'butir sesuai'}`}<br>Target ≥ ${TG[j]}% ${p==null?'':bd(p>=TG[j]?'Tercapai':'Belum tercapai',p>=TG[j]?'ok':'bad')}${d==null?'':` <b class="${d>=0?'ai-p ok':'ai-p bad'}">${d>=0?'▲':'▼'} ${String(Math.abs(d)).replace('.',',')} poin</b>`}</p></div>`}).join('')}</div>`);
+ o.push(`<section class="ai-sec"><h3>Tren Kepatuhan Bulanan ${yr}</h3><div class="ai-ch"><canvas id="ai-ch"></canvas></div></section>`);
+ o.push(`<section class="ai-sec"><h3>Rekap Kepatuhan per Bulan ${yr}</h3>`+tbl(['Bulan',...K.map(j=>esc(J[j].s)+' <small>(target '+TG[j]+'%)</small>'),'Rata-rata'],BL.map((b,i)=>[`<b>${BLF[i]}</b>`,...K.map(j=>{const m=M[j][i];return m.n?`${pt(pc(m),TG[j])} <small class="m">· ${m.n} audit</small>`:'<span class="ai-p na">–</span>'}),(a=>a==null?'<span class="ai-p na">–</span>':`<b>${String(a).replace('.',',')}%</b>`)(avgAll(M,i))]))+`<p class="lh-note">Persentase thorax dan identifikasi pasien = butir sesuai dibagi butir yang dinilai (N/A tidak dihitung). Hand hygiene = peluang yang patuh dibagi peluang yang diamati. Hijau mencapai target, oranye selisih ≤ 10 poin, merah lebih rendah.</p></section>`);
+ K.forEach(j=>o.push(`<section class="ai-sec"><h3 style="color:${J[j].c}"><i class="fa-solid ${J[j].ic}"></i> ${esc(J[j].n)} · ${BLF[k]} ${yr}</h3>${detail(j,yr,k)}</section>`));
+ const all=K.flatMap(j=>rec(j).map(x=>({...x,j}))).sort((a,b)=>b.ts-a.ts).slice(0,30);
+ o.push(`<section class="ai-sec"><h3>Riwayat Audit Terakhir</h3>`+tbl(['Tanggal','Jenis','Unit','Objek / Petugas','Hasil','Oleh',''],all.map(x=>{const [y,t]=score(x.j,x);return[esc(x.tanggal),esc(J[x.j].s),esc(x.unit||'–'),esc(x.objek||'–'),x.j==='hh'?bd(x.aksi==='none'?'Tidak patuh':x.aksi==='rub'?'Handrub':'Handwash',x.aksi==='none'?'bad':'ok')+' <small class="m">momen '+x.momen+'</small>':pt(t?Math.round(y/t*1000)/10:null,TG[x.j]),esc(x.oleh||''),`<button class="btn s" style="background:var(--bad)" data-ai="del" data-j="${x.j}" data-id="${x.id}" title="Hapus"><i class="fa-solid fa-trash"></i></button>`]}))+`</section>`);
+ return `<div class="ai">${o.join('')}</div>`}
+// draw: gambar grafik tren (dipanggil setelah view tampil)
+function draw(){if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}const c=$('#ai-ch');if(!c||!unlocked()||!window.Chart)return;
+ st.ch=new Chart(c,{type:'line',data:{labels:BL,datasets:K.map(j=>({label:J[j].s+' (target '+TG[j]+'%)',data:monthly(j,st.yr).map(pc),borderColor:J[j].c,backgroundColor:J[j].c,tension:.3,spanGaps:true,pointRadius:4,borderWidth:3}))},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,color:'#64748b',scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:t=>t.dataset.label.split(' (')[0]+': '+(t.parsed.y==null?'–':String(t.parsed.y).replace('.',',')+'%')}}}}})}
+function xl(){if(!window.XLSX)return toast('Library Excel belum termuat',1);const wb=XLSX.utils.book_new();
+ K.forEach(j=>{const rs=rec(j).filter(x=>String(x.tanggal||'').slice(0,4)===String(st.yr)).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  const rows=rs.map(x=>{const [y,t]=score(j,x),b={Tanggal:x.tanggal,Unit:x.unit||'',[J[j].o]:x.objek||''};
+   if(j==='hh')Object.assign(b,{Profesi:x.profesi,Momen:MOM[(x.momen||1)-1],Tindakan:x.aksi==='none'?'Tidak melakukan':x.aksi==='rub'?'Handrub':'Handwash','Teknik benar':x.teknik==='1'?'Ya':x.teknik==='0'?'Tidak':'N/A','Kuku/perhiasan sesuai':x.kuku==='1'?'Ya':'Tidak'});
+   else{J[j].it.forEach((_,i)=>{b['Butir '+(i+1)]=({1:'Ya',0:'Tidak',2:'N/A'})[String(x.cek||'')[i]]||''});b['Kepatuhan (%)']=t?Math.round(y/t*1000)/10:''}
+   b.Catatan=x.catatan||'';b.Auditor=x.oleh||'';return b});
+  const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'Belum ada data'}]);XLSX.utils.book_append_sheet(wb,ws,J[j].s.slice(0,30))});
+ const M={};K.forEach(j=>M[j]=monthly(j,st.yr));
+ const rk=BLF.map((b,i)=>({Bulan:b,...Object.fromEntries(K.map(j=>[J[j].s+' (%)',pc(M[j][i])??''])),'Rata-rata (%)':avgAll(M,i)??''}));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rk),'Rekap Bulanan');XLSX.writeFile(wb,`AuditIno_${st.yr}.xlsx`);toast('Excel diunduh')}
+async function del(j,id){if(!await ask('Hapus catatan audit ini?'))return;try{await db.ref('auditino/'+j+'/'+id).remove();toast('Catatan dihapus')}catch(x){toast('Gagal: '+x.message,1)}}
+// set: dipanggil listener Firebase. Berhasil dibaca = akun ini Super Admin; ditolak server = bukan.
+function setD(v){const was=st.sup;st.sup=true;st.d=v||{};
+ if(!was){const a=document.querySelector('#nav a[data-p="lw"]');if(a&&!document.querySelector('#nav a[data-p="ai"]')){const n=NAV.find(i=>i[0]==='ai');a.insertAdjacentHTML('afterend',`<a data-p="ai" title="${n[2]}" class="sb ${cur==='ai'?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`)}}
+ if(cur==='ai'&&unlocked()){const b=$('#ai-fb');if(!b)go('ai');else list()}}
+const deny=()=>{st.sup=false;st.d={};if(cur==='ai')go('dash')};
+const reset=()=>{st.sup=false;st.until=0;st.d={};if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}};
+// klik menu "Audit Ino" saat terkunci -> minta login Ino (fase capture agar mendahului navigasi biasa)
+document.addEventListener('click',e=>{if(!U)return;const n=e.target.closest('#nav a[data-p="ai"]');
+ if(n&&!unlocked()){e.stopPropagation();e.preventDefault();gate()}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b||!U)return;const a=b.dataset.ai;
+ if(a==='gate')gate();else if(a==='lock'){st.until=0;go('ai')}else if(a==='xl')xl();else if(a==='del')del(b.dataset.j,b.dataset.id);
+ else if(a==='tab'){st.jn=b.dataset.j;$('#ai-fb').innerHTML=fb(st.jn);document.querySelectorAll('[data-ai="tab"]').forEach(t=>t.style.background=t.dataset.j===st.jn?J[t.dataset.j].c:'#94a3b8');const s=document.querySelector('form[data-ai="form"]>button.btn:not(.s)');if(s)s.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Simpan Audit '+esc(J[st.jn].s)}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.ai!=='form')return;e.preventDefault();if(unlocked())save(f)});
+document.addEventListener('change',e=>{if(e.target.id==='ai-y'){st.yr=+e.target.value;list()}else if(e.target.id==='ai-m'){st.bl=+e.target.value;list()}});
+setInterval(()=>{if(cur==='ai'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup'))go('ai')},3e4);
+return{form,view,draw,set:setD,deny,reset,unlocked,get sup(){return st.sup}}})();
+// Daftarkan halaman Audit Ino ke menu
+Object.assign(V,{ai:{f:()=>AI.form(),l:()=>AI.view()}});
+
 // ---------- v2.5: pinjam lanjutan & pengingat > 24 jam ----------
 const odL=()=>S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5).sort((a,b)=>a.ts-b.ts);
 function odl(){const o=odL();if(!o.length)return '';
@@ -1352,7 +1497,7 @@ setInterval(chkOver,6e5);
 // Dipanggil saat login/logout: cek akun terdaftar, lalu pasang listener realtime (jadwal, suhu, qc, pinjam, operan, notifikasi, pengaturan, audit, laporan)
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
-  if(!u){U=null;$('#app').hidden=true;$('#login').hidden=false;return}
+  if(!u){U=null;AI.reset();$('#app').hidden=true;$('#login').hidden=false;return}
   const p=(await db.ref('users/'+u.uid).once('value').catch(()=>null))?.val();
   if(!p){await auth.signOut();$('#le').textContent='Akun belum terdaftar di Bantu.IN. Hubungi admin.';return}
   U=p;$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=p.nama+' · '+p.role;rst();
@@ -1369,6 +1514,7 @@ auth.onAuthStateChanged(async u=>{
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(60);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
+  AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
   overShown=false;setTimeout(chkOver,6000);
   go('dash')});
 </script></body></html>
