@@ -250,6 +250,43 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 .ai-lock .ic{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;font-size:26px;color:#fff;background:linear-gradient(135deg,#0a3d3e,#119c9f)}
 .ai-lock p{color:var(--m);font-size:13px;line-height:1.7}
 
+/* ---- v3.1 Audit Ino: layar login, modal, toolbar ---- */
+.aiL{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 15% 15%,#119c9f 0,#0a3d3e 48%,#06181a 100%)}
+.aiL::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 88% 92%,#f5832038 0,transparent 42%)}
+.aiLc{position:relative;display:grid;grid-template-columns:1.05fr 1fr;width:100%;max-width:880px;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 30px 80px #0009;animation:up .4s ease}
+.aiLb{padding:42px 38px;color:#fff;background:radial-gradient(circle at 100% 0,#f5832040 0,transparent 45%),linear-gradient(160deg,#0a3d3e,#119c9f);display:flex;flex-direction:column;gap:24px;justify-content:space-between}
+.aiLb .mk{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:24px;background:#ffffff26;border:1px solid #ffffff44}
+.aiLb h2{margin:0;font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1.1}.aiLb h2 b{color:#f5a45a}
+.aiLb p{margin:8px 0 0;font-size:13px;line-height:1.7;opacity:.88}
+.aiLb ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.aiLb li{display:flex;gap:12px;align-items:center;font-size:13px;font-weight:600}
+.aiLb li i{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#ffffff1f;font-size:14px;flex:none}
+.aiLb small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;font-weight:700}
+.aiLf{padding:42px 38px;display:grid;gap:14px;align-content:center}
+.aiLf h3{margin:0;font-size:23px;font-weight:900;letter-spacing:-.4px}
+.aiLf .sub{margin:-6px 0 2px;font-size:12px;color:var(--m);line-height:1.7}
+.aiLi{position:relative}
+.aiLi>i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;pointer-events:none}
+.aiLi input{padding-left:40px}
+.aiLi .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;color:#94a3b8;cursor:pointer;padding:9px 11px;font-size:13px}
+.aiLi .eye:hover{color:var(--t)}
+.aiLe{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:600}.aiLe:empty{display:none}
+.aiLk{border:0;background:none;color:var(--m);font-size:12px;font-weight:700;cursor:pointer;padding:6px}.aiLk:hover{color:var(--t)}
+.aiLf .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px}
+.aiLf .btn:disabled{opacity:.7;cursor:wait}
+@media(max-width:720px){.aiLc{grid-template-columns:1fr}.aiLb{padding:26px 24px;gap:14px}.aiLb ul,.aiLb small{display:none}.aiLb h2{font-size:28px}.aiLf{padding:26px 24px}}
+.aiM{position:fixed;inset:0;z-index:60;background:#0a1a1cb8;backdrop-filter:blur(3px);display:grid;place-items:start center;padding:3vh 14px;overflow:auto}
+.aiMp{width:100%;background:#fff;border-radius:24px;box-shadow:0 30px 80px #0006;animation:up .3s ease;overflow:hidden}
+.aiMh{display:flex;align-items:center;gap:12px;padding:18px 24px;color:#fff;background:linear-gradient(135deg,#0a3d3e,#119c9f)}
+.aiMh>div{flex:1}.aiMh h3{margin:0;font-size:17px;font-weight:900}
+.aiMh small{display:block;margin-top:2px;font-size:11px;opacity:.8;font-weight:600}
+.aiMh button{border:0;width:34px;height:34px;border-radius:10px;background:#ffffff26;color:#fff;cursor:pointer;font-size:14px}.aiMh button:hover{background:#ffffff40}
+.aiMb{padding:22px 24px}
+.aiPk{display:flex;flex-wrap:wrap;gap:8px}
+.aiPk button{display:inline-flex;gap:7px;align-items:center;padding:9px 14px;border-radius:11px;border:2px solid var(--b);background:#f8fafc;font-weight:800;font-size:12px;color:var(--m);cursor:pointer}
+.aiPk button.on{border-color:var(--t);background:#119c9f14;color:var(--t)}
+@media print{.aiM,.aiL{display:none!important}}
+
 /* CETAK LABEL BARCODE: daftar pilihan alat di pop-up */
 .lbr{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:8px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer}.lbr.off{opacity:.55;cursor:not-allowed}.lbr b{display:block;font-size:13px}.lbr small{display:block;color:#64748b;font-size:11px;line-height:1.5}.lbr input{width:auto!important;flex:none;margin-top:3px}
 /* INVENTARIS: tampilan ringkas */
@@ -1662,7 +1699,9 @@ const J={tx:{n:'Mutu & Kualitas Foto Thorax',s:'Thorax',ic:'fa-lungs',c:'#119c9f
  id:{n:'Kepatuhan Identifikasi Pasien',s:'Identifikasi Pasien',ic:'fa-id-badge',c:'#f58320',it:IDI,o:'Petugas yang diaudit',u:'Asal pasien'},
  hh:{n:'Kepatuhan Hand Hygiene (PPI)',s:'Hand Hygiene',ic:'fa-hands-bubbles',c:'#8b5cf6',o:'Nama petugas (opsional)',u:'Unit/Ruangan'}};
 const K=Object.keys(J);
-const st={sup:false,until:0,d:{},yr:new Date().getFullYear(),bl:new Date().getMonth(),jn:'tx',ch:null};
+const PET=[['201708073','Ino Hadiwinata, A.Md.Rad'],['201007041','Lalan Permana Herlambang, A.Md.Rad'],['200603010','Feby Fardianto, A.Md.Rad'],['200903058','Elis Mandalasari, A.Md.Rad'],['201706029','Argo Nur Pujianto'],['201911092','Tikha Kania, A.Md.Rad'],['201506094','Ipu Yoga Pradetza, A.Md.Rad'],['201501001','Sri Cahyati, A.Md.Rad'],['201011060','Opan Sopandi, A.Md.Rad'],['201307041','Mohamad Vinggih Hernanda, A.Md.Rad'],['201807083','Fahmi Puja Ashri, A.Md.Rad'],['201907052','Gilang Nurgianti Fadilah, A.Md.Rad'],['202101209','Ardi Pratama Oktafiansyah, A.Md.Rad'],['202207105','Zhafira Nur Hasanah, A.Md.Rad'],['202303119','Dwi Alfi Pramesti, A.Md.Rad'],['202310276','Rita Riana, A.Md.Rad'],['202403156','Muhammad Rizky Maulana, A. Md. Kes.'],['202411359','Muhammad Rafi Azhar, A. Md. Kes'],['202502147','Dias Riyandi, A.Md. Kes'],['202507169','Mochamad Taufik H, A.Md. Kes'],['202508171','Arief Maulana, A.Md. Kes'],['202508172','Salsa Dea Charira, A.Md. Kes']];   // daftar petugas yang diaudit [NIP, nama] — tambah/ubah di sini
+const PM=Object.fromEntries(PET);
+const st={sup:false,until:0,d:{},yr:new Date().getFullYear(),bl:new Date().getMonth(),jn:'tx',ch:null,pk:'harian'};
 const unlocked=()=>st.sup&&Date.now()<st.until;
 const rec=j=>arr(st.d[j]);
 // score: [jumlah patuh, jumlah yang dinilai] untuk satu catatan audit
@@ -1674,40 +1713,152 @@ const cls=(p,t)=>p==null?'na':p>=t?'ok':p>=t-10?'wt':'bad';
 const pt=(p,t)=>p==null?'<span class="ai-p na">–</span>':`<span class="ai-p ${cls(p,t)}">${String(p).replace('.',',')}%</span>`;
 const colr={ok:'#059669',wt:'#f58320',bad:'#dc2626',na:'#94a3b8'};
 const pbar=(y,t,tg)=>{const p=t?Math.round(y/t*1000)/10:null;return p==null?'<span class="ai-p na">–</span>':`<div class="ai-pb" style="--bc:${colr[cls(p,tg)]}"><i><s style="width:${p}%"></s></i>${pt(p,tg)}</div>`};
-// ---- gerbang masuk: harus login ulang dengan email & password Ino ----
-async function gate(){
- const r=await Swal.fire({title:'Audit Ino',confirmButtonColor:'#119c9f',showCancelButton:true,confirmButtonText:'Masuk',cancelButtonText:'Batal',focusConfirm:false,
-  html:'<p style="font-size:12px;line-height:1.7;color:#64748b;margin:0 0 6px">Area khusus Super Admin. Masukkan email dan password akun Ino.</p><input id="ai_e" type="email" class="swal2-input" placeholder="Email" autocomplete="username"><input id="ai_p" type="password" class="swal2-input" placeholder="Password" autocomplete="current-password">',
-  preConfirm:async()=>{const e=document.getElementById('ai_e').value.trim(),p=document.getElementById('ai_p').value;
-   if(!e||!p)return Swal.showValidationMessage('Email dan password wajib diisi');
-   try{if(e.toLowerCase()!==String(auth.currentUser.email||'').toLowerCase())throw{code:'x'};
-    await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(e,p))}
-   catch(x){return Swal.showValidationMessage(x.code==='auth/network-request-failed'?'Koneksi gagal, coba lagi':'Email atau password tidak sesuai akun Ino')}
-   return true}});
- if(r.isConfirmed){st.until=Date.now()+9e5;go('ai');toast('Audit Ino terbuka (15 menit)')}}
+// ---- agregasi lintas jenis audit (dipakai dashboard per petugas & laporan PDF) ----
+const RA=()=>K.flatMap(j=>rec(j).map(x=>({...x,j})));
+const pn=x=>x.petugas||((x.j==='id'||x.j==='hh')?x.objek:'')||'';
+function pkey(x){if(x.npr&&PM[x.npr])return x.npr;const n=String(pn(x)).trim().toLowerCase();if(!n)return '-';const m=PET.find(([,a])=>{const l=a.toLowerCase();return l===n||l.split(',')[0]===n});return m?m[0]:'n:'+n}
+function ag(rs){const o={};K.forEach(j=>o[j]={y:0,t:0,n:0});rs.forEach(x=>{const[y,t]=score(x.j,x),a=o[x.j];a.y+=y;a.t+=t;a.n++});return o}
+const avg=o=>{const a=K.map(j=>pc(o[j])).filter(p=>p!=null);return a.length?Math.round(a.reduce((s,p)=>s+p,0)/a.length*10)/10:null};
+const cnt=o=>K.reduce((s,j)=>s+o[j].n,0);
+const fp=p=>p==null?'-':String(p).replace('.',',')+'%';
+function byP(rs){const m=new Map(PET.map(([k,n])=>[k,{k,nama:n,npr:k,rs:[]}]));
+ rs.forEach(x=>{const k=pkey(x);if(!m.has(k))m.set(k,{k,nama:k==='-'?'Tanpa nama petugas':pn(x),npr:'-',rs:[]});m.get(k).rs.push(x)});
+ return[...m.values()].filter(r=>PM[r.k]||r.rs.length).map(r=>({...r,o:ag(r.rs)}))}
+// ---- layar login Audit Ino (verifikasi ulang email & password akun Ino) ----
+function lgKey(e){if(e.key==='Escape')closeLg()}
+function closeLg(){const e=document.getElementById('ai-lg');if(e)e.remove();document.removeEventListener('keydown',lgKey)}
+function gate(){if(document.getElementById('ai-lg'))return;
+ const em=esc((auth.currentUser&&auth.currentUser.email)||''),BT='<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Dashboard Audit';
+ const w=document.createElement('div');w.id='ai-lg';w.className='aiL';
+ w.innerHTML=`<div class="aiLc"><div class="aiLb"><div class="mk"><i class="fa-solid fa-user-shield"></i></div><div><h2>Audit<b>Ino</b></h2><p>Pemantauan mutu dan kepatuhan Instalasi Radiologi RS Mitra Plumbon. Area khusus Super Admin.</p></div><ul><li><i class="fa-solid fa-lungs"></i>Mutu dan kualitas foto thorax</li><li><i class="fa-solid fa-id-badge"></i>Kepatuhan identifikasi pasien</li><li><i class="fa-solid fa-hands-bubbles"></i>Kepatuhan hand hygiene (PPI)</li></ul><small>Bantu.IN · Integrated Dashboard</small></div>
+<form class="aiLf" id="ai-lf"><h3>Masuk Super Admin</h3><p class="sub">Verifikasi ulang dengan akun Ino untuk membuka dashboard hasil audit. Sesi terbuka selama 15 menit.</p>
+<label>Email<div class="aiLi"><i class="fa-solid fa-envelope"></i><input id="ai_e" type="email" required autocomplete="username" placeholder="nama@email.com" value="${em}"></div></label>
+<label>Password<div class="aiLi"><i class="fa-solid fa-lock"></i><input id="ai_p" type="password" required autocomplete="current-password" placeholder="Masukkan password"><button type="button" class="eye" id="ai_eye" title="Tampilkan / sembunyikan password"><i class="fa-solid fa-eye"></i></button></div></label>
+<div class="aiLe" id="ai_er"></div><button class="btn" id="ai_bt">${BT}</button><button type="button" class="aiLk" id="ai_x">Kembali ke Dashboard</button></form></div>`;
+ document.body.appendChild(w);document.addEventListener('keydown',lgKey);
+ $('#ai_eye').onclick=()=>{const i=$('#ai_p'),h=i.type==='password';i.type=h?'text':'password';$('#ai_eye').innerHTML='<i class="fa-solid fa-eye'+(h?'-slash':'')+'"></i>'};
+ $('#ai_x').onclick=()=>{closeLg();if(cur==='ai')go('dash')};
+ $('#ai-lf').onsubmit=async ev=>{ev.preventDefault();const e=$('#ai_e').value.trim(),p=$('#ai_p').value,er=$('#ai_er'),bt=$('#ai_bt');er.textContent='';
+  if(!e||!p){er.textContent='Email dan password wajib diisi';return}
+  bt.disabled=true;bt.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
+  try{if(e.toLowerCase()!==String(auth.currentUser.email||'').toLowerCase())throw{code:'x'};
+   await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(e,p))}
+  catch(x){bt.disabled=false;bt.innerHTML=BT;er.textContent=x.code==='auth/network-request-failed'?'Koneksi gagal, coba lagi':'Email atau password tidak sesuai akun Ino';$('#ai_p').select();return}
+  closeLg();st.until=Date.now()+9e5;go('ai');toast('Audit Ino terbuka (15 menit)')};
+ setTimeout(()=>{const i=$('#ai_p');if(i)i.focus()},60)}
 const lockV=()=>`<div class="ai-lock"><div class="ic"><i class="fa-solid fa-user-shield"></i></div><h3 style="margin:0 0 6px">Audit Ino terkunci</h3><p>${st.sup?'Sesi berakhir. Masukkan kembali email dan password Ino untuk membuka.':'Akun ini tidak memiliki akses Super Admin.'}</p>${st.sup?'<button class="btn" data-ai="gate"><i class="fa-solid fa-lock-open"></i> Buka dengan akun Ino</button>':''}</div>`;
+const page=()=>unlocked()?view():lockV();
+// ---- pop-up (form audit & cetak PDF) ----
+const mh=(t,sub)=>`<div class="aiMh"><div><h3>${t}</h3><small>${sub}</small></div><button type="button" data-ai="close" title="Tutup"><i class="fa-solid fa-xmark"></i></button></div>`;
+function openMd(html,w){let m=document.getElementById('ai-md');if(!m){m=document.createElement('div');m.id='ai-md';m.className='aiM';document.body.appendChild(m)}
+ m.innerHTML=`<div class="aiMp" style="max-width:${w}px">${html}</div>`;m.hidden=false;m.scrollTop=0}
+const closeMd=()=>{const m=document.getElementById('ai-md');if(m){m.hidden=true;m.innerHTML=''}};
+const openForm=()=>{if(!unlocked())return gate();openMd(form(),780)};
+const openPdf=()=>{if(!unlocked())return gate();openMd(pdfDlg(),660);setPk(st.pk)};
 // ---- formulir input ----
 const rad=(n,o,req)=>`<div class="ai-rd">${o.map(([v,l])=>`<label class="ai-o"><input type="radio" name="${n}" value="${v}"${req?' required':''}> ${l}</label>`).join('')}</div>`;
 const YTN=[['1','Ya'],['0','Tidak'],['2','N/A']];
+const psel=req=>`<label>Petugas yang diaudit<select name="petugas"${req?' required':''}>${req?'<option value="" disabled selected>Pilih petugas (gulir)...</option>':'<option value="" selected>Bukan petugas dalam daftar / tanpa nama</option>'}${PET.map(([k,n])=>`<option value="${k}">${esc(n)} (${k})</option>`).join('')}</select></label>`;
 function fb(j){const o=J[j],hd=`<label>Tanggal audit<input type="date" name="tanggal" value="${today()}" max="${today()}" required></label>`;
- if(j==='hh')return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(['Rontgen 1','Rontgen 2','CT Scan','MRI','Panoramic','USG','Admin/Pendaftaran'])}</select></label><label>Profesi<select name="profesi">${sel(PRO)}</select></label><label>Momen (5 momen WHO)<select name="momen">${MOM.map((m,i)=>`<option value="${i+1}">${i+1}. ${m}</option>`).join('')}</select></label><label>${o.o}<input name="objek" maxlength="60"></label></div>
+ if(j==='hh')return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(['Rontgen 1','Rontgen 2','CT Scan','MRI','Panoramic','USG','Admin/Pendaftaran'])}</select></label>${psel(0)}<label>Profesi<select name="profesi">${sel(PRO)}</select></label><label>Momen (5 momen WHO)<select name="momen">${MOM.map((m,i)=>`<option value="${i+1}">${i+1}. ${m}</option>`).join('')}</select></label><label>Nama lain (opsional)<input name="objek" maxlength="60"></label></div>
  <div class="ai-fl" style="margin-top:14px"><div class="ai-it"><span>Tindakan kebersihan tangan pada momen ini<br><small class="m">Handrub 20–30 detik, atau handwash sabun dan air 40–60 detik</small></span>${rad('aksi',[['rub','Handrub'],['wash','Handwash'],['none','Tidak melakukan']],1)}</div>
  <div class="ai-it"><span>Teknik 6 langkah benar dan durasi sesuai</span>${rad('teknik',[['1','Ya'],['0','Tidak'],['-','N/A']],1)}</div>
  <div class="ai-it"><span>Kuku pendek, tanpa perhiasan atau jam tangan di tangan/pergelangan</span>${rad('kuku',[['1','Ya'],['0','Tidak']],1)}</div></div>
  <label style="margin-top:14px">Catatan<input name="catatan" maxlength="200"></label>`;
- return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(j==='tx'?RUANG:['Rawat Jalan','Rawat Inap','IGD','Rujukan luar'])}</select></label><label>${o.o}<input name="objek" maxlength="60" required></label></div>
+ return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(j==='tx'?RUANG:['Rawat Jalan','Rawat Inap','IGD','Rujukan luar'])}</select></label>${psel(1)}${j==='tx'?`<label>${o.o}<input name="objek" maxlength="60" required></label>`:''}</div>
  <div class="ai-fl" style="margin-top:14px">${o.it.map((t,i)=>`<div class="ai-it"><span>${i+1}. ${esc(t)}</span>${rad('i'+i,YTN,1)}</div>`).join('')}</div>
  <label style="margin-top:14px">Catatan temuan / tindak lanjut<input name="catatan" maxlength="200"></label>`}
 function form(){if(!unlocked())return lockV();
- return `<h3>Input Audit</h3><form data-ai="form"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${K.map(j=>`<button type="button" class="btn s" data-ai="tab" data-j="${j}" style="padding:10px 14px;background:${st.jn===j?J[j].c:'#94a3b8'}"><i class="fa-solid ${J[j].ic}"></i> ${J[j].s}</button>`).join('')}</div><div id="ai-fb">${fb(st.jn)}</div><button class="btn" style="margin-top:16px"><i class="fa-solid fa-floppy-disk"></i> Simpan Audit ${esc(J[st.jn].s)}</button></form>`}
+ return `${mh('Input Audit','Pilih jenis audit, petugas yang diaudit, lalu isi penilaian')}<div class="aiMb"><form data-ai="form"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">${K.map(j=>`<button type="button" class="btn s" data-ai="tab" data-j="${j}" style="padding:10px 14px;background:${st.jn===j?J[j].c:'#94a3b8'}"><i class="fa-solid ${J[j].ic}"></i> ${J[j].s}</button>`).join('')}</div><div id="ai-fb">${fb(st.jn)}</div><button class="btn" style="margin-top:16px"><i class="fa-solid fa-floppy-disk"></i> Simpan Audit ${esc(J[st.jn].s)}</button></form></div>`}
 async function save(f){const j=st.jn,v=Object.fromEntries(new FormData(f).entries());
+ if(!unlocked()){closeMd();return gate()}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(v.tanggal||''))return toast('Tanggal tidak valid',1);
- const o={tanggal:v.tanggal,unit:String(v.unit||'').slice(0,60),objek:String(v.objek||'').trim().slice(0,60),catatan:String(v.catatan||'').trim().slice(0,200),...base()};
+ const pnm=PM[v.petugas]||'';if(j!=='hh'&&!pnm)return toast('Pilih petugas yang diaudit',1);
+ const o={tanggal:v.tanggal,unit:String(v.unit||'').slice(0,60),objek:String(j==='id'?pnm:(v.objek||'')).trim().slice(0,60),petugas:pnm,npr:pnm?v.petugas:'',catatan:String(v.catatan||'').trim().slice(0,200),...base()};
  if(j==='hh'){Object.assign(o,{profesi:v.profesi,momen:+v.momen,aksi:v.aksi,teknik:v.teknik,kuku:v.kuku})}
  else o.cek=J[j].it.map((_,i)=>v['i'+i]).join('');
  if(j!=='hh'&&!/^[012]{8}$/.test(o.cek))return toast('Lengkapi semua butir penilaian',1);
- try{await db.ref('auditino/'+j).push(o);toast('Audit tersimpan ✓');const d=v.tanggal;f.reset();const t=f.elements.tanggal;if(t)t.value=d}
+ try{await db.ref('auditino/'+j).push(o);st.until=Date.now()+9e5;toast('Audit tersimpan ✓');const d=v.tanggal,u=v.unit;f.reset();const t=f.elements.tanggal;if(t)t.value=d;const un=f.elements.unit;if(un&&u)un.value=u}
  catch(x){toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Pastikan Rules node “auditino” dan “superadmin” sudah dipasang.':'Gagal: '+x.message,1)}}
+// ---- cetak PDF: dialog pilihan laporan ----
+const yrsL=()=>[...new Set([new Date().getFullYear(),...K.flatMap(j=>rec(j).map(x=>+String(x.tanggal||'').slice(0,4)))].filter(Boolean))].sort((a,b)=>b-a);
+const PKS=[['harian','Harian','fa-calendar-day'],['petugas','Per Petugas','fa-user-check'],['bulanan','Rekap Bulanan','fa-calendar-days'],['triwulan','Triwulan','fa-chart-column'],['tahunan','Tahunan','fa-calendar']];
+function pdfDlg(){const ys=yrsL(),q=Math.floor(new Date().getMonth()/3);
+ return `${mh('Cetak Laporan PDF','Pilih jenis laporan dan periode, lalu unduh')}<div class="aiMb"><div class="aiPk">${PKS.map(([k,l,ic])=>`<button type="button" data-ai="pk" data-k="${k}"><i class="fa-solid ${ic}"></i> ${l}</button>`).join('')}</div>
+ <div class="g" style="margin-top:18px">
+ <label data-kk="harian">Tanggal<input type="date" id="pd-t" value="${today()}" max="${today()}"></label>
+ <label data-kk="petugas">Petugas<select id="pd-p">${PET.map(([k,n])=>`<option value="${k}">${esc(n)} (${k})</option>`).join('')}</select></label>
+ <label data-kk="petugas bulanan triwulan tahunan">Tahun<select id="pd-y">${ys.map(y=>`<option${y===st.yr?' selected':''}>${y}</option>`).join('')}</select></label>
+ <label data-kk="petugas">Periode<select id="pd-pm"><option value="all">Seluruh tahun</option>${BLF.map((b,i)=>`<option value="${i}"${i===st.bl?' selected':''}>${b}</option>`).join('')}</select></label>
+ <label data-kk="bulanan">Bulan<select id="pd-m">${BLF.map((b,i)=>`<option value="${i}"${i===st.bl?' selected':''}>${b}</option>`).join('')}</select></label>
+ <label data-kk="triwulan">Triwulan<select id="pd-q">${['I (Januari - Maret)','II (April - Juni)','III (Juli - September)','IV (Oktober - Desember)'].map((t,i)=>`<option value="${i}"${i===q?' selected':''}>Triwulan ${t}</option>`).join('')}</select></label></div>
+ <p class="lh-note" id="pd-n"></p><button class="btn" data-ai="dopdf" style="margin-top:16px"><i class="fa-solid fa-file-pdf"></i> Unduh PDF</button></div>`}
+const PKN={harian:'Semua audit pada satu tanggal, lengkap dengan petugas, hasil, dan butir yang tidak sesuai.',petugas:'Hasil audit satu petugas selama satu bulan atau satu tahun, dengan rincian butir yang perlu diperbaiki.',bulanan:'Ringkasan kepatuhan sebulan, kepatuhan per petugas, dan rincian per butir penilaian.',triwulan:'Ringkasan satu triwulan, perbandingan per bulan, kepatuhan per petugas, dan rincian per butir.',tahunan:'Rekap setahun penuh: per bulan, per triwulan, per petugas, dan rincian per butir.'};
+function setPk(k){st.pk=k;document.querySelectorAll('#ai-md [data-ai="pk"]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ document.querySelectorAll('#ai-md [data-kk]').forEach(e=>e.hidden=!e.dataset.kk.split(' ').includes(k));const n=document.getElementById('pd-n');if(n)n.textContent=PKN[k]}
+function doPdf(){const g=id=>document.getElementById(id);mkPdf({kind:st.pk,tgl:g('pd-t').value,npr:g('pd-p').value,yr:+g('pd-y').value,pm:g('pd-pm').value,m:g('pd-m').value,q:g('pd-q').value})}
+// ---- pembuat PDF laporan ----
+const sx=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
+const TGL=t=>new Date(t+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const gagal=x=>{if(x.j==='hh'){const f=[];if(x.aksi==='none')f.push('Tidak melakukan kebersihan tangan');if(x.teknik==='0')f.push('Teknik tidak benar');if(x.kuku==='0')f.push('Kuku/perhiasan tidak sesuai');return f.join('; ')}const f=[];[...String(x.cek||'')].forEach((v,i)=>{if(v==='0')f.push(i+1)});return f.length?'Butir tidak sesuai: '+f.join(', '):''};
+const hasilT=x=>{const[y,t]=score(x.j,x);if(x.j==='hh')return(x.aksi==='none'?'Tidak patuh':x.aksi==='rub'?'Handrub':'Handwash')+' (momen '+x.momen+')';return t?y+'/'+t+' ('+fp(Math.round(y/t*1000)/10)+')':'-'};
+function mkPdf(o){
+ if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable))return toast('Library PDF belum termuat, periksa koneksi internet',1);
+ const yr=o.yr,pad=n=>String(n).padStart(2,'0'),R=(a,b)=>[yr+'-'+pad(a)+'-01',yr+'-'+pad(b)+'-31'];
+ let a,b,jd,sub,fn,pt0=null;
+ if(o.kind==='harian'){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.tgl||''))return toast('Pilih tanggal laporan',1);a=b=o.tgl;jd='LAPORAN AUDIT HARIAN';sub=TGL(o.tgl);fn='Harian_'+o.tgl}
+ else if(o.kind==='petugas'){pt0=PET.find(x=>x[0]===o.npr);if(!pt0)return toast('Pilih petugas',1);const all=o.pm==='all';[a,b]=all?R(1,12):R(+o.pm+1,+o.pm+1);jd='LAPORAN AUDIT PER PETUGAS';sub=pt0[1]+' (NIP '+pt0[0]+') - '+(all?'Tahun '+yr:BLF[+o.pm]+' '+yr);fn='Petugas_'+pt0[0]+'_'+yr+(all?'':'-'+pad(+o.pm+1))}
+ else if(o.kind==='bulanan'){[a,b]=R(+o.m+1,+o.m+1);jd='REKAP AUDIT BULANAN';sub=BLF[+o.m]+' '+yr;fn='Bulanan_'+yr+'-'+pad(+o.m+1)}
+ else if(o.kind==='triwulan'){const q=+o.q;[a,b]=R(q*3+1,q*3+3);jd='REKAP AUDIT TRIWULAN';sub='Triwulan '+['I','II','III','IV'][q]+' ('+BLF[q*3]+' - '+BLF[q*3+2]+') '+yr;fn='Triwulan'+(q+1)+'_'+yr}
+ else{[a,b]=R(1,12);jd='REKAP AUDIT TAHUNAN';sub='Tahun '+yr;fn='Tahunan_'+yr}
+ let rs=RA().filter(x=>x.tanggal&&x.tanggal>=a&&x.tanggal<=b);if(pt0)rs=rs.filter(x=>pkey(x)===pt0[0]);
+ if(!rs.length)return toast('Tidak ada data audit pada periode ini',1);
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),M=14,W=210,CT={halign:'center'};let y;
+ d.setFillColor(10,61,62);d.rect(0,0,W,30,'F');d.setFillColor(245,131,32);d.rect(0,30,W,1.2,'F');
+ d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text('RS Mitra Plumbon - Instalasi Radiologi',M,10);
+ d.setFontSize(8);d.text('Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-M,10,{align:'right'});
+ d.setFont('helvetica','bold');d.setFontSize(16);d.text(sx(jd),M,19);d.setFont('helvetica','normal');d.setFontSize(10);d.text(d.splitTextToSize(sx(sub),W-2*M)[0],M,26);y=39;
+ const sec=t=>{if(y>245){d.addPage();y=18}d.setTextColor(17,156,159);d.setFont('helvetica','bold');d.setFontSize(11);d.text(sx(t),M,y);y+=3};
+ const tb=(head,body,op={})=>{d.autoTable({startY:y,head:[head.map(sx)],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:18},
+  styles:{fontSize:8,cellPadding:1.8,textColor:[30,41,59],lineColor:[226,232,240],lineWidth:.2,valign:'middle'},headStyles:{fillColor:[17,156,159],textColor:255,halign:'center',fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:op.cs||{},
+  didParseCell:h=>{if(h.section!=='body')return;const c=h.column.index,t=op.rt&&c===op.rt.c?op.rt.t[h.row.index]:(op.pc&&op.pc[c]);
+   if(t!=null){const p=parseFloat(String(h.cell.raw).replace(',','.'));if(!isNaN(p)){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=p>=t?[5,150,105]:p>=t-10?[196,100,15]:[220,38,38]}}
+   if(op.st===c){const tx=String(h.cell.raw);if(tx==='Tercapai'||tx==='Belum tercapai'){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=tx==='Tercapai'?[5,150,105]:[220,38,38]}}
+   if(op.bl!=null&&h.row.index===op.bl)h.cell.styles.fontStyle='bold'}});y=d.lastAutoTable.finalY+8};
+ const A=ag(rs);
+ sec('Ringkasan Kepatuhan');
+ tb(['Jenis Audit','Jumlah Audit','Butir / Peluang Sesuai','Kepatuhan','Target','Status'],[...K.map(j=>{const m=A[j],p=pc(m);return[J[j].n,m.n,m.t?m.y+' / '+m.t:'-',fp(p),'>= '+TG[j]+'%',p==null?'-':p>=TG[j]?'Tercapai':'Belum tercapai']}),['Rata-rata kepatuhan',cnt(A),'',fp(avg(A)),'','']],{cs:{0:{cellWidth:62},1:CT,2:CT,3:CT,4:CT,5:CT},rt:{c:3,t:K.map(j=>TG[j])},st:5,bl:K.length});
+ const spHead=['Periode',...K.map(j=>J[j].s+' (target '+TG[j]+'%)'),'Rata-rata','Jml Audit'],spCs={1:CT,2:CT,3:CT,4:CT,5:CT},spPc=Object.fromEntries(K.map((j,i)=>[i+1,TG[j]]));
+ const spRow=(lb,r)=>{const m=ag(r);return[lb,...K.map(j=>fp(pc(m[j]))),fp(avg(m)),cnt(m)]};
+ const inM=(m)=>rs.filter(x=>x.tanggal.slice(0,7)===yr+'-'+pad(m+1)),inQ=q=>rs.filter(x=>{const m=+x.tanggal.slice(5,7)-1;return m>=q*3&&m<q*3+3});
+ const butir=j=>{const q=rs.filter(x=>x.j===j);if(!q.length)return;
+  if(j==='hh'){const g=L=>L.map(([l,f])=>{const t=q.filter(f),yv=t.filter(x=>x.aksi!=='none').length;return[l,t.length,yv,t.length?fp(Math.round(yv/t.length*1000)/10):'-']}).filter(r=>r[1]);
+   sec('Hand Hygiene: Kepatuhan per Momen');tb(['Momen','Peluang diamati','Patuh','Kepatuhan'],g(MOM.map((l,i)=>[(i+1)+'. '+l,x=>x.momen===i+1])),{pc:{3:TG.hh},cs:{1:CT,2:CT,3:CT}});
+   sec('Hand Hygiene: Kepatuhan per Profesi');tb(['Profesi','Peluang diamati','Patuh','Kepatuhan'],g(PRO.map(l=>[l,x=>x.profesi===l])),{pc:{3:TG.hh},cs:{1:CT,2:CT,3:CT}});return}
+  sec('Rincian Butir: '+J[j].n);
+  tb(['No','Butir penilaian','Dinilai','Kepatuhan'],J[j].it.map((t,i)=>{let yv=0,n=0;q.forEach(x=>{const c=String(x.cek||'')[i];if(c==='1'){yv++;n++}else if(c==='0')n++});return[i+1,t,n,n?fp(Math.round(yv/n*1000)/10):'-']}),{pc:{3:TG[j]},cs:{0:{halign:'center',cellWidth:10},2:{halign:'center',cellWidth:20},3:{halign:'center',cellWidth:24}}})};
+ const perP=()=>{sec('Kepatuhan per Petugas');tb(['No','Nama Petugas','NIP',...K.map(j=>J[j].s),'Rata-rata','Audit'],byP(rs).map((r,i)=>[i+1,r.nama,r.npr,...K.map(j=>fp(pc(r.o[j]))),fp(avg(r.o)),cnt(r.o)||'-']),{pc:Object.fromEntries(K.map((j,i)=>[i+3,TG[j]])),cs:{0:{halign:'center',cellWidth:9},1:{cellWidth:52},2:{halign:'center',cellWidth:22},3:CT,4:CT,5:CT,6:CT,7:{halign:'center',cellWidth:13}}})};
+ if(o.kind==='harian'){
+  sec('Rincian Audit');const L=[...rs].sort((p1,p2)=>K.indexOf(p1.j)-K.indexOf(p2.j)||p1.ts-p2.ts);
+  tb(['No','Jenis','Unit','Petugas','Hasil','Temuan / Catatan'],L.map((x,i)=>[i+1,J[x.j].s,x.unit||'-',(pn(x)||'-')+(x.j==='tx'&&x.objek?'\nRM '+x.objek:''),hasilT(x),[gagal(x),x.catatan].filter(Boolean).join('. ')||'-']),{cs:{0:{halign:'center',cellWidth:9},1:{cellWidth:24},2:{cellWidth:22},3:{cellWidth:44},4:{cellWidth:30},5:{cellWidth:'auto'}}});
+  perP()}
+ else if(o.kind==='petugas'){
+  sec('Rincian Audit');tb(['Tanggal','Jenis','Unit','Hasil','Temuan / Catatan'],[...rs].sort((p1,p2)=>p1.tanggal.localeCompare(p2.tanggal)||p1.ts-p2.ts).map(x=>[x.tanggal.split('-').reverse().join('/'),J[x.j].s,x.unit||'-',hasilT(x),[gagal(x),x.catatan].filter(Boolean).join('. ')||'-']),{cs:{0:{cellWidth:22,halign:'center'},1:{cellWidth:28},2:{cellWidth:24},3:{cellWidth:32}}});
+  if(o.pm==='all'){sec('Kepatuhan per Bulan');tb(spHead,[...BLF.map((bf,m)=>spRow(bf,inM(m))).filter(r=>r[5]),spRow('Total tahun '+yr,rs)],{cs:spCs,pc:spPc,bl:BLF.filter((_,m)=>inM(m).length).length})}
+  K.forEach(butir)}
+ else if(o.kind==='bulanan'){perP();K.forEach(butir)}
+ else if(o.kind==='triwulan'){const q=+o.q;sec('Perbandingan per Bulan');tb(spHead,[...[0,1,2].map(i=>spRow(BLF[q*3+i],inM(q*3+i))),spRow('Triwulan '+['I','II','III','IV'][q],rs)],{cs:spCs,pc:spPc,bl:3});perP();K.forEach(butir)}
+ else{sec('Rekap per Bulan');tb(spHead,[...BLF.map((bf,m)=>spRow(bf,inM(m))),spRow('Tahun '+yr,rs)],{cs:spCs,pc:spPc,bl:12});
+  sec('Rekap per Triwulan');tb(spHead,[...[0,1,2,3].map(q=>spRow('Triwulan '+['I','II','III','IV'][q],inQ(q))),spRow('Tahun '+yr,rs)],{cs:spCs,pc:spPc,bl:4});perP();K.forEach(butir)}
+ d.setFont('helvetica','normal');d.setFontSize(7.5);d.setTextColor(100,116,139);
+ if(y>262){d.addPage();y=18}
+ d.text(d.splitTextToSize('Catatan: kepatuhan thorax dan identifikasi pasien = butir sesuai dibagi butir yang dinilai (N/A tidak dihitung). Hand hygiene = peluang yang patuh dibagi peluang yang diamati. Hijau mencapai target, oranye selisih sampai 10 poin, merah lebih rendah.',W-2*M),M,y);y+=14;
+ if(y>235){d.addPage();y=20}
+ d.setFontSize(9);d.setTextColor(30,41,59);
+ d.text('Mengetahui,',M,y);d.text('Kepala Instalasi Radiologi',M,y+4.5);d.line(M,y+28,M+55,y+28);d.text('(......................................)',M,y+33);
+ const X=W-M-60;d.text('Auditor,',X,y+4.5);d.line(X,y+28,X+55,y+28);d.text(sx((U&&U.nama)||''),X,y+33);
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(148,163,184);d.text('Bantu.IN - Audit Ino | Dokumen internal Instalasi Radiologi RS Mitra Plumbon',M,291);d.text('Halaman '+i+' dari '+N,W-M,291,{align:'right'})}
+ d.save('AuditIno_'+fn+'.pdf');toast('PDF diunduh')}
 // ---- dashboard ----
 function avgAll(M,k){const a=K.map(j=>pc(M[j][k])).filter(p=>p!=null);return a.length?Math.round(a.reduce((s,p)=>s+p,0)/a.length*10)/10:null}
 function detail(j,yr,k){const o=J[j],rs=rec(j).filter(x=>x.tanggal&&x.tanggal.slice(0,7)===yr+'-'+String(k+1).padStart(2,'0'));
@@ -1723,15 +1874,17 @@ function view(){if(!unlocked())return '';
  const yrs=[...new Set([new Date().getFullYear(),...K.flatMap(j=>rec(j).map(x=>+String(x.tanggal||'').slice(0,4)))].filter(Boolean))].sort((a,b)=>b-a);
  const tot=K.reduce((s,j)=>s+M[j].reduce((a,m)=>a+m.n,0),0),av=avgAll(M,k),sisa=Math.max(0,Math.ceil((st.until-Date.now())/6e4));
  const o=[];
- o.push(`<div class="card ai-bar lh-noprint"><label>Tahun<select id="ai-y">${yrs.map(y=>`<option${y===yr?' selected':''}>${y}</option>`).join('')}</select></label><label>Bulan (detail)<select id="ai-m">${BLF.map((b,i)=>`<option value="${i}"${i===k?' selected':''}>${b}</option>`).join('')}</select></label><span class="sp"></span><button class="btn s" data-ai="xl" style="background:#059669;padding:10px 14px">⬇ Excel</button><button class="btn s" data-ai="lock" style="background:#475569;padding:10px 14px"><i class="fa-solid fa-lock"></i> Kunci</button></div>`);
+ o.push(`<div class="card ai-bar lh-noprint"><label>Tahun<select id="ai-y">${yrs.map(y=>`<option${y===yr?' selected':''}>${y}</option>`).join('')}</select></label><label>Bulan (detail)<select id="ai-m">${BLF.map((b,i)=>`<option value="${i}"${i===k?' selected':''}>${b}</option>`).join('')}</select></label><span class="sp"></span><button class="btn s" data-ai="newf" title="Input audit baru" style="background:var(--o);padding:10px 16px"><i class="fa-solid fa-plus"></i> Audit</button><button class="btn s" data-ai="pdfm" title="Cetak laporan PDF" style="background:#dc2626;padding:10px 14px"><i class="fa-solid fa-file-pdf"></i> PDF</button><button class="btn s" data-ai="xl" style="background:#059669;padding:10px 14px">⬇ Excel</button><button class="btn s" data-ai="lock" style="background:#475569;padding:10px 14px"><i class="fa-solid fa-lock"></i> Kunci</button></div>`);
  o.push(`<header class="lh-hero"><div><small>Super Admin · Audit Ino</small><h2>Kepatuhan ${BLF[k]} ${yr}</h2><div class="lh-dt"><i class="fa-solid fa-user-shield"></i>Thorax · Identifikasi Pasien · Hand Hygiene</div><span class="lh-pill ok"><i class="fa-solid fa-lock-open"></i>${tot} audit tahun ${yr} · sesi terbuka ±${sisa} menit</span></div><div class="lh-hs"><b>${av==null?'–':String(av).replace('.',',')+'%'}</b><span>Rata-rata kepatuhan bulan ini</span></div></header>`);
  o.push(`<div class="ai-k">${K.map(j=>{const c=J[j],m=M[j][k],p=pc(m),pv=k>0?pc(M[j][k-1]):null,d=p!=null&&pv!=null?Math.round((p-pv)*10)/10:null;
   return `<div class="ai-kc" style="--c:${c.c}"><small><i class="fa-solid ${c.ic}"></i>${esc(c.n)}</small><b>${p==null?'–':String(p).replace('.',',')+'%'}</b><p>${p==null?'Belum ada audit bulan ini':`${m.n} audit · ${m.y}/${m.t} ${j==='hh'?'peluang patuh':'butir sesuai'}`}<br>Target ≥ ${TG[j]}% ${p==null?'':bd(p>=TG[j]?'Tercapai':'Belum tercapai',p>=TG[j]?'ok':'bad')}${d==null?'':` <b class="${d>=0?'ai-p ok':'ai-p bad'}">${d>=0?'▲':'▼'} ${String(Math.abs(d)).replace('.',',')} poin</b>`}</p></div>`}).join('')}</div>`);
  o.push(`<section class="ai-sec"><h3>Tren Kepatuhan Bulanan ${yr}</h3><div class="ai-ch"><canvas id="ai-ch"></canvas></div></section>`);
  o.push(`<section class="ai-sec"><h3>Rekap Kepatuhan per Bulan ${yr}</h3>`+tbl(['Bulan',...K.map(j=>esc(J[j].s)+' <small>(target '+TG[j]+'%)</small>'),'Rata-rata'],BL.map((b,i)=>[`<b>${BLF[i]}</b>`,...K.map(j=>{const m=M[j][i];return m.n?`${pt(pc(m),TG[j])} <small class="m">· ${m.n} audit</small>`:'<span class="ai-p na">–</span>'}),(a=>a==null?'<span class="ai-p na">–</span>':`<b>${String(a).replace('.',',')}%</b>`)(avgAll(M,i))]))+`<p class="lh-note">Persentase thorax dan identifikasi pasien = butir sesuai dibagi butir yang dinilai (N/A tidak dihitung). Hand hygiene = peluang yang patuh dibagi peluang yang diamati. Hijau mencapai target, oranye selisih ≤ 10 poin, merah lebih rendah.</p></section>`);
  K.forEach(j=>o.push(`<section class="ai-sec"><h3 style="color:${J[j].c}"><i class="fa-solid ${J[j].ic}"></i> ${esc(J[j].n)} · ${BLF[k]} ${yr}</h3>${detail(j,yr,k)}</section>`));
+ const mr=yr+'-'+String(k+1).padStart(2,'0'),pr=byP(RA().filter(x=>x.tanggal&&x.tanggal.slice(0,7)===mr));
+ o.push(`<section class="ai-sec"><h3>Kepatuhan per Petugas · ${BLF[k]} ${yr}</h3>`+tbl(['Petugas','NIP',...K.map(j=>esc(J[j].s)+' <small>(target '+TG[j]+'%)</small>'),'Rata-rata','Audit'],pr.map(r=>[`<b>${esc(r.nama)}</b>`,esc(r.npr),...K.map(j=>pt(pc(r.o[j]),TG[j])),(a=>a==null?'<span class="ai-p na">–</span>':`<b>${String(a).replace('.',',')}%</b>`)(avg(r.o)),cnt(r.o)||'<span class="ai-p na">–</span>']))+`<p class="lh-note">Petugas yang belum pernah diaudit pada bulan ini ditandai –. Pilih petugas di formulir Audit (tombol Audit di kanan atas).</p></section>`);
  const all=K.flatMap(j=>rec(j).map(x=>({...x,j}))).sort((a,b)=>b.ts-a.ts).slice(0,30);
- o.push(`<section class="ai-sec"><h3>Riwayat Audit Terakhir</h3>`+tbl(['Tanggal','Jenis','Unit','Objek / Petugas','Hasil','Oleh',''],all.map(x=>{const [y,t]=score(x.j,x);return[esc(x.tanggal),esc(J[x.j].s),esc(x.unit||'–'),esc(x.objek||'–'),x.j==='hh'?bd(x.aksi==='none'?'Tidak patuh':x.aksi==='rub'?'Handrub':'Handwash',x.aksi==='none'?'bad':'ok')+' <small class="m">momen '+x.momen+'</small>':pt(t?Math.round(y/t*1000)/10:null,TG[x.j]),esc(x.oleh||''),`<button class="btn s" style="background:var(--bad)" data-ai="del" data-j="${x.j}" data-id="${x.id}" title="Hapus"><i class="fa-solid fa-trash"></i></button>`]}))+`</section>`);
+ o.push(`<section class="ai-sec"><h3>Riwayat Audit Terakhir</h3>`+tbl(['Tanggal','Jenis','Unit','Petugas','Hasil','Oleh',''],all.map(x=>{const [y,t]=score(x.j,x);return[esc(x.tanggal),esc(J[x.j].s),esc(x.unit||'–'),esc(pn(x)||'–')+(x.j==='tx'&&x.objek?' <small class="m">· RM '+esc(x.objek)+'</small>':''),x.j==='hh'?bd(x.aksi==='none'?'Tidak patuh':x.aksi==='rub'?'Handrub':'Handwash',x.aksi==='none'?'bad':'ok')+' <small class="m">momen '+x.momen+'</small>':pt(t?Math.round(y/t*1000)/10:null,TG[x.j]),esc(x.oleh||''),`<button class="btn s" style="background:var(--bad)" data-ai="del" data-j="${x.j}" data-id="${x.id}" title="Hapus"><i class="fa-solid fa-trash"></i></button>`]}))+`</section>`);
  return `<div class="ai">${o.join('')}</div>`}
 // draw: gambar grafik tren (dipanggil setelah view tampil)
 function draw(){if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}const c=$('#ai-ch');if(!c||!unlocked()||!window.Chart)return;
@@ -1739,33 +1892,35 @@ function draw(){if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}const c=$('#a
   options:{responsive:true,maintainAspectRatio:false,animation:false,color:'#64748b',scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:t=>t.dataset.label.split(' (')[0]+': '+(t.parsed.y==null?'–':String(t.parsed.y).replace('.',',')+'%')}}}}})}
 function xl(){if(!window.XLSX)return toast('Library Excel belum termuat',1);const wb=XLSX.utils.book_new();
  K.forEach(j=>{const rs=rec(j).filter(x=>String(x.tanggal||'').slice(0,4)===String(st.yr)).sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
-  const rows=rs.map(x=>{const [y,t]=score(j,x),b={Tanggal:x.tanggal,Unit:x.unit||'',[J[j].o]:x.objek||''};
+  const rows=rs.map(x=>{const [y,t]=score(j,x),pn0=pn({...x,j}),b={Tanggal:x.tanggal,Unit:x.unit||'',Petugas:pn0,NIP:x.npr||''};if(j==='tx')b['No. RM']=x.objek||'';else if(j==='hh'&&x.objek&&x.objek!==pn0)b['Nama lain']=x.objek;
    if(j==='hh')Object.assign(b,{Profesi:x.profesi,Momen:MOM[(x.momen||1)-1],Tindakan:x.aksi==='none'?'Tidak melakukan':x.aksi==='rub'?'Handrub':'Handwash','Teknik benar':x.teknik==='1'?'Ya':x.teknik==='0'?'Tidak':'N/A','Kuku/perhiasan sesuai':x.kuku==='1'?'Ya':'Tidak'});
    else{J[j].it.forEach((_,i)=>{b['Butir '+(i+1)]=({1:'Ya',0:'Tidak',2:'N/A'})[String(x.cek||'')[i]]||''});b['Kepatuhan (%)']=t?Math.round(y/t*1000)/10:''}
    b.Catatan=x.catatan||'';b.Auditor=x.oleh||'';return b});
   const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Info:'Belum ada data'}]);XLSX.utils.book_append_sheet(wb,ws,J[j].s.slice(0,30))});
  const M={};K.forEach(j=>M[j]=monthly(j,st.yr));
  const rk=BLF.map((b,i)=>({Bulan:b,...Object.fromEntries(K.map(j=>[J[j].s+' (%)',pc(M[j][i])??''])),'Rata-rata (%)':avgAll(M,i)??''}));
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rk),'Rekap Bulanan');XLSX.writeFile(wb,`AuditIno_${st.yr}.xlsx`);toast('Excel diunduh')}
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rk),'Rekap Bulanan');
+ const rp=byP(RA().filter(x=>String(x.tanggal||'').slice(0,4)===String(st.yr))).map(r=>({NIP:r.npr,Petugas:r.nama,...Object.fromEntries(K.map(j=>[J[j].s+' (%)',pc(r.o[j])??''])),'Rata-rata (%)':avg(r.o)??'','Jumlah audit':cnt(r.o)}));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rp),'Rekap Petugas');XLSX.writeFile(wb,`AuditIno_${st.yr}.xlsx`);toast('Excel diunduh')}
 async function del(j,id){if(!await ask('Hapus catatan audit ini?'))return;try{await db.ref('auditino/'+j+'/'+id).remove();toast('Catatan dihapus')}catch(x){toast('Gagal: '+x.message,1)}}
 // set: dipanggil listener Firebase. Berhasil dibaca = akun ini Super Admin; ditolak server = bukan.
 function setD(v){const was=st.sup;st.sup=true;st.d=v||{};
  if(!was){const a=document.querySelector('#nav a[data-p="lw"]');if(a&&!document.querySelector('#nav a[data-p="ai"]')){const n=NAV.find(i=>i[0]==='ai');a.insertAdjacentHTML('afterend',`<a data-p="ai" title="${n[2]}" class="sb ${cur==='ai'?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`)}}
- if(cur==='ai'&&unlocked()){const b=$('#ai-fb');if(!b)go('ai');else list()}}
+ if(cur==='ai'&&unlocked())list()}
 const deny=()=>{st.sup=false;st.d={};if(cur==='ai')go('dash')};
-const reset=()=>{st.sup=false;st.until=0;st.d={};if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}};
+const reset=()=>{closeMd();closeLg();st.sup=false;st.until=0;st.d={};if(st.ch){try{st.ch.destroy()}catch(_){}st.ch=null}};
 // klik menu "Audit Ino" saat terkunci -> minta login Ino (fase capture agar mendahului navigasi biasa)
 document.addEventListener('click',e=>{if(!U)return;const n=e.target.closest('#nav a[data-p="ai"]');
  if(n&&!unlocked()){e.stopPropagation();e.preventDefault();gate()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!b||!U)return;const a=b.dataset.ai;
- if(a==='gate')gate();else if(a==='lock'){st.until=0;go('ai')}else if(a==='xl')xl();else if(a==='del')del(b.dataset.j,b.dataset.id);
+ if(a==='gate')gate();else if(a==='newf')openForm();else if(a==='pdfm')openPdf();else if(a==='close')closeMd();else if(a==='pk')setPk(b.dataset.k);else if(a==='dopdf')doPdf();else if(a==='lock'){closeMd();st.until=0;go('ai')}else if(a==='xl')xl();else if(a==='del')del(b.dataset.j,b.dataset.id);
  else if(a==='tab'){st.jn=b.dataset.j;$('#ai-fb').innerHTML=fb(st.jn);document.querySelectorAll('[data-ai="tab"]').forEach(t=>t.style.background=t.dataset.j===st.jn?J[t.dataset.j].c:'#94a3b8');const s=document.querySelector('form[data-ai="form"]>button.btn:not(.s)');if(s)s.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Simpan Audit '+esc(J[st.jn].s)}});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.ai!=='form')return;e.preventDefault();if(unlocked())save(f)});
 document.addEventListener('change',e=>{if(e.target.id==='ai-y'){st.yr=+e.target.value;list()}else if(e.target.id==='ai-m'){st.bl=+e.target.value;list()}});
-setInterval(()=>{if(cur==='ai'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup'))go('ai')},3e4);
-return{form,view,draw,set:setD,deny,reset,unlocked,get sup(){return st.sup}}})();
+setInterval(()=>{if(st.sup&&!unlocked())closeMd();if(cur==='ai'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup')&&!document.getElementById('ai-lg'))go('ai')},3e4);
+return{form,page,view,draw,set:setD,deny,reset,unlocked,get sup(){return st.sup}}})();
 // Daftarkan halaman Audit Ino ke menu
-Object.assign(V,{ai:{f:()=>AI.form(),l:()=>AI.view()}});
+Object.assign(V,{ai:{l:()=>AI.page()}});
 
 // ---------- v2.5: pinjam lanjutan & pengingat > 24 jam ----------
 const odL=()=>S.pinjam.filter(x=>x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5).sort((a,b)=>a.ts-b.ts);
