@@ -476,15 +476,18 @@ qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
  l:()=>`<h3>Tren Kepatuhan QA/QC (14 hari)</h3><div style="padding:0 20px 20px"><div class="cw" style="height:260px"><canvas id="qct"></canvas></div></div>`+fbar('qc','Riwayat QA/QC')+tbl(['Waktu','Ruangan','Hasil','Catatan','Petugas','Aksi'],FD.qc().slice(0,LM.qc).map(x=>[fdt(x.ts),esc(x.ruangan),bd(x.hasil,x.hasil==='Lulus'?'ok':'bad'),esc(x.catatan||'-'),esc(x.oleh),(canE(x)?`<button class="btn s" data-a="edg" data-n="qc" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="qc" data-id="${x.id}">Hapus</button>`:'-')]))+more('qc',FD.qc().length)},
 
 // --- PEMINJAMAN SARPRAS: form pinjam, riwayat, tombol kembalikan ---
-pinjam:{f:()=>`<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
-  <label>Peminjam (Nama)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{2}.*" title="Isi nama peminjam"></label>
-  <label>NIK<input name="nik" inputmode="numeric" pattern="[0-9]{8,20}" required></label>
-  <label>Asal Unit Peminjam<input name="unit" required maxlength="60" pattern=".*[A-Za-z]{2}.*" title="Isi nama unit"></label>
-  <label>Petugas Radiologi<input name="petugas" value="${esc(U.nama)}" required maxlength="60"></label>
-  <button class="btn">Simpan Peminjaman</button></form>`,
+pinjam:{f:()=>{const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me=PET.find(([,n])=>n.toLowerCase().split(',')[0]===nu);
+ return `<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
+  <label>Peminjam (nama lengkap, wajib jelas)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{3}.*" placeholder="Nama lengkap peminjam" title="Isi nama lengkap yang jelas, bukan singkatan"></label>
+  <label>NIK (wajib)<input name="nik" inputmode="numeric" pattern="[0-9]{8,20}" required placeholder="8-20 digit angka" title="NIK 8-20 digit angka"></label>
+  <label>Asal Unit Peminjam (wajib)<input name="unit" required maxlength="60" pattern=".*[A-Za-z]{2}.*" placeholder="Contoh: IGD, Ruang Melati" title="Isi nama unit"></label>
+  <label>Petugas Radiologi<select name="petugas" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiologi (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label>Kondisi saat dipinjam<select name="kondisi"><option selected>Baik</option><option>Baik dengan catatan</option><option>Kurang baik</option><option>Rusak</option></select></label>
+  <label>Keterangan<input name="ket" maxlength="100" placeholder="Isi keterangan (wajib bila kondisi tidak Baik)"></label>
+  <button class="btn">Simpan Peminjaman</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Setelah disimpan, bukti serah terima (PDF A5) otomatis diunduh dan siap dicetak.</p>`},
  l:()=>posAlat()+odl()+fbar('pinjam','Riwayat Peminjaman')+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],FD.pinjam().slice(0,LM.pinjam).map(x=>{
    const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5,ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
-   return [fdt(x.ts),esc(x.peminjam)+(x.lanjutDari?' <span class="bd pr">Lanjutan</span>':''),esc(x.nik),esc(x.unit),esc(x.petugas),
+   return [fdt(x.ts),esc(x.peminjam)+(x.lanjutDari?' <span class="bd pr">Lanjutan</span>':''),esc(x.nik),esc(x.unit)+(x.kondisi?`<br><span class="m">Kondisi: ${esc(x.kondisi)}${x.ket?' · '+esc(x.ket):''}</span>`:''),esc(x.petugas),
    x.status==='Dipinjam'?bd((ov?'⚠ ':'')+'Dipinjam '+dur(x.ts)+(ov?' · lewat '+SLA+' jam':''),ov?'bad':'wt'):bd(x.status,'ok'),
    x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:x.lanjutKe?`<b style="color:var(--o)">Dilanjutkan →</b> ${ln?esc(ln.unit)+' · '+esc(ln.peminjam)+' ('+esc(ln.nik)+')':'peminjam lanjutan'}<br><span class="m">${fdt(x.tglKembali)}</span>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
    `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,
@@ -540,7 +543,15 @@ async qc(d){const c=CEKR[d.ruangan].map((_,i)=>d['c'+i]?'1':'0').join('');
   const t=await db.ref('qc/'+dkey(d.ruangan)).transaction(v=>v?undefined:x);
   if(!t.committed)throw Error('QA/QC '+d.ruangan+' hari ini sudah diinput')},
 // SIMPAN PEMINJAMAN sarpras baru
-pinjam:d=>db.ref('pinjam').push({alat:ALAT,peminjam:d.peminjam,nik:d.nik,unit:d.unit,petugas:d.petugas,status:'Dipinjam',...base()}),
+async pinjam(d){const nama=String(d.peminjam||'').trim(),nik=String(d.nik||'').trim(),unit=String(d.unit||'').trim(),pet=String(d.petugas||'').trim(),kon=d.kondisi||'Baik',ket=String(d.ket||'').trim();
+  if(!/[A-Za-z]{3}/.test(nama))throw Error('Isi nama peminjam dengan nama lengkap yang jelas');
+  if(!/^[0-9]{8,20}$/.test(nik))throw Error('NIK 8-20 digit angka');
+  if(!/[A-Za-z]{2}/.test(unit))throw Error('Isi asal unit peminjam');
+  if(!pet)throw Error('Pilih petugas radiologi');
+  if(kon!=='Baik'&&!ket)throw Error('Isi keterangan kondisi alat');
+  const x={alat:ALAT,peminjam:nama,nik,unit,petugas:pet,kondisi:kon,ket,status:'Dipinjam',...base()};
+  await db.ref('pinjam').push(x);
+  try{pdfBukti(x)}catch(e){toast('Tersimpan, tetapi PDF gagal dibuat: '+e.message,1)}},
 // SIMPAN PENGEMBALIAN sarpras
 async kembali(d){await db.ref('pinjam/'+d.id).update({status:'Dikembalikan',penerima:d.penerima,pengembali:d.pengembali,nikP:d.nikP,tglKembali:Date.now()});const x=S.pinjam.find(i=>i.id===d.id);audit('ubah','pinjam',d.id,descr('pinjam',x)+' | status: Dipinjam → Dikembalikan',strip(x));dlg.close()},
 // SIMPAN OPERAN DINAS (jadwal 7 hari ke depan ikut dirangkum otomatis)
@@ -923,10 +934,66 @@ function pdf(t,rows,ttd,fn){const d=new window.jspdf.jsPDF();d.setFontSize(14);d
   d.setFontSize(12);d.setTextColor(0);d.text(t,14,24);d.autoTable({startY:30,body:rows,theme:'grid',columnStyles:{0:{fontStyle:'bold',cellWidth:50}}});
   let y=d.lastAutoTable.finalY+14;const w=182/ttd.length;
   ttd.forEach((n,i)=>{const x=14+i*w;d.setFontSize(10);d.text(n[0],x,y);d.line(x,y+28,x+w-8,y+28);d.text(String(n[1]||''),x,y+34)});d.save(fn)}
+
+// ===== BUKTI SERAH TERIMA SARPRAS (PDF A5, barcode Code128 dari nama peminjam) =====
+const C128='11011001100,11001101100,11001100110,10010011000,10010001100,10001001100,10011001000,10011000100,10001100100,11001001000,11001000100,11000100100,10110011100,10011011100,10011001110,10111001100,10011101100,10011100110,11001110010,11001011100,11001001110,11011100100,11001110100,11101101110,11101001100,11100101100,11100100110,11101100100,11100110100,11100110010,11011011000,11011000110,11000110110,10100011000,10001011000,10001000110,10110001000,10001101000,10001100010,11010001000,11000101000,11000100010,10110111000,10110001110,10001101110,10111011000,10111000110,10001110110,11101110110,11010001110,11000101110,11011101000,11011100010,11011101110,11101011000,11101000110,11100010110,11101101000,11101100010,11100011010,11101111010,11001000010,11110001010,10100110000,10100001100,10010110000,10010000110,10000101100,10000100110,10110010000,10110000100,10011010000,10011000010,10000110100,10000110010,11000010010,11001010000,11110111010,11000010100,10001111010,10100111100,10010111100,10010011110,10111100100,10011110100,10011110010,11110100100,11110010100,11110010010,11011011110,11011110110,11110110110,10101111000,10100011110,10001011110,10111101000,10111100010,11110101000,11110100010,10111011110,10111101110,11101011110,11110101110,11010000100,11010010000,11010011100,1100011101011'.split(',');
+function c128(t){const v=[104];[...t].forEach(c=>v.push(c.charCodeAt(0)-32));let sm=104;for(let i=1;i<v.length;i++)sm+=v[i]*i;v.push(sm%103,106);return v.map(i=>C128[i]).join('')}
+function pdfBukti(x){
+ if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable))return toast('Library PDF belum termuat, periksa koneksi internet',1);
+ const sp=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,''),p2=n=>String(n).padStart(2,'0');
+ const hm=t=>{const z=new Date(t);return p2(z.getHours())+'.'+p2(z.getMinutes())+' WIB'},tg=t=>new Date(t).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const lim=x.ts+4*36e5,same=new Date(lim).toDateString()===new Date(x.ts).toDateString(),zt=new Date(x.ts);
+ const tP=tg(x.ts)+', pukul '+hm(x.ts),tB=(same?'':tg(lim)+', ')+'pukul '+hm(lim),alat=x.alat||ALAT;
+ const no='SPR-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes());
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a5'}),W=148,M=12,TEAL=[17,156,159],DK=[10,61,62],OR=[245,131,32];
+ // kop surat
+ d.setFillColor(...DK);d.rect(0,0,W,26,'F');d.setFillColor(...OR);d.rect(0,26,W,1.2,'F');
+ d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(16);d.text('RS Mitra Plumbon',M,12);
+ d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(245,164,90);d.text('INSTALASI RADIOLOGI',M,18,{charSpace:1.2});
+ d.setTextColor(200,225,226);d.setFontSize(7);d.text('Cirebon, Jawa Barat',M,22.5);
+ d.setFontSize(6.5);d.setTextColor(160,205,207);d.text('NOMOR DOKUMEN',W-M,10,{align:'right'});d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(255);d.text(no,W-M,16,{align:'right'});
+ // judul
+ d.setTextColor(...DK);d.setFont('helvetica','bold');d.setFontSize(13);d.text('BUKTI SERAH TERIMA SARPRAS',W/2,37,{align:'center'});
+ d.setDrawColor(...OR);d.setLineWidth(.8);d.line(W/2-12,39.5,W/2+12,39.5);
+ d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(100,116,139);d.text(sp('Alat '+alat),W/2,44.5,{align:'center'});
+ // tabel data
+ const pv=x.lanjutDari&&S.pinjam.find(i=>i.id===x.lanjutDari),nx=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
+ const rows=[['Alat',alat],['Tanggal pinjam',tP],['Peminjam',x.peminjam],['NIK',String(x.nik)],['Asal Unit',x.unit],['Kondisi saat dipinjam',x.kondisi||'Baik'],['Keterangan',x.ket||'-'],['Status',x.status],['Diverifikasi Oleh\nPetugas Radiologi',x.petugas]];
+ if(x.tglKembali)rows.splice(8,0,['Tanggal kembali',tg(x.tglKembali)+', pukul '+hm(x.tglKembali)],['Pengembali',x.pengembali+' (NIK '+x.nikP+')'],['Penerima',x.penerima]);
+ if(pv)rows.splice(8,0,['Pinjam lanjutan dari',pv.peminjam+' ('+pv.unit+')']);if(nx)rows.splice(8,0,['Dilanjutkan ke',nx.peminjam+' ('+nx.unit+')']);
+ d.autoTable({startY:49,body:rows.map(r=>r.map(sp)),theme:'grid',margin:{left:M,right:M},
+  styles:{fontSize:rows.length>10?8.2:8.8,cellPadding:rows.length>10?1.15:1.45,textColor:[30,41,59],lineColor:[203,213,225],lineWidth:.25,valign:'middle'},
+  columnStyles:{0:{cellWidth:40,fontStyle:'bold',fillColor:[232,244,244],textColor:DK}},
+  didParseCell:h=>{if(h.section!=='body'||h.column.index!==1)return;const k=h.row.raw[0];
+   if(k==='Peminjam'){h.cell.styles.fontStyle='bold'}
+   if(k==='Status'){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=x.status==='Dipinjam'?[196,100,15]:[5,150,105]}}});
+ let y=d.lastAutoTable.finalY+5;
+ if(y>150){d.addPage();y=16}
+ // catatan
+ d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(...DK);d.text('Catatan:',M,y);y+=4.6;
+ d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(51,65,85);d.setLineHeightFactor(1.4);
+ const cat=sp('Peminjaman '+alat+' pada tanggal/pukul '+tP+', dengan batas waktu peminjaman maksimal 4 jam hingga '+tB+'. Apabila diperlukan peminjaman lanjutan, pihak Instalasi Radiologi wajib diinformasikan untuk pencetakan bukti serah terima berikutnya. Sebagai bentuk tanggung jawab bersama, alat wajib dibersihkan setelah digunakan.');
+ const ln=d.splitTextToSize(cat,W-2*M);d.text(ln,M,y,{maxWidth:W-2*M,align:'justify'});y+=ln.length*4+4;
+ d.setFontSize(8.6);d.setTextColor(30,41,59);d.text('Cirebon, '+sp(tP),M,y);y+=5;
+ // tanda tangan: peminjam (barcode nama) & petugas
+ if(y>162){d.addPage();y=16}
+ const nm=String(x.peminjam).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'?').slice(0,40),bits=c128(nm),mod=bits.length,mw=Math.min(.32,74/mod);
+ d.setFont('helvetica','bold');d.setFontSize(8.6);d.setTextColor(...DK);d.text('Peminjam,',M,y+3);d.text('Petugas Radiologi,',W-M-38,y+3);
+ const by=y+6;d.setFillColor(0,0,0);
+ for(let i=0;i<mod;){if(bits[i]==='1'){let j=i;while(j<mod&&bits[j]==='1')j++;d.rect(M+i*mw,by,(j-i)*mw,12,'F');i=j}else i++}
+ d.setFont('helvetica','normal');d.setFontSize(6.5);d.setTextColor(100,116,139);d.text(sp(nm),M,by+15.2);
+ d.setDrawColor(100,116,139);d.setLineWidth(.3);d.line(W-M-38,by+12,W-M,by+12);
+ d.setFont('helvetica','normal');d.setFontSize(8.6);d.setTextColor(30,41,59);
+ d.text(sp('Nama : '+x.peminjam),M,by+21);d.text('NIK     : '+sp(x.nik),M,by+26);
+ d.setFont('helvetica','bold');d.setFontSize(8);d.text(d.splitTextToSize(sp(x.petugas),38),W-M-38,by+16.5);
+ // footer
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setDrawColor(203,213,225);d.setLineWidth(.2);d.line(M,201,W-M,201);d.setFont('helvetica','normal');d.setFontSize(6.5);d.setTextColor(148,163,184);
+  d.text('Dibuat otomatis oleh Bantu.IN. Simpan sebagai bukti serah terima.',M,205);d.text(no+' | Hal. '+i+'/'+N,W-M,205,{align:'right'})}
+ d.save('bukti-serah-terima-'+String(x.peminjam).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes())+'.pdf')}
 // ED: daftar kolom untuk pop-up edit (Suhu, QA/QC, Peminjaman, Operan Dinas)
 const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
-pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text']]},
+pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text'],['kondisi','Kondisi saat dipinjam','select',['Baik','Baik dengan catatan','Kurang baik','Rusak']],['ket','Keterangan','text']]},
 operan:{t:'Edit Operan Dinas',f:[['shift','Shift','select',['Pagi','Siang','Malam']],['pj','Penanggung Jawab','text'],['ke','Diserahkan ke','text'],['catatan','Catatan','text']]}};
 // editG: buka pop-up edit lalu simpan perubahan
 async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
@@ -956,11 +1023,7 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
   if(k==='xrs'){XF[n]=JSON.parse(JSON.stringify(XF0[n]));LM[n]=40;list()}
   if(k==='edg')editG(n,id);
   if(k==='delg'){const x=S[n].find(i=>i.id===id);ask('Hapus data ini?').then(y=>y&&e(db.ref(n+'/'+id).remove().then(()=>{toast('Data terhapus');audit('hapus',n,id,descr(n,x),strip(x))})))}
-  if(k==='pdfp'){const x=S.pinjam.find(i=>i.id===id),r=[['Alat',x.alat],['Tanggal pinjam',fdt(x.ts)],['Peminjam',x.peminjam],['NIK',x.nik],['Asal unit',x.unit],['Petugas radiologi',x.petugas],['Status',x.status]],t=[['Peminjam',x.peminjam],['Petugas Radiologi',x.petugas]];
-    if(x.tglKembali){r.push(['Tanggal kembali',fdt(x.tglKembali)],['Pengembali',x.pengembali+' ('+x.nikP+')'],['Penerima',x.penerima]);t.push(['Pengembali',x.pengembali],['Penerima',x.penerima])}
-    const pv=x.lanjutDari&&S.pinjam.find(i=>i.id===x.lanjutDari),nx=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
-    if(pv)r.push(['Pinjam lanjutan dari',pv.peminjam+' ('+pv.unit+', NIK '+pv.nik+')']);if(nx)r.push(['Dilanjutkan ke',nx.peminjam+' ('+nx.unit+', NIK '+nx.nik+')']);
-    pdf('BUKTI SERAH TERIMA SARPRAS',r,t,'serah-terima-'+x.nik+'.pdf')}
+  if(k==='pdfp'){const x=S.pinjam.find(i=>i.id===id);if(x)pdfBukti(x)}
   if(k==='pdfo'){const x=S.operan.find(i=>i.id===id);pdf('OPERAN DINAS RADIOLOGI',[['Tanggal',x.tanggal],['Shift',x.shift],['Penanggung jawab',x.pj],['Diserahkan ke',x.ke],['Jadwal pasien (H s.d H+7)',x.jadwal],['Catatan',x.catatan||'-']],[['Yang menyerahkan',x.pj],['Yang menerima',x.ke]],'operan-'+x.tanggal+'-'+x.shift+'.pdf')}
   if(k==='role'){const u=USR.find(i=>i.id===id);if(id===me)return toast('Tidak bisa mengubah role sendiri',1);{const nr=u.role==='admin'?'petugas':'admin';e(db.ref('users/'+id+'/role').set(nr).then(()=>audit('ubah','users',id,'Role '+u.nama+': '+u.role+' → '+nr)))}}
   if(k==='deluser'&&id!==me){const u=USR.find(i=>i.id===id);ask('Cabut akses pengguna ini?').then(y=>y&&e(db.ref('users/'+id).remove().then(()=>audit('hapus','users',id,'Akses dicabut: '+u.nama+' ('+(u.email||'-')+')'))))};
@@ -987,6 +1050,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)re
   try{await SAVE[f.dataset.f](Object.fromEntries(new FormData(f)));f.reset();if(f.dataset.f==='qc')$('#cl').innerHTML=cl(f.elements.ruangan.value);if(f.dataset.f==='suhu')hint();lock();toast('Tersimpan ✓');
     if(f.dataset.f==='jadwal')$('#ln').hidden=true}catch(x){toast('Gagal: '+x.message,1)}});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;list()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='kondisi'&&t.form&&t.form.dataset.f==='pinjam')t.form.elements.ket.required=t.value!=='Baik'});
 // Tombol lonceng: buka/tutup panel notifikasi
 $('#bell').onclick=()=>{const n=$('#np');n.hidden=!n.hidden;if(!n.hidden){seen=Date.now();localStorage.seen=seen;bell();
   if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}};
@@ -1687,6 +1751,9 @@ Object.assign(V,{lw:{l:()=>LW.view()}});
 // ---------- v3.0: Audit Ino (khusus Super Admin Ino) ----------
 // Data disimpan di node "auditino" (tx = thorax, id = identifikasi pasien, hh = hand hygiene).
 // Node itu hanya bisa dibaca/ditulis oleh akun yang UID-nya tercatat di node "superadmin" (lihat Rules Firebase).
+// DAFTAR PETUGAS RADIOLOGI [NIP, nama] — dipakai dropdown Peminjaman Sarpras & Audit Ino; tambah/ubah di sini
+const PET=[['201708073','Ino Hadiwinata, A.Md.Rad'],['201007041','Lalan Permana Herlambang, A.Md.Rad'],['200603010','Feby Fardianto, A.Md.Rad'],['200903058','Elis Mandalasari, A.Md.Rad'],['201706029','Argo Nur Pujianto'],['201911092','Tikha Kania, A.Md.Rad'],['201506094','Ipu Yoga Pradetza, A.Md.Rad'],['201501001','Sri Cahyati, A.Md.Rad'],['201011060','Opan Sopandi, A.Md.Rad'],['201307041','Mohamad Vinggih Hernanda, A.Md.Rad'],['201807083','Fahmi Puja Ashri, A.Md.Rad'],['201907052','Gilang Nurgianti Fadilah, A.Md.Rad'],['202101209','Ardi Pratama Oktafiansyah, A.Md.Rad'],['202207105','Zhafira Nur Hasanah, A.Md.Rad'],['202303119','Dwi Alfi Pramesti, A.Md.Rad'],['202310276','Rita Riana, A.Md.Rad'],['202403156','Muhammad Rizky Maulana, A. Md. Kes.'],['202411359','Muhammad Rafi Azhar, A. Md. Kes'],['202502147','Dias Riyandi, A.Md. Kes'],['202507169','Mochamad Taufik H, A.Md. Kes'],['202508171','Arief Maulana, A.Md. Kes'],['202508172','Salsa Dea Charira, A.Md. Kes']];
+const PM=Object.fromEntries(PET);
 const AI=(()=>{
 const TG={tx:90,id:100,hh:85};   // TARGET kepatuhan (%) per audit — ubah di sini bila standar RS berbeda
 const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -1699,8 +1766,6 @@ const J={tx:{n:'Mutu & Kualitas Foto Thorax',s:'Thorax',ic:'fa-lungs',c:'#119c9f
  id:{n:'Kepatuhan Identifikasi Pasien',s:'Identifikasi Pasien',ic:'fa-id-badge',c:'#f58320',it:IDI,o:'Petugas yang diaudit',u:'Asal pasien'},
  hh:{n:'Kepatuhan Hand Hygiene (PPI)',s:'Hand Hygiene',ic:'fa-hands-bubbles',c:'#8b5cf6',o:'Nama petugas (opsional)',u:'Unit/Ruangan'}};
 const K=Object.keys(J);
-const PET=[['201708073','Ino Hadiwinata, A.Md.Rad'],['201007041','Lalan Permana Herlambang, A.Md.Rad'],['200603010','Feby Fardianto, A.Md.Rad'],['200903058','Elis Mandalasari, A.Md.Rad'],['201706029','Argo Nur Pujianto'],['201911092','Tikha Kania, A.Md.Rad'],['201506094','Ipu Yoga Pradetza, A.Md.Rad'],['201501001','Sri Cahyati, A.Md.Rad'],['201011060','Opan Sopandi, A.Md.Rad'],['201307041','Mohamad Vinggih Hernanda, A.Md.Rad'],['201807083','Fahmi Puja Ashri, A.Md.Rad'],['201907052','Gilang Nurgianti Fadilah, A.Md.Rad'],['202101209','Ardi Pratama Oktafiansyah, A.Md.Rad'],['202207105','Zhafira Nur Hasanah, A.Md.Rad'],['202303119','Dwi Alfi Pramesti, A.Md.Rad'],['202310276','Rita Riana, A.Md.Rad'],['202403156','Muhammad Rizky Maulana, A. Md. Kes.'],['202411359','Muhammad Rafi Azhar, A. Md. Kes'],['202502147','Dias Riyandi, A.Md. Kes'],['202507169','Mochamad Taufik H, A.Md. Kes'],['202508171','Arief Maulana, A.Md. Kes'],['202508172','Salsa Dea Charira, A.Md. Kes']];   // daftar petugas yang diaudit [NIP, nama] — tambah/ubah di sini
-const PM=Object.fromEntries(PET);
 const st={sup:false,until:0,d:{},yr:new Date().getFullYear(),bl:new Date().getMonth(),jn:'tx',ch:null,pk:'harian'};
 const unlocked=()=>st.sup&&Date.now()<st.until;
 const rec=j=>arr(st.d[j]);
