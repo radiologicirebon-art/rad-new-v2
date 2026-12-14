@@ -398,7 +398,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, standar suhu dan checklist QA/QC'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[],radiasi:[],petugas_rad:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -411,8 +411,136 @@ const diff=(x,v)=>Object.keys(v).filter(k=>x[k]!==v[k]).map(k=>`${k}: ${x[k]??'-
 const audit=(aksi,modul,ref,ringkas,sb)=>{const o={ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama,aksi,modul,ref:String(ref),ringkas:String(ringkas).slice(0,300)};if(sb){const j=JSON.stringify(sb);if(j.length<=2000)o.sebelum=j}return db.ref('audit').push(o).catch(()=>{})};
 // applyPG: terapkan pengaturan ruangan dari database (halaman Pengaturan) ke daftar RUANG / STD / CEKR
 function applyPG(v){const a=arr(v).sort((x,y)=>x.urut-y.urut);if(!a.length)return;RUANG.splice(0,RUANG.length,...a.map(x=>x.nama));[STD,CEKR].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));a.forEach(x=>{STD[x.nama]=[x.smin,x.smax,x.hmin,x.hmax];CEKR[x.nama]=x.cek.split('|')})}
-// rw: satu baris pengaturan ruangan (dipakai di halaman Pengaturan admin)
-function rw(n='',a=[20,26,40,60],c=[]){return `<div class="rw card" style="padding:16px;border-radius:16px;box-shadow:none"><div class="g"><label>Nama ruangan<input class="rn" value="${esc(n)}" maxlength="30" required></label><label>Suhu min (°C)<input class="a0" type="number" step="0.1" value="${a[0]}" required></label><label>Suhu maks (°C)<input class="a1" type="number" step="0.1" value="${a[1]}" required></label><label>RH min (%)<input class="a2" type="number" value="${a[2]}" required></label><label>RH maks (%)<input class="a3" type="number" value="${a[3]}" required></label><button type="button" class="btn s" style="background:var(--bad)" data-a="rmrow">Hapus Ruangan</button></div><label style="margin-top:12px">Checklist QA/QC (1 item per baris, maks 10)<textarea class="rc" rows="4">${esc(c.join('\n'))}</textarea></label></div>`}
+// ===== BAGIAN: PENGATURAN v3 — pusat pengaturan admin (4 tab) =====
+// Tab: (1) Ruangan, Standar Suhu & Checklist QA/QC  (2) Target Indikator Mutu  (3) SDM Radiografer  (4) Cetak PDF
+// Data Firebase: pengaturan/ruangan, pengaturan/target (lama) + pengaturan/sdm/<id>, pengaturan/pdf (baru). Hanya admin yang boleh mengubah.
+const PG={tab:'ruang',q:'',st:''};
+const PG_TABS=[['ruang','fa-door-open','Ruangan & QA/QC'],['target','fa-bullseye','Target Mutu'],['sdm','fa-user-nurse','SDM Radiografer'],['pdf','fa-file-pdf','Cetak PDF']];
+const pgDd=s=>s?Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5):null;
+const pgTgl=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const pgKey=n=>String(n||'').split(',')[0].toLowerCase().replace(/[^a-z]/g,'');
+const pgTile=(ic,l,v,c)=>`<div style="flex:1;min-width:150px;background:#f8fafc;border:1px solid var(--b);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:center"><i class="fa-solid ${ic}" style="font-size:20px;color:${c||'var(--t)'}"></i><div><div style="font-size:20px;font-weight:900;line-height:1">${v}</div><div class="m" style="font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:.04em;margin-top:3px">${l}</div></div></div>`;
+const pgHint=t=>`<p class="m" style="font-size:12px;line-height:1.7;margin:0 0 14px">${t}</p>`;
+
+// ---------- PDF: nilai bawaan + penerapan ----------
+const PDF0={rs:'RS Mitra Plumbon',unit:'Instalasi Radiologi',alamat:'',kontak:'',c1:'#0a3d3e',c2:'#f58320',c3:'#119c9f',foot:'Dokumen internal Instalasi Radiologi RS Mitra Plumbon',tgl:'1',kJab:'Koordinator Instalasi Radiologi',kNama:'Ino Hadiwinata, A.Md.Rad',hJab:'Kepala Instalasi Radiologi',hNama:'dr. Amelia Rusli Asali, Sp.Rad',logo:''};
+let PDFC={...PDF0},SDM=[];
+const hx=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):[10,61,62]};
+function applyPDF(v){PDFC={...PDF0,...(v||{})};if(!/^#[0-9a-f]{6}$/i.test(PDFC.c1))PDFC.c1=PDF0.c1;if(!/^#[0-9a-f]{6}$/i.test(PDFC.c2))PDFC.c2=PDF0.c2;if(!/^#[0-9a-f]{6}$/i.test(PDFC.c3))PDFC.c3=PDF0.c3;if(cur==='set'&&PG.tab==='pdf'&&!document.activeElement.closest?.('#pgf'))pgDraw()}
+// ---------- SDM: terapkan ke daftar petugas global (PET) bila admin sudah mengisi SDM ----------
+function applySDM(v){SDM=arr(v).sort((a,b)=>(a.urut||0)-(b.urut||0));
+ const a=SDM.filter(x=>x.status!=='0'&&x.nip);if(a.length&&typeof PET!=='undefined')PET.splice(0,PET.length,...a.map(x=>[x.nip,x.nama]));
+ if(cur==='set')list()}
+const sdmAct=()=>SDM.filter(x=>x.status!=='0');
+function sdmExp(x){const o=[];[['STR',x.strExp],['SIP',x.sipExp]].forEach(([k,d])=>{if(!x[k.toLowerCase()]&&!d)return;const n=pgDd(d);o.push(!d?`<span class="m">${k}: tanggal belum diisi</span>`:n<0?bd(k+' kedaluwarsa','bad'):n<=90?bd(k+' '+n+' hr','wt'):bd(k+' s/d '+pgTgl(d),'ok'))});return o.join(' ')||'<span class="m">-</span>'}
+const sdmWarn=x=>['strExp','sipExp'].some(k=>x[k]&&pgDd(x[k])<=90);
+
+// ---------- Pembantu PDF global (dipakai semua modul cetak) ----------
+const pdfSx=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
+const pdfOk=()=>window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable?true:(toast('Library PDF belum termuat, periksa koneksi internet',1),false);
+function pdfKop(d,W,M,judul,sub){const c1=hx(PDFC.c1),c2=hx(PDFC.c2);d.setFillColor(c1[0],c1[1],c1[2]);d.rect(0,0,W,26,'F');d.setFillColor(c2[0],c2[1],c2[2]);d.rect(0,26,W,1.2,'F');let x=M;if(PDFC.logo){try{d.addImage(PDFC.logo,'PNG',M,3.5,19,19);x=M+22}catch(_){}}
+ d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text(pdfSx(PDFC.rs+' - '+PDFC.unit),x,10);d.setFont('helvetica','bold');d.setFontSize(15);d.text(pdfSx(judul),x,18);d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(pdfSx(sub),x,23.5);
+ d.setFontSize(8);if(PDFC.tgl!=='0')d.text('Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-M,10,{align:'right'});if(PDFC.alamat)d.text(pdfSx(PDFC.alamat),W-M,15,{align:'right'});if(PDFC.kontak)d.text(pdfSx(PDFC.kontak),W-M,19.5,{align:'right'})}
+function pdfTtd(d,y,W,M,aud){const w=(W-2*M)/3;[['Auditor',aud],[PDFC.kJab,PDFC.kNama],[PDFC.hJab,PDFC.hNama]].forEach((s,i)=>{const x=M+i*w;d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(30,41,59);d.text(pdfSx(s[0]),x,y);d.line(x,y+24,x+w-10,y+24);d.text(pdfSx(s[1]),x,y+29)})}
+
+// ---------- Kerangka halaman ----------
+function pgF(){return `<h3>Pusat Pengaturan Sistem</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px" id="pgtabs">${pgTabs()}</div><div id="pgf">${pgPanel()}</div>`}
+const pgTabs=()=>PG_TABS.map(t=>`<button type="button" class="btn s ivt${PG.tab===t[0]?' on':''}" style="padding:10px 14px;font-size:11px" data-pg="tab" data-t="${t[0]}"><i class="fa-solid ${t[1]}"></i> ${t[2]}</button>`).join('');
+function pgPanel(){return PG.tab==='ruang'?pgRuang():PG.tab==='target'?pgTarget():PG.tab==='sdm'?pgSdm():pgPdf()}
+function pgDraw(){const p=$('#pgf');if(!p)return;$('#pgtabs').innerHTML=pgTabs();p.innerHTML=pgPanel();list()}
+function pgL(){const n={ruang:'Perubahan berlaku untuk semua perangkat secara langsung dan tercatat di Jejak Audit. Data lama tidak ikut berubah, hanya standar dan checklist untuk input berikutnya. Mengganti nama ruangan tidak mengubah nama pada data lama.',target:'Target khusus dipakai pada status Tercapai/Tidak tercapai di Laporan Harian dan Mingguan, termasuk laporan yang sudah tersimpan. Kosongkan untuk memakai target bawaan dari judul indikator.',pdf:'Pengaturan berlaku untuk semua dokumen PDF (kop, warna, tanda tangan, footer). Gunakan tombol Pratinjau untuk mencoba sebelum dipakai.'};
+ return PG.tab==='sdm'?sdmList():`<h3>Catatan</h3><div class="m" style="padding:16px 20px;line-height:1.7">${n[PG.tab]}</div>`}
+
+// ---------- TAB 1: Ruangan, standar suhu & checklist ----------
+function rw(n='',a=[20,26,40,60],c=[]){return `<div class="rw card" style="padding:16px;border-radius:16px;box-shadow:none"><div class="g"><label>Nama ruangan<input class="rn" value="${esc(n)}" maxlength="30" required></label><label>Suhu min (°C)<input class="a0" type="number" step="0.1" value="${a[0]}" required></label><label>Suhu maks (°C)<input class="a1" type="number" step="0.1" value="${a[1]}" required></label><label>RH min (%)<input class="a2" type="number" value="${a[2]}" required></label><label>RH maks (%)<input class="a3" type="number" value="${a[3]}" required></label></div><label style="margin-top:12px">Checklist QA/QC (1 item per baris, maks 10) <span class="pgc" style="color:var(--t)">${c.length}/10 item</span><textarea class="rc" rows="4">${esc(c.join('\n'))}</textarea></label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn s" style="background:#334155" data-pg="up" title="Naikkan urutan"><i class="fa-solid fa-arrow-up"></i></button><button type="button" class="btn s" style="background:#334155" data-pg="dn" title="Turunkan urutan"><i class="fa-solid fa-arrow-down"></i></button><button type="button" class="btn s" style="background:#334155" data-pg="dup"><i class="fa-regular fa-copy"></i> Duplikat</button><button type="button" class="btn s" style="background:var(--bad)" data-a="rmrow"><i class="fa-solid fa-trash"></i> Hapus Ruangan</button></div></div>`}
+function pgRuang(){const ck=RUANG.reduce((s,r)=>s+(CEKR[r]||[]).length,0);
+ return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">${pgTile('fa-door-open','Ruangan',RUANG.length)}${pgTile('fa-list-check','Item checklist',ck,'var(--o)')}${pgTile('fa-temperature-half','Rata-rata rentang suhu',(RUANG.reduce((s,r)=>s+((STD[r]||[0,0])[1]-(STD[r]||[0,0])[0]),0)/Math.max(RUANG.length,1)).toFixed(1)+' °C','#0ea5e9')}</div>
+ ${pgHint('Atur nama ruangan, batas suhu dan kelembaban (RH), serta checklist QA/QC harian. Nilai di luar batas otomatis ditandai pada Monitoring Suhu. Urutan di sini menjadi urutan pada formulir.')}
+ <form data-f="set"><div id="rws" style="display:grid;gap:14px">${RUANG.map(r=>rw(r,STD[r],CEKR[r])).join('')}</div>
+ <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn s" style="background:var(--o);padding:12px 16px" data-a="addrow">+ Tambah Ruangan</button><button type="button" class="btn s" style="background:#64748b;padding:12px 16px" data-pg="applyall" title="Salin batas suhu & RH ruangan pertama ke semua ruangan">Samakan Standar Semua Ruangan</button><button type="button" class="btn s" style="background:#94a3b8;padding:12px 16px" data-pg="reload">Batalkan Perubahan</button><button class="btn"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button></div></form>`}
+
+// ---------- TAB 2: Target indikator mutu ----------
+function pgTarget(){return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px"><label style="flex:1;min-width:220px">Cari indikator<input id="pgtq" placeholder="Ketik nama atau nomor indikator..." data-pgq="target"></label></div><div id="tgw">${LH.tgEd()}</div>`}
+function pgTgFilt(){const q=($('#pgtq')||{}).value;const rows=document.querySelectorAll('#tgbox tr');rows.forEach((r,i)=>{if(!i)return;r.style.display=!q||r.textContent.toLowerCase().includes(q.toLowerCase())?'':'none'})}
+
+// ---------- TAB 3: SDM Radiografer ----------
+function pgSdm(){const a=sdmAct(),w=a.filter(sdmWarn).length,mo=today().slice(5,7),bl=a.filter(x=>(x.tglLahir||'').slice(5,7)===mo).length;
+ return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">${pgTile('fa-users','Total SDM',SDM.length)}${pgTile('fa-user-check','Aktif',a.length,'var(--ok)')}${pgTile('fa-id-card','STR/SIP ≤ 90 hari',w,w?'var(--bad)':'#94a3b8')}${pgTile('fa-cake-candles','Ulang tahun bulan ini',bl,'var(--o)')}</div>
+ ${pgHint('Data induk SDM Instalasi Radiologi. Staf aktif yang memiliki NIP otomatis menjadi pilihan petugas pada Peminjaman Sarpras dan Audit Ino. Tanggal lahir dipakai untuk pengingat ulang tahun di dashboard. Nonaktifkan staf yang sudah tidak bertugas tanpa menghapus riwayatnya.')}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:200px">Cari<input id="pgsq" value="${esc(PG.q)}" placeholder="Nama, NIP, jabatan..." data-pgq="sdm"></label><label style="min-width:150px">Status<select id="pgss" data-pgq="sdmst"><option value="">Semua<option value="1"${PG.st==='1'?' selected':''}>Aktif<option value="0"${PG.st==='0'?' selected':''}>Nonaktif<option value="w"${PG.st==='w'?' selected':''}>STR/SIP segera habis</select></label>
+ <button type="button" class="btn" data-pg="sdmadd"><i class="fa-solid fa-user-plus"></i> Tambah SDM</button><button type="button" class="btn s" style="background:#334155;padding:13px 14px" data-pg="sdmxl"><i class="fa-solid fa-file-excel"></i> Excel</button><button type="button" class="btn s" style="background:#334155;padding:13px 14px" data-pg="sdmpdf"><i class="fa-solid fa-file-pdf"></i> PDF</button></div>`}
+function sdmList(){const q=PG.q.toLowerCase(),r=SDM.filter(x=>(!q||['nama','nip','jabatan','hp'].some(k=>String(x[k]||'').toLowerCase().includes(q)))&&(!PG.st||(PG.st==='w'?x.status!=='0'&&sdmWarn(x):(PG.st==='1')===(x.status!=='0'))));
+ if(!SDM.length)return `<h3>Daftar SDM</h3><div style="padding:24px;text-align:center"><p class="m" style="margin:0 0 14px">Belum ada data SDM. Muat dari daftar petugas dan tanggal lahir yang sudah ada di dashboard, atau tambah manual.</p><button class="btn" data-pg="sdmseed"><i class="fa-solid fa-download"></i> Impor Daftar Bawaan (${PET.length} petugas)</button></div>`;
+ return `<h3>Daftar SDM <span class="m" style="font-weight:600;font-size:12px">(${r.length} dari ${SDM.length})</span></h3>`+tbl(['No','Nama','NIP','Jabatan','Lahir','HP','STR / SIP','Status','Aksi'],r.map((x,i)=>[i+1,`<b>${esc(x.nama)}</b>`,esc(x.nip||'-'),esc(x.jabatan||'-'),pgTgl(x.tglLahir),esc(x.hp||'-'),sdmExp(x),x.status==='0'?bd('Nonaktif','bad'):bd('Aktif','ok'),
+  `<button class="btn s" data-pg="sdmedit" data-id="${x.id}">Edit</button> <button class="btn s" style="background:#334155" data-pg="sdmup" data-id="${x.id}" title="Naikkan"><i class="fa-solid fa-arrow-up"></i></button> <button class="btn s" style="background:#334155" data-pg="sdmdn" data-id="${x.id}" title="Turunkan"><i class="fa-solid fa-arrow-down"></i></button> <button class="btn s" style="background:var(--o)" data-pg="sdmtog" data-id="${x.id}">${x.status==='0'?'Aktifkan':'Nonaktifkan'}</button> <button class="btn s" style="background:var(--bad)" data-pg="sdmdel" data-id="${x.id}">Hapus</button>`]))}
+const SDM_JAB=['Radiografer','Dokter Spesialis Radiologi','Dokter Pelaksana','Perawat','Administrasi','Petugas Proteksi Radiasi','Lainnya'];
+async function sdmForm(x){x=x||{};const f=(l,k,t,a='')=>`<label style="text-align:left;margin-top:10px;display:block">${l}<input id="s_${k}" type="${t}" value="${esc(x[k]||'')}" ${a}></label>`;
+ const r=await Swal.fire({title:x.id?'Edit SDM':'Tambah SDM',showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',width:520,
+  html:f('Nama lengkap + gelar','nama','text','maxlength="80"')+f('NIP','nip','text','maxlength="30" inputmode="numeric"')+`<label style="text-align:left;margin-top:10px;display:block">Jabatan<select id="s_jabatan">${SDM_JAB.map(j=>`<option${(x.jabatan||'Radiografer')===j?' selected':''}>${j}</option>`).join('')}</select></label>`+f('Tanggal lahir','tglLahir','date')+f('No. HP (08...)','hp','tel','maxlength="15"')+f('No. STR','str','text','maxlength="60"')+f('STR berlaku s/d','strExp','date')+f('No. SIP','sip','text','maxlength="60"')+f('SIP berlaku s/d','sipExp','date')+f('Keterangan','ket','text','maxlength="100"'),
+  preConfirm:()=>{const v=Object.fromEntries(['nama','nip','jabatan','tglLahir','hp','str','strExp','sip','sipExp','ket'].map(k=>[k,document.getElementById('s_'+k).value.trim()]));
+   if(v.nama.length<3)return Swal.showValidationMessage('Nama wajib diisi');if(v.nip&&!/^[0-9]{4,20}$/.test(v.nip))return Swal.showValidationMessage('NIP hanya angka (4-20 digit)');
+   if(v.hp&&!/^08[0-9]{8,12}$/.test(v.hp))return Swal.showValidationMessage('No. HP harus diawali 08, 10-14 digit');
+   if(v.nip&&SDM.some(s=>s.nip===v.nip&&s.id!==x.id))return Swal.showValidationMessage('NIP sudah dipakai SDM lain');
+   if(SDM.some(s=>pgKey(s.nama)===pgKey(v.nama)&&s.id!==x.id))return Swal.showValidationMessage('Nama sudah ada di daftar');return v}});
+ if(!r.isConfirmed)return;const b=base();
+ if(x.id){await db.ref('pengaturan/sdm/'+x.id).update(r.value);audit('ubah','pengaturan','sdm/'+x.id,'SDM diubah: '+x.nama+' | '+diff(x,r.value))}
+ else{const urut=Math.max(0,...SDM.map(s=>s.urut||0))+1,k=db.ref('pengaturan/sdm').push();await k.set({...r.value,status:'1',urut,...b});audit('tambah','pengaturan','sdm/'+k.key,'SDM baru: '+r.value.nama)}
+ toast('SDM tersimpan ✓')}
+async function sdmSeed(){if(!await ask('Impor '+PET.length+' petugas dan tanggal lahir dari daftar bawaan?'))return;const b=base(),u={};let n=Math.max(0,...SDM.map(s=>s.urut||0)),ex=new Set(SDM.map(s=>pgKey(s.nama))),add=0;
+ const bdm={};BD.forEach(([nm,d])=>bdm[pgKey(nm)]=[nm,d]);const all=[...PET.map(([nip,nm])=>({nip,nm})),...BD.map(([nm])=>({nip:'',nm}))];
+ all.forEach(p=>{const k=pgKey(p.nm);if(ex.has(k))return;ex.add(k);n++;add++;const id=db.ref('pengaturan/sdm').push().key;
+  u['pengaturan/sdm/'+id]={nama:p.nm,nip:p.nip,jabatan:/^dr\.?\s/i.test(p.nm)?'Dokter Spesialis Radiologi':'Radiografer',tglLahir:(bdm[k]||[])[1]||'',status:'1',urut:n,...b}});
+ if(!add)return toast('Semua data bawaan sudah ada',0,1);await db.ref().update(u);audit('tambah','pengaturan','sdm','Impor awal SDM: '+add+' orang');toast(add+' SDM diimpor ✓')}
+async function sdmMove(id,d){const a=SDM.slice(),i=a.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];const u={};a.forEach((x,k)=>{if((x.urut||0)!==k+1)u['pengaturan/sdm/'+x.id+'/urut']=k+1});await db.ref().update(u)}
+function sdmXl(){if(!window.XLSX)return toast('Library Excel belum termuat, periksa koneksi internet',1);if(!SDM.length)return toast('Belum ada data SDM',1);
+ const ws=XLSX.utils.json_to_sheet(SDM.map((x,i)=>({No:i+1,Nama:x.nama,NIP:x.nip||'','Jabatan':x.jabatan||'','Tanggal Lahir':x.tglLahir||'','No HP':x.hp||'','No STR':x.str||'','STR s/d':x.strExp||'','No SIP':x.sip||'','SIP s/d':x.sipExp||'',Status:x.status==='0'?'Nonaktif':'Aktif',Keterangan:x.ket||''})));
+ ws['!cols']=[5,34,14,26,13,14,22,12,22,12,10,24].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'SDM Radiologi');XLSX.writeFile(wb,'SDM_Radiologi_'+today()+'.xlsx');toast('Excel diunduh')}
+function sdmPdf(){if(!pdfOk())return;if(!SDM.length)return toast('Belum ada data SDM',1);const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=12;pdfKop(d,W,M,'DAFTAR SDM INSTALASI RADIOLOGI','Per '+pgTgl(today())+'  |  '+sdmAct().length+' aktif dari '+SDM.length+' SDM');
+ d.autoTable({startY:33,head:[['No','Nama','NIP','Jabatan','Tgl Lahir','No HP','No STR','STR s/d','No SIP','SIP s/d','Status']],body:SDM.map((x,i)=>[i+1,x.nama,x.nip||'-',x.jabatan||'-',pgTgl(x.tglLahir),x.hp||'-',x.str||'-',pgTgl(x.strExp),x.sip||'-',pgTgl(x.sipExp),x.status==='0'?'Nonaktif':'Aktif'].map(c=>typeof c==='string'?pdfSx(c):c)),theme:'grid',margin:{left:M,right:M},styles:{fontSize:7.5,cellPadding:1.8},headStyles:{fillColor:hx(PDFC.c3),textColor:255}});
+ pdfTtd(d,Math.min(d.lastAutoTable.finalY+10,170),W,M,'');d.save('SDM_Radiologi_'+today()+'.pdf')}
+
+// ---------- TAB 4: Cetak PDF ----------
+function pgPdf(){const c=PDFC,f=(l,k,a='')=>`<label>${l}<input name="${k}" value="${esc(c[k]||'')}" ${a}></label>`,col=(l,k)=>`<label>${l}<input name="${k}" type="color" value="${esc(c[k])}" style="height:46px;padding:4px"></label>`;
+ return pgHint('Atur identitas kop, warna, tanda tangan dan footer yang dipakai semua dokumen PDF (audit linen, bukti peminjaman, operan, laporan mingguan, audit Ino, daftar SDM).')+
+ `<form data-f="pdfset"><h4 style="margin:0 0 10px;font-size:13px">Kop surat</h4><div class="g">${f('Nama rumah sakit','rs','maxlength="60" required')}${f('Nama unit','unit','maxlength="60" required')}${f('Alamat (opsional)','alamat','maxlength="120"')}${f('Telepon / email (opsional)','kontak','maxlength="80"')}</div>
+ <div style="display:flex;gap:14px;align-items:center;margin:14px 0;flex-wrap:wrap"><div id="pglogo" style="width:64px;height:64px;border:2px dashed var(--b);border-radius:12px;display:grid;place-items:center;overflow:hidden;background:#f8fafc">${c.logo?`<img src="${c.logo}" style="max-width:100%;max-height:100%">`:'<i class="fa-regular fa-image m"></i>'}</div><label style="flex:1;min-width:220px">Logo (PNG/JPG, otomatis diperkecil)<input type="file" accept="image/png,image/jpeg" data-pgq="logo"></label>${c.logo?'<button type="button" class="btn s" style="background:var(--bad)" data-pg="logoclr">Hapus Logo</button>':''}</div>
+ <h4 style="margin:18px 0 10px;font-size:13px">Warna</h4><div class="g">${col('Warna kop (gelap)','c1')}${col('Warna garis aksen','c2')}${col('Warna header tabel','c3')}<label>Tanggal cetak pada kop<select name="tgl"><option value="1"${c.tgl!=='0'?' selected':''}>Tampilkan<option value="0"${c.tgl==='0'?' selected':''}>Sembunyikan</select></label></div>
+ <h4 style="margin:18px 0 10px;font-size:13px">Tanda tangan</h4><div class="g">${f('Jabatan koordinator','kJab','maxlength="60"')}${f('Nama koordinator','kNama','maxlength="60"')}${f('Jabatan kepala instalasi','hJab','maxlength="60"')}${f('Nama kepala instalasi','hNama','maxlength="60"')}</div>
+ <h4 style="margin:18px 0 10px;font-size:13px">Footer</h4><div class="g">${f('Teks footer dokumen','foot','maxlength="120"')}</div>
+ <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan PDF</button><button type="button" class="btn s" style="background:#334155;padding:13px 16px" data-pg="pdfprev"><i class="fa-solid fa-eye"></i> Pratinjau PDF</button><button type="button" class="btn s" style="background:#94a3b8;padding:13px 16px" data-pg="pdfreset">Kembalikan ke Bawaan</button></div></form>`}
+function pdfRead(){const f=document.querySelector('form[data-f="pdfset"]'),o={...PDFC};if(!f)return o;['rs','unit','alamat','kontak','c1','c2','c3','tgl','kJab','kNama','hJab','hNama','foot'].forEach(k=>{if(f.elements[k])o[k]=f.elements[k].value.trim()});return o}
+function pdfPrev(){if(!pdfOk())return;const keep=PDFC;PDFC=pdfRead();try{const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=14;pdfKop(d,W,M,'PRATINJAU DOKUMEN','Contoh tampilan kop, tabel, tanda tangan dan footer');
+ d.autoTable({startY:33,head:[['No','Uraian','Hasil']],body:[[1,'Contoh baris data','Sesuai'],[2,'Contoh baris data kedua','Perlu tindak lanjut']],theme:'grid',margin:{left:M,right:M},headStyles:{fillColor:hx(PDFC.c3),textColor:255}});
+ pdfTtd(d,d.lastAutoTable.finalY+14,W,M,'Petugas');d.setFontSize(7.5);d.setTextColor(148,163,184);d.text(pdfSx(PDFC.foot),M,291);d.save('Pratinjau_PDF.pdf')}finally{PDFC=keep}}
+function pdfLogo(file){if(!file)return;if(file.size>4e6)return toast('Ukuran gambar terlalu besar (maks 4 MB)',1);const im=new Image(),u=URL.createObjectURL(file);
+ im.onload=()=>{const s=Math.min(1,160/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s)),z=Math.max(w,h),c=document.createElement('canvas');c.width=c.height=z;c.getContext('2d').drawImage(im,Math.round((z-w)/2),Math.round((z-h)/2),w,h);URL.revokeObjectURL(u);
+  const d=c.toDataURL('image/png');if(d.length>60000)return toast('Logo terlalu kompleks, gunakan gambar yang lebih sederhana',1);PDFC.logo=d;const b=$('#pglogo');if(b)b.innerHTML=`<img src="${d}" style="max-width:100%;max-height:100%">`;toast('Logo siap, klik Simpan Pengaturan PDF',0,1)};
+ im.onerror=()=>toast('File gambar tidak dapat dibaca',1);im.src=u}
+
+// ---------- Aksi tombol Pengaturan ----------
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||!U||U.role!=='admin')return;const k=b.dataset.pg,id=b.dataset.id,run=p=>p.catch(x=>toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Hanya admin yang dapat mengubah pengaturan.':x.message,1));
+ if(k==='tab'){PG.tab=b.dataset.t;pgDraw();return}
+ const row=b.closest('.rw');
+ if(k==='up'&&row&&row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling);
+ if(k==='dn'&&row&&row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row);
+ if(k==='dup'&&row){const g=n=>row.querySelector(n).value;row.insertAdjacentHTML('afterend',rw(g('.rn').slice(0,26)+' (2)',[0,1,2,3].map(i=>+g('.a'+i)),g('.rc').split('\n').map(x=>x.trim()).filter(Boolean)))}
+ if(k==='applyall'){const r=[...document.querySelectorAll('.rw')];if(r.length<2)return;ask('Samakan batas suhu dan RH semua ruangan dengan ruangan pertama?').then(y=>y&&r.slice(1).forEach(x=>[0,1,2,3].forEach(i=>x.querySelector('.a'+i).value=r[0].querySelector('.a'+i).value)))}
+ if(k==='reload')ask('Batalkan semua perubahan yang belum disimpan?').then(y=>y&&pgDraw());
+ if(k==='sdmadd')run(sdmForm());
+ if(k==='sdmedit')run(sdmForm(SDM.find(x=>x.id===id)));
+ if(k==='sdmseed')run(sdmSeed());
+ if(k==='sdmup')run(sdmMove(id,-1));if(k==='sdmdn')run(sdmMove(id,1));
+ if(k==='sdmtog'){const x=SDM.find(i=>i.id===id),n=x.status==='0'?'1':'0';run(db.ref('pengaturan/sdm/'+id+'/status').set(n).then(()=>{audit('ubah','pengaturan','sdm/'+id,x.nama+': '+(n==='1'?'diaktifkan':'dinonaktifkan'));toast('Status diperbarui ✓')}))}
+ if(k==='sdmdel'){const x=SDM.find(i=>i.id===id);ask('Hapus '+x.nama+' dari daftar SDM?').then(y=>y&&run(db.ref('pengaturan/sdm/'+id).remove().then(()=>{audit('hapus','pengaturan','sdm/'+id,'SDM dihapus: '+x.nama+(x.nip?' (NIP '+x.nip+')':''),strip(x));toast('SDM dihapus')})))}
+ if(k==='sdmxl')sdmXl();if(k==='sdmpdf')sdmPdf();
+ if(k==='pdfprev')pdfPrev();
+ if(k==='logoclr'){PDFC.logo='';run(db.ref('pengaturan/pdf/logo').remove().then(()=>{audit('ubah','pengaturan','pdf','Logo PDF dihapus');pgDraw()}))}
+ if(k==='pdfreset')ask('Kembalikan semua pengaturan PDF ke bawaan?').then(y=>y&&run(db.ref('pengaturan/pdf').remove().then(()=>{audit('ubah','pengaturan','pdf','Pengaturan PDF dikembalikan ke bawaan');toast('Dikembalikan ke bawaan');pgDraw()})))});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.classList&&t.classList.contains('rc')){const n=t.value.split('\n').map(x=>x.trim()).filter(Boolean).length,s=t.closest('label').querySelector('.pgc');if(s){s.textContent=n+'/10 item';s.style.color=n>10||!n?'var(--bad)':'var(--t)'}}
+ const q=t.dataset&&t.dataset.pgq;if(!q)return;
+ if(q==='target')pgTgFilt();if(q==='sdm'){PG.q=t.value;list()}if(q==='sdmst'){PG.st=t.value;list()}if(q==='logo')pdfLogo(t.files&&t.files[0])});
+
 // ===== BAGIAN: KOMPONEN TAMPILAN — ask = konfirmasi Ya/Batal, tbl = tabel, bd = badge status, fdt = format tanggal-jam =====
 const ask=t=>Swal.fire({title:t,icon:'warning',showCancelButton:true,confirmButtonColor:'#119c9f',cancelButtonColor:'#94a3b8',confirmButtonText:'Ya',cancelButtonText:'Batal'}).then(r=>r.isConfirmed);
 const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.length?r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="m">Belum ada data</td></tr>`}</table></div>`;
@@ -516,9 +644,7 @@ usr:{f:()=>`<h3>Tambah Pengguna</h3><form data-f="usr" class="g">
  l:()=>`<h3>Daftar Pengguna</h3>`+tbl(['Nama','Email','Role','UID','Aksi'],USR.map(x=>[esc(x.nama),esc(x.email||'-'),bd(x.role,x.role==='admin'?'wt':''),`<span class="m">${esc(x.id)}</span>`,
    `<button class="btn s" data-a="role" data-id="${x.id}">Ubah role</button> ${x.email?`<button class="btn s" data-a="reset" data-id="${x.id}">Reset PW</button> `:''}<button class="btn s" style="background:var(--bad)" data-a="deluser" data-id="${x.id}">Cabut</button>`]))},
 // --- ADMIN: pengaturan ruangan, standar suhu & checklist ---
-set:{f:()=>`<h3>Ruangan, Standar Suhu & Checklist QA/QC</h3><form data-f="set"><div id="rws" style="display:grid;gap:14px">${RUANG.map(r=>rw(r,STD[r],CEKR[r])).join('')}</div>
- <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn s" style="background:var(--o);padding:12px 16px" data-a="addrow">+ Tambah Ruangan</button><button class="btn">Simpan Pengaturan</button></div></form><div id="tgw">${LH.tgEd()}</div>`,
- l:()=>`<h3>Catatan</h3><div class="m" style="padding:16px 20px;line-height:1.7">Perubahan berlaku untuk semua perangkat secara langsung. Setiap perubahan pengaturan tercatat di Jejak Audit. Data lama tidak ikut berubah, hanya standar dan checklist untuk input berikutnya.</div>`},
+set:{f:()=>pgF(),l:()=>pgL()},
 // --- ADMIN: riwayat perubahan (audit) + tombol pulihkan ---
 aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">Semua modul${['jadwal','suhu','qc','pinjam','operan','laporan','users','pengaturan','radiasi','linen','linen_jenis'].map(m=>`<option${fm===m?' selected':''}>${m}</option>`).join('')}</select></h3>`+
  tbl(['Waktu','Petugas','Aksi','Modul','Keterangan',''],AUD.filter(x=>!fm||x.modul===fm).slice(0,150).map(x=>[fdt(x.ts),esc(x.oleh),bd(x.aksi,x.aksi==='hapus'?'bad':x.aksi==='ubah'?'wt':'ok'),esc(x.modul),`<span style="white-space:normal;display:block;max-width:440px">${esc(x.ringkas)}</span>`,
@@ -576,6 +702,10 @@ async set(){const rows=[...document.querySelectorAll('.rw')].map(r=>({nama:r.que
   const o={};rows.forEach((r,i)=>{if(r.nama&&!/^[A-Za-z0-9 _()&+-]{1,30}$/.test(r.nama))throw Error('Nama ruangan hanya boleh huruf, angka, spasi dan _ ( ) & + - : '+r.nama);if(!r.nama||r.a.some(isNaN)||r.a[0]>=r.a[1]||r.a[2]>=r.a[3])throw Error('Periksa nama dan batas (min < maks): '+(r.nama||'baris '+(i+1)));
     if(!r.cek.length||r.cek.length>10||r.cek.join('|').length>800)throw Error('Checklist 1-10 item: '+r.nama);o['r'+i]={nama:r.nama,smin:r.a[0],smax:r.a[1],hmin:r.a[2],hmax:r.a[3],cek:r.cek.join('|'),urut:i}});
   await db.ref('pengaturan/ruangan').set(o);audit('ubah','pengaturan','ruangan','Pengaturan ruangan & checklist diperbarui ('+rows.length+' ruangan: '+rows.map(r=>r.nama).join(', ')+')')},
+// SIMPAN PENGATURAN CETAK PDF (admin)
+async pdfset(d){if(U.role!=='admin')throw Error('Hanya admin');const o={};['rs','unit','alamat','kontak','kJab','kNama','hJab','hNama','foot'].forEach(k=>o[k]=String(d[k]||'').trim().slice(0,120));
+  if(!o.rs||!o.unit)throw Error('Nama rumah sakit dan unit wajib diisi');['c1','c2','c3'].forEach(k=>{if(!/^#[0-9a-f]{6}$/i.test(d[k]||''))throw Error('Format warna tidak valid');o[k]=d[k]});o.tgl=d.tgl==='0'?'0':'1';o.logo=PDFC.logo||'';
+  await db.ref('pengaturan/pdf').set(o);audit('ubah','pengaturan','pdf','Pengaturan cetak PDF diperbarui ('+o.rs+' / '+o.unit+(o.logo?', dengan logo':'')+')');setTimeout(pgDraw,50)},
 // BUAT AKUN pengguna baru (admin)
 async usr(d){const ap=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(firebase.app().options,'sec');
   const c=await ap.auth().createUserWithEmailAndPassword(d.email,d.password);
@@ -786,16 +916,15 @@ async function seed(){if(U.role!=='admin')return;
 
 // ---------- CETAK & EKSPOR ----------
 const sx=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
-function kop(d,W,M,judul,sub){d.setFillColor(10,61,62);d.rect(0,0,W,26,'F');d.setFillColor(245,131,32);d.rect(0,26,W,1.2,'F');d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text('RS Mitra Plumbon - Instalasi Radiologi',M,10);
- d.setFont('helvetica','bold');d.setFontSize(15);d.text(sx(judul),M,18);d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(sx(sub),M,23.5);d.setFontSize(8);d.text('Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-M,10,{align:'right'})}
-function ttd(d,y,W,M,aud){const w=(W-2*M)/3;[['Auditor',aud],['Koordinator Instalasi Radiologi','Ino Hadiwinata, A.Md.Rad'],['Kepala Instalasi Radiologi','dr. Amelia Rusli Asali, Sp.Rad']].forEach((s,i)=>{const x=M+i*w;d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(30,41,59);d.text(s[0],x,y);d.line(x,y+24,x+w-10,y+24);d.text(sx(s[1]),x,y+29)})}
+function kop(d,W,M,judul,sub){return pdfKop(d,W,M,judul,sub)}
+function ttd(d,y,W,M,aud){return pdfTtd(d,y,W,M,aud)}
 const okPdf=()=>window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable?true:(toast('Library PDF belum termuat, periksa koneksi internet',1),false);
 function pdfDoc(id){const x=st.trx.find(i=>i.id===id);if(!x||!okPdf())return;
  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=14,L=ids(x);kop(d,W,M,'BERITA ACARA AUDIT LINEN BULANAN','Periode '+bl(x.bulan)+'  |  No. '+x.nomor);
  d.autoTable({startY:33,body:[['Periode audit',bl(x.bulan)],['Tanggal audit',tglI(x.tanggal)],['Auditor',x.petugas||x.oleh],['Dicatat sistem',fdt(x.ts)]].map(r=>r.map(sx)),theme:'grid',margin:{left:M,right:M},styles:{fontSize:9,cellPadding:1.8,lineColor:[203,213,225],lineWidth:.2},columnStyles:{0:{cellWidth:40,fontStyle:'bold',fillColor:[232,244,244],textColor:[10,61,62]}}});
  const body=L.map((j,i)=>{const dd=dif(x,j);return[i+1,jn(j),awOf(x,j),num(x.items[j]),dd===0?'0':sg(dd),dd===0?'Sesuai':dd<0?'Kurang':'Lebih',(x.cat&&x.cat[j])||'-']});
  body.push(['','TOTAL',L.reduce((s,j)=>s+awOf(x,j),0),L.reduce((s,j)=>s+num(x.items[j]),0),sg(net(x)),sesuai(x)+'/'+L.length+' sesuai','']);
- d.autoTable({startY:d.lastAutoTable.finalY+7,head:[['No','Jenis Linen','Stok Awal (Terkunci)','Hasil Hitung','Selisih','Status','Catatan']],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.8,cellPadding:2,lineColor:[203,213,225],lineWidth:.2,valign:'middle'},headStyles:{fillColor:[17,156,159],textColor:255,halign:'center'},alternateRowStyles:{fillColor:[248,250,252]},
+ d.autoTable({startY:d.lastAutoTable.finalY+7,head:[['No','Jenis Linen','Stok Awal (Terkunci)','Hasil Hitung','Selisih','Status','Catatan']],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.8,cellPadding:2,lineColor:[203,213,225],lineWidth:.2,valign:'middle'},headStyles:{fillColor:hx(PDFC.c3),textColor:255,halign:'center'},alternateRowStyles:{fillColor:[248,250,252]},
   columnStyles:{0:{halign:'center',cellWidth:10},2:{halign:'center',cellWidth:30},3:{halign:'center',cellWidth:24},4:{halign:'center',cellWidth:18},5:{halign:'center',cellWidth:26}},
   didParseCell:h=>{if(h.section!=='body')return;if(h.row.index===body.length-1)h.cell.styles.fontStyle='bold';else if(h.column.index===4||h.column.index===5){const dd=parseInt(body[h.row.index][4],10)||0;h.cell.styles.fontStyle='bold';h.cell.styles.textColor=dd===0?[5,150,105]:dd<0?[220,38,38]:[196,100,15]}}});
  let y=d.lastAutoTable.finalY+7;d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(100,116,139);
@@ -808,7 +937,7 @@ function pdfThn(){if(!okPdf())return;const T=st.thn,ja=JA(),mon=Array.from({leng
  const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=12;kop(d,W,M,'REKAP AUDIT LINEN TAHUNAN','Tahun '+T+'  |  hasil hitung fisik per bulan dibandingkan stok awal terkunci');
  const cell=(x,j)=>!x||x.items[j.id]==null?'-':String(num(x.items[j.id])),body=ja.map((j,i)=>[i+1,j.nama,num(j.awal),...mon.map(x=>cell(x,j))]);
  body.push(['','Jenis sesuai','',...mon.map(x=>x?sesuai(x)+'/'+ids(x).length:'-')]);body.push(['','Total selisih','',...mon.map(x=>x?sg(net(x)):'-')]);
- d.autoTable({startY:33,head:[['No','Jenis Linen','Awal',...BN.map(b=>b.slice(0,3))]],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.6,cellPadding:1.8,halign:'center',lineColor:[203,213,225],lineWidth:.2},headStyles:{fillColor:[17,156,159],textColor:255},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:{0:{cellWidth:9},1:{halign:'left',cellWidth:55},2:{fontStyle:'bold',cellWidth:16}},
+ d.autoTable({startY:33,head:[['No','Jenis Linen','Awal',...BN.map(b=>b.slice(0,3))]],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.6,cellPadding:1.8,halign:'center',lineColor:[203,213,225],lineWidth:.2},headStyles:{fillColor:hx(PDFC.c3),textColor:255},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:{0:{cellWidth:9},1:{halign:'left',cellWidth:55},2:{fontStyle:'bold',cellWidth:16}},
   didParseCell:h=>{if(h.section!=='body')return;const r=h.row.index,c=h.column.index;if(r>=ja.length){h.cell.styles.fontStyle='bold';return}if(c<3)return;const x=mon[c-3];if(!x||x.items[ja[r].id]==null)return;const dd=dif(x,ja[r].id);h.cell.styles.fontStyle='bold';h.cell.styles.textColor=dd===0?[5,150,105]:dd<0?[220,38,38]:[196,100,15]}});
  let y=d.lastAutoTable.finalY+6;d.setFontSize(8);d.setTextColor(100,116,139);d.text('Hijau = sesuai stok awal, merah = kurang, oranye = lebih. Tanda - berarti bulan tersebut belum diaudit.',M,y);y+=10;
  if(y>160){d.addPage();y=22}ttd(d,y,W,M,U.nama);d.save('rekap-audit-linen-'+T+'.pdf')}
@@ -862,10 +991,10 @@ function pdfOperan(x){
  const hm=t=>{const z=new Date(t);return p2(z.getHours())+'.'+p2(z.getMinutes())+' WIB'},tg=t=>new Date(t).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const ts=x.ts||Date.now(),zt=new Date(ts),tgl=x.tanggal?tg(x.tanggal+'T00:00:00'):tg(ts);
  const no='OPR-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes());
- const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,DK=[10,61,62],OR=[245,131,32],TEAL=[17,156,159];
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,DK=hx(PDFC.c1),OR=hx(PDFC.c2),TEAL=hx(PDFC.c3);
  // kop surat
- d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(18);d.text('RS Mitra Plumbon',M,14);
- d.setFontSize(9.5);d.text('INSTALASI RADIOLOGI',M,20.5,{charSpace:1.15});
+ d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(18);d.text(pdfSx(PDFC.rs),M,14);
+ d.setFontSize(9.5);d.text(pdfSx(PDFC.unit.toUpperCase()),M,20.5,{charSpace:1.15});
  d.setFontSize(7.5);d.text('Cirebon, Jawa Barat',M,25.5);
  d.setFontSize(7);d.text('NOMOR DOKUMEN',W-M,11,{align:'right'});d.setFontSize(11);d.text(no,W-M,17.5,{align:'right'});
  d.setDrawColor(203,213,225);d.setLineWidth(.3);d.line(M,29,W-M,29);
@@ -927,10 +1056,10 @@ function pdfBukti(x){
  const lim=x.ts+4*36e5,same=new Date(lim).toDateString()===new Date(x.ts).toDateString(),zt=new Date(x.ts);
  const tP=tg(x.ts)+', pukul '+hm(x.ts),tB=(same?'':tg(lim)+', ')+'pukul '+hm(lim),alat=x.alat||ALAT;
  const no='SPR-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes());
- const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a5'}),W=148,M=12,TEAL=[17,156,159],DK=[10,61,62],OR=[245,131,32];
+ const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a5'}),W=148,M=12,TEAL=hx(PDFC.c3),DK=hx(PDFC.c1),OR=hx(PDFC.c2);
  // kop surat (putih, teks hitam sesuai format cetak baru)
- d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(16);d.text('RS Mitra Plumbon',M,12);
- d.setFontSize(8.5);d.text('INSTALASI RADIOLOGI',M,18,{charSpace:1.15});
+ d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(16);d.text(pdfSx(PDFC.rs),M,12);
+ d.setFontSize(8.5);d.text(pdfSx(PDFC.unit.toUpperCase()),M,18,{charSpace:1.15});
  d.setFontSize(7);d.text('Cirebon, Jawa Barat',M,22.5);
  d.setFontSize(6.5);d.text('NOMOR DOKUMEN',W-M,10,{align:'right'});d.setFontSize(10);d.text(no,W-M,16,{align:'right'});
  // judul
@@ -995,7 +1124,7 @@ function ACT(k,id,n){const e=p=>p.catch(y=>toast(y.message,1)),me=auth.currentUs
     window.open(waUrl(x),'_blank','noopener');e(db.ref('jadwal/'+x.id+'/wa').set(Date.now()))}
   if(k==='more'){LM[n]+=40;list()}
   if(k==='tv')tvOpen();
-  if(k==='pdfj'){const r=S.jadwal.filter(x=>vw==='minggu'?x.tanggal>=today()&&x.tanggal<=addd(6):x.tanggal===tgl).sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1),d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,16);d.setFontSize(12);d.setTextColor(0);d.text(vw==='minggu'?'JADWAL 7 HARI '+today()+' s/d '+addd(6):'JADWAL PEMERIKSAAN '+tgl,14,24);
+  if(k==='pdfj'){const r=S.jadwal.filter(x=>vw==='minggu'?x.tanggal>=today()&&x.tanggal<=addd(6):x.tanggal===tgl).sort((a,b)=>(a.tanggal+a.jam)<(b.tanggal+b.jam)?-1:1),d=new window.jspdf.jsPDF();d.setFontSize(14);d.setTextColor(17,156,159);d.text((PDFC.rs+' - '+PDFC.unit),14,16);d.setFontSize(12);d.setTextColor(0);d.text(vw==='minggu'?'JADWAL 7 HARI '+today()+' s/d '+addd(6):'JADWAL PEMERIKSAAN '+tgl,14,24);
     d.autoTable({startY:30,head:[['Hari','Tanggal','Jam','No. RM','Pemeriksaan','Status','Petugas']],body:r.map(x=>[hrI(x.tanggal),tglI(x.tanggal),x.jam,x.noRM,x.rencana,x.status,x.oleh])});d.save('jadwal-'+tgl+'.pdf')}
   if(k==='addrow')$('#rws').insertAdjacentHTML('beforeend',rw());
   if(k==='pulih'){const a=AUD.find(i=>i.id===id);ask('Pulihkan data ini?').then(y=>y&&e(db.ref(a.modul+'/'+a.ref).set(JSON.parse(a.sebelum)).then(()=>{audit('tambah',a.modul,a.ref,'Dipulihkan: '+a.ringkas);toast('Data dipulihkan')})))}
@@ -1092,7 +1221,7 @@ function opv(){const j=opJ(),t=today(),h=j.filter(x=>x.tanggal===t);
 // DAFTAR ULANG TAHUN petugas (muncul sebagai ucapan di Dashboard)
 const BD=[['Salsa Dea Charira, A.Md.Kes.Rad','2003-01-05'],['Rita Riana, A.Md.Rad','1994-01-13'],['Zhafira Nur Hasanah, A.Md.Rad','2000-02-20'],['Feby Fardianto, A.Md.Rad','1984-02-24'],['Muhammad Rizky Maulana, A. Md. Kes.','2001-03-06'],['Muhammad Rafi Azhar, A. Md. Kes','2003-03-08'],['dr. Maryadi, Sp.Rad','1966-03-12'],['Mochamad Taufik Hidayat, A.Md.Kes.Rad','2002-04-14'],['Arief Maulana, A.Md.Kes','2000-06-28'],['Gilang Nurgianti Fadilah, A.Md.Rad','1995-07-31'],['dr. Amelia Rusli Asali, Sp.Rad','1985-08-10'],['Tikha Kania, A.Md.Rad','1997-08-25'],['Dwi Alfi Pramesti, A.Md.Rad','2001-09-08'],['dr. Ahmad Rifai, Sp.Rad','1989-09-28'],['Mohamad Vinggih Hernanda, A.Md.Rad','1989-10-16'],['Sri Cahyati, A.Md.Rad','1993-10-26'],['Ardi Pratama Oktafiansyah, A.Md.Rad','1996-10-26'],['Dias Riyandi, A.Md. Kes','2002-10-30'],['Ipu Yoga Pradetza, A.Md.Rad','1990-11-12'],['Opan Sopandi, A.Md.Rad','1988-11-21'],['Fahmi Puja Ashri, A.Md.Rad','1994-12-27'],['dr. Maria, Agustina, Sp. Rad','1990-06-15']];
 function bdL(){const t=today(),mo=t.slice(5,7),y=+t.slice(0,4),td=+t.slice(8);
-  return BD.map(([nm,d])=>({nm,d:+d.slice(8),m:d.slice(5,7),age:y-+d.slice(0,4)})).filter(x=>x.m===mo).sort((a,b)=>a.d-b.d).map(x=>({...x,td}))}
+  return(()=>{const a=SDM.filter(x=>x.status!=='0'&&/^\d{4}-\d{2}-\d{2}$/.test(x.tglLahir||''));return a.length?a.map(x=>[x.nama,x.tglLahir]):BD})().map(([nm,d])=>({nm,d:+d.slice(8),m:d.slice(5,7),age:y-+d.slice(0,4)})).filter(x=>x.m===mo).sort((a,b)=>a.d-b.d).map(x=>({...x,td}))}
 function bdw(){const t=today(),h=bdL().filter(x=>x.d===x.td);if(!h.length)return '';
   return `<div class="warn"><div class="wi"><i class="fa-solid fa-cake-candles"></i></div><div><b>Selamat ulang tahun hari ini 🎂</b><span>${h.map(x=>esc(x.nm)+' ('+x.age+' th)').join(', ')}</span></div></div>`}
 function bdv(){const b=bdL(),bl=new Date(today()+'T00:00:00').toLocaleDateString('id-ID',{month:'long'});
@@ -1399,7 +1528,7 @@ function tgEd(){const g=tgList();
   return[x.no,esc(x.n),esc(dfl(x)),`<select data-tg="op" data-no="${x.no}" style="width:110px"><option value="">(bawaan)</option>${['≤','≥','='].map(p=>`<option${o&&o.op===p?' selected':''}>${p}</option>`).join('')}</select>`,
    `<input data-tg="t" data-no="${x.no}" type="number" step="any" min="0" value="${o?o.t:''}" style="width:110px"> <span class="m">${esc(un(x).trim())}</span>`]}),[1])+
  `</div><div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button type="button" class="btn" data-lh="tgsave"><i class="fa-solid fa-floppy-disk"></i> Simpan Target</button><button type="button" class="btn s" style="background:#94a3b8;padding:12px 16px" data-lh="tgreset">Kembalikan Semua ke Bawaan</button></div>`}
-function tgRefresh(){const b=$('#tgw');if(b&&!b.contains(document.activeElement))b.innerHTML=tgEd()}
+function tgRefresh(){const b=$('#tgw');if(b&&!b.contains(document.activeElement))b.innerHTML=tgEd();if(window.pgTgFilt)pgTgFilt()}
 async function tgSave(){if(U.role!=='admin')return toast('Hanya admin yang dapat mengubah target',1);
  const g=tgList(),o={};let bad='';
  document.querySelectorAll('#tgbox [data-tg="t"]').forEach(e=>{const no=+e.dataset.no,op=document.querySelector(`#tgbox [data-tg="op"][data-no="${no}"]`).value,v=e.value.trim();
@@ -1621,7 +1750,7 @@ async function lwPdf(){
  // ----- komponen halaman -----
  let first=true;
  const rule=()=>{stroke(LN);doc.setLineWidth(.3);doc.line(M,23,PW-M,23)};
- const page=t=>{if(!first)doc.addPage();first=false;font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);
+ const page=t=>{if(!first)doc.addPage();first=false;font(8);ink(MUT);tx((PDFC.rs+' - '+PDFC.unit),M,10);
   font(8);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'});
   if(t){font(18,1);ink(TEAL);tx(t,M,19);rule()}};
  const head=(t,y)=>{font(12,1);ink(TEAL);tx(t,M,y)};
@@ -1707,7 +1836,7 @@ async function lwPdf(){
      if(ci2===4)h.cell.styles.fontStyle='bold';
      if(ci2===5){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.d.k==='gd'?GOOD:m.d.k==='bd2'?BADC:MUT)}
      if(ci2===6){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=rgb(m.x.st==='ok'?GOOD:m.x.st==='bad'?BADC:AMB)}}},
-   didDrawPage:h=>{if(pn()>p0){font(8);ink(MUT);tx('RS Mitra Plumbon - Instalasi Radiologi',M,10);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'})}
+   didDrawPage:h=>{if(pn()>p0){font(8);ink(MUT);tx((PDFC.rs+' - '+PDFC.unit),M,10);tx('Laporan Mingguan Radiologi | '+rl(c.s),PW-M,10,{align:'right'})}
     font(18,1);ink(TEAL);tx(ttl+(pn()>p0?' (lanjutan)':''),M,19);rule()}});
   ny=doc.lastAutoTable.finalY+5}
   const nt=(cmpOk?`Hanya indikator yang berubah dibanding minggu lalu yang dicetak: ${meta.length} dari ${allM.length} indikator (${same} indikator bernilai sama tidak ditampilkan). `:'Belum ada data minggu lalu, sehingga seluruh indikator ditampilkan. ')+'Perubahan hijau = membaik, merah = memburuk (waktu tunggu, keterlambatan, kejadian: makin kecil makin baik; pt = poin persentase).';
@@ -1861,13 +1990,13 @@ function mkPdf(o){
  let rs=RA().filter(x=>x.tanggal&&x.tanggal>=a&&x.tanggal<=b);if(pt0)rs=rs.filter(x=>pkey(x)===pt0[0]);
  if(!rs.length)return toast('Tidak ada data audit pada periode ini',1);
  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),M=14,W=210,CT={halign:'center'};let y;
- d.setFillColor(10,61,62);d.rect(0,0,W,30,'F');d.setFillColor(245,131,32);d.rect(0,30,W,1.2,'F');
- d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text('RS Mitra Plumbon - Instalasi Radiologi',M,10);
+ d.setFillColor(...hx(PDFC.c1));d.rect(0,0,W,30,'F');d.setFillColor(...hx(PDFC.c2));d.rect(0,30,W,1.2,'F');
+ d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text((PDFC.rs+' - '+PDFC.unit),M,10);
  d.setFontSize(8);d.text('Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-M,10,{align:'right'});
  d.setFont('helvetica','bold');d.setFontSize(16);d.text(sx(jd),M,19);d.setFont('helvetica','normal');d.setFontSize(10);d.text(d.splitTextToSize(sx(sub),W-2*M)[0],M,26);y=39;
  const sec=t=>{if(y>245){d.addPage();y=18}d.setTextColor(17,156,159);d.setFont('helvetica','bold');d.setFontSize(11);d.text(sx(t),M,y);y+=3};
  const tb=(head,body,op={})=>{d.autoTable({startY:y,head:[head.map(sx)],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:18},
-  styles:{fontSize:8,cellPadding:1.8,textColor:[30,41,59],lineColor:[226,232,240],lineWidth:.2,valign:'middle'},headStyles:{fillColor:[17,156,159],textColor:255,halign:'center',fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:op.cs||{},
+  styles:{fontSize:8,cellPadding:1.8,textColor:[30,41,59],lineColor:[226,232,240],lineWidth:.2,valign:'middle'},headStyles:{fillColor:hx(PDFC.c3),textColor:255,halign:'center',fontStyle:'bold'},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:op.cs||{},
   didParseCell:h=>{if(h.section!=='body')return;const c=h.column.index,t=op.rt&&c===op.rt.c?op.rt.t[h.row.index]:(op.pc&&op.pc[c]);
    if(t!=null){const p=parseFloat(String(h.cell.raw).replace(',','.'));if(!isNaN(p)){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=p>=t?[5,150,105]:p>=t-10?[196,100,15]:[220,38,38]}}
    if(op.st===c){const tx=String(h.cell.raw);if(tx==='Tercapai'||tx==='Belum tercapai'){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=tx==='Tercapai'?[5,150,105]:[220,38,38]}}
@@ -1904,7 +2033,7 @@ function mkPdf(o){
  d.setFontSize(9);d.setTextColor(30,41,59);
  d.text('Mengetahui,',M,y);d.text('Kepala Instalasi Radiologi',M,y+4.5);d.line(M,y+28,M+55,y+28);d.text('(......................................)',M,y+33);
  const X=W-M-60;d.text('Auditor,',X,y+4.5);d.line(X,y+28,X+55,y+28);d.text(sx((U&&U.nama)||''),X,y+33);
- const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(148,163,184);d.text('Bantu.IN - Audit Ino | Dokumen internal Instalasi Radiologi RS Mitra Plumbon',M,291);d.text('Halaman '+i+' dari '+N,W-M,291,{align:'right'})}
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(148,163,184);d.text(pdfSx('Bantu.IN - Audit Ino | '+PDFC.foot),M,291);d.text('Halaman '+i+' dari '+N,W-M,291,{align:'right'})}
  d.save('AuditIno_'+fn+'.pdf');toast('PDF diunduh')}
 // ---- dashboard ----
 function avgAll(M,k){const a=K.map(j=>pc(M[j][k])).filter(p=>p!=null);return a.length?Math.round(a.reduce((s,p)=>s+p,0)/a.length*10)/10:null}
@@ -2072,6 +2201,7 @@ auth.onAuthStateChanged(async u=>{
     try{if(Notification.permission==='granted')new Notification('Bantu.IN',{body:n.pesan})}catch(_){}});
   if(p.role==='admin'){db.ref('inventaris').limitToFirst(1).once('value').then(x=>{OLD=x.exists();if(cur==='inv')list()},()=>{});const ur=db.ref('users');subs.push(ur);ur.on('value',s=>{USR=arr(s.val());list()})}
   const pr=db.ref('pengaturan/ruangan');subs.push(pr);pr.on('value',s=>{applyPG(s.val());if(U)go(cur)},()=>{});
+  const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(60);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
