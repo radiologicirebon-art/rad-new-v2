@@ -12,7 +12,7 @@ PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar
       - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
       - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
       - Audit Ino (khusus Super Admin: Thorax, Identifikasi Pasien, Hand Hygiene + dashboard kepatuhan bulanan)
-      - Manajemen Linen (tools transaksi linen + dashboard stok, laundry, pemakaian, laporan bulanan PDF/Excel)
+      - Manajemen Linen (stok awal terkunci + audit linen bulanan, PDF berita acara/rekap tahun, Excel)
       - Inventaris (sumber radiasi, alat ukur, petugas, status kalibrasi, tautan sertifikat kalibrasi & izin BAPETEN di Google Drive, cetak label barcode QR sertifikat kalibrasi)
       - Pinjam lanjutan, ekspor Excel, sesi login & listener realtime Firebase
 ==================================================================
@@ -287,6 +287,11 @@ body.mini .sh0{padding:12px 0}body.mini .sh0 .logo{height:44px}
 .aiPk button.on{border-color:var(--t);background:#119c9f14;color:var(--t)}
 @media print{.aiM,.aiL{display:none!important}}
 
+.lnA{display:grid;grid-template-columns:minmax(150px,2fr) 70px 96px 62px minmax(130px,2fr);gap:8px;align-items:center;margin-bottom:6px;text-align:left;font-size:12px}
+.lnA input{padding:8px 10px;font-size:12px}.lnA .lnL{font-weight:800;color:#475569}.lnA .lnL i{font-size:10px;color:#94a3b8}.lnA .ls{font-weight:900;text-align:center}
+.lnAh{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;border-bottom:1px solid var(--b);padding-bottom:6px}
+.lnAf{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;margin-bottom:10px}
+@media(max-width:768px){.lnA{grid-template-columns:1fr 54px 84px 50px}.lnA .lc{grid-column:1/-1}.lnAh span:last-child{display:none}.lnAf{grid-template-columns:1fr}}
 /* CETAK LABEL BARCODE: daftar pilihan alat di pop-up */
 .lbr{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:8px 6px;border-bottom:1px solid #f1f5f9;cursor:pointer}.lbr.off{opacity:.55;cursor:not-allowed}.lbr b{display:block;font-size:13px}.lbr small{display:block;color:#64748b;font-size:11px;line-height:1.5}.lbr input{width:auto!important;flex:none;margin-top:3px}
 /* INVENTARIS: tampilan ringkas */
@@ -664,261 +669,166 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a^="inv"]'
  if(k==='invtab'){IT.t=a.dataset.t;IT.q='';list()}if(k==='invdet')invDet(id);if(k==='invedit')invEdit(id);if(k==='invizin')invIzin();if(k==='invlbl')invLbl(id?[id]:null);if(k==='invseed')invSeed();if(k==='invold')invOld()});
 document.addEventListener('input',e=>{if(e.target.id!=='xf-inv-q'||IT.q===e.target.value)return;IT.q=e.target.value;list()});
 
-// ===== BAGIAN: MANAJEMEN LINEN RADIOLOGI — form transaksi (tools) + dashboard stok, laundry, pemakaian, laporan bulanan PDF & Excel =====
-// Data Firebase: linen_jenis/<id> = master jenis linen | linen_stok/<id>/{bersih,kotor,laundry} = saldo stok | linen/<id> = dokumen transaksi | linen_ctr/<yyyymm> = nomor urut dokumen
-// Alur linen: Bersih --(Pemakaian Pasien)--> Kotor --(Kirim ke Laundry)--> Di Laundry --(Terima dari Laundry)--> Bersih. Rusak/Hilang mengurangi stok asal. Stok Opname = koreksi hasil hitung fisik.
+// ===== BAGIAN: MANAJEMEN LINEN RADIOLOGI — stok awal TERKUNCI + audit linen bulanan (stok opname) =====
+// Data Firebase: linen_jenis/<id> = {nama,min(0),urut,aktif,awal,tglAwal,...}  awal = stok awal TERKUNCI | linen/<id> = dokumen audit bulanan (tipe 'opname') | linen_ctr/<yyyymm> = nomor urut dokumen
+// Aturan: stok awal tidak bisa diubah/dihapus dari aplikasi. Admin boleh menambah jenis baru (jumlah awalnya ikut terkunci). Tiap bulan petugas menghitung fisik, lalu hasilnya dibandingkan dengan stok awal.
 const LIN=(()=>{
-const TP={
- pakai:{n:'Pemakaian Pasien',c:'pr',d:'Linen bersih dipakai untuk pasien: stok bersih berkurang, linen kotor bertambah.'},
- kirim:{n:'Kirim ke Laundry',c:'wt',d:'Linen kotor diserahkan ke laundry: kotor berkurang, status "Di Laundry" bertambah. Berita acara bisa dicetak dari Riwayat untuk tanda tangan.'},
- terima:{n:'Terima dari Laundry',c:'ok',d:'Linen bersih kembali dari laundry: pilih pengiriman (batch), jumlah terisi otomatis dan bisa disesuaikan bila ada selisih.'},
- masuk:{n:'Penerimaan Baru',c:'ok',d:'Linen baru / pengadaan / hibah: stok bersih bertambah.'},
- afkir:{n:'Rusak / Hilang',c:'bad',d:'Linen rusak, afkir atau hilang: dikurangi dari stok asal (bersih, kotor, atau yang sedang di laundry).'},
- opname:{n:'Stok Opname',c:'',d:'Hitung fisik lalu isi jumlah hasil hitung. Selisih dengan catatan sistem tersimpan sebagai koreksi. Hapus baris yang tidak dihitung. Dipakai juga untuk mengisi stok awal.'}};
-const BK={b:'bersih',k:'kotor',l:'laundry'},ALS=['Rusak / sobek','Noda permanen / tidak layak pakai','Hilang','Lainnya'],SLA_L=3;   // SLA_L = batas hari laundry belum kembali sebelum diberi peringatan
 const BN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const PAL=['#119c9f','#f58320','#8b5cf6','#10b981','#3b82f6','#ef4444','#eab308','#64748b'];
-// DAFTAR LINEN STANDAR INSTALASI RADIOLOGI [nama, stok awal]. Stok minimal otomatis 30% dari stok awal (bisa diubah di Kelola Jenis)
+// DAFTAR LINEN STANDAR INSTALASI RADIOLOGI [nama, stok awal]
 const STD0=[['Laken (Biru)',30],['Stik (Biru)',15],['Sarung Bantal (Biru)',10],['Selimut Tebal',10],['Perlak Pasien',15],['Baju Pasien Rontgen',30],['Baju Pasien MRI',20],['Celana Pasien MRI',20],['Baju Kerja (Hijau)',6],['Celana Kerja (Hijau)',6],['Kerudung (Hijau)',3],['Baju APD Tindakan',16]];
-const st={jenis:[],stok:{},trx:[],bln:today().slice(0,7),f:{q:'',t:'',d1:'',d2:''},ch:[],n:0,err:false};
-const num=v=>+v||0,tot=o=>Object.values(o||{}).reduce((a,b)=>a+num(b),0);
-const JA=()=>st.jenis.filter(j=>j.aktif!==false).sort((a,b)=>num(a.urut)-num(b.urut));
+const st={jenis:[],trx:[],thn:today().slice(0,4),err:false,ch:[]};
+const num=v=>+v||0,sg=n=>(n>0?'+':'')+n,nm=t=>String(t||'').trim().toLowerCase();
+const JA=()=>st.jenis.filter(j=>j.aktif!==false&&typeof j.awal==='number').sort((a,b)=>num(a.urut)-num(b.urut));
+const AUD=()=>st.trx.filter(x=>x.tipe==='opname'&&x.bulan).sort((a,b)=>b.bulan.localeCompare(a.bulan)||b.ts-a.ts);
+const bl=b=>BN[+b.slice(5,7)-1]+' '+b.slice(0,4);
 const jn=id=>(st.jenis.find(j=>j.id===id)||{}).nama||id;
-const bk=id=>{const s=st.stok[id]||{};return{b:num(s.bersih),k:num(s.kotor),l:num(s.laundry)}};
-// out: sisa linen yang belum kembali dari satu pengiriman laundry (batch) per jenis
-const out=id=>{const d=st.trx.find(x=>x.id===id),r={};if(!d||!d.items)return r;Object.entries(d.items).forEach(([j,q])=>r[j]=num(q));
- st.trx.forEach(t=>{if(t.batch===id&&(t.tipe==='terima'||(t.tipe==='afkir'&&t.asal==='laundry')))Object.entries(t.items||{}).forEach(([j,q])=>{r[j]=(r[j]||0)-num(q)})});return r};
-const batches=()=>st.trx.filter(x=>x.tipe==='kirim').map(d=>{const o=out(d.id);return{doc:d,out:o,tot:Object.values(o).reduce((a,b)=>a+Math.max(0,b),0)}}).filter(b=>b.tot>0).sort((a,b)=>a.doc.ts-b.doc.ts);
-const days=ts=>Math.floor((Date.now()-ts)/864e5);
-// eff: perubahan stok per jenis {b:bersih,k:kotor,l:laundry}. Disimpan di dokumen supaya bisa dibatalkan persis saat dokumen dihapus
-function effOf(tp,items,d){const e={};Object.entries(items).forEach(([j,q])=>{let x;
- if(tp==='masuk')x={b:q};else if(tp==='pakai')x={b:-q,k:q};else if(tp==='kirim')x={k:-q,l:q};else if(tp==='terima')x={l:-q,b:q};
- else if(tp==='afkir')x={[d.asal==='bersih'?'b':d.asal==='kotor'?'k':'l']:-q};
- else{const c=bk(j);x={[d.lok==='kotor'?'k':'b']:q-(d.lok==='kotor'?c.k:c.b)}}e[j]=x});return e}
-function chk(tp,it,d){const bad=[];
- if(tp==='terima'&&!d.batch)bad.push('Pilih pengiriman (batch) laundry');
- if(tp==='afkir'&&d.asal==='laundry'&&!d.batch)bad.push('Pilih batch laundry untuk afkir dari laundry');
- Object.entries(it).forEach(([j,q])=>{const s=bk(j),n=jn(j);
-  if(tp!=='opname'&&q<1)bad.push(n+': jumlah minimal 1');
-  if(tp==='pakai'&&q>s.b)bad.push(`${n}: stok bersih hanya ${s.b}`);
-  if(tp==='kirim'&&q>s.k)bad.push(`${n}: linen kotor hanya ${s.k}`);
-  if(tp==='terima'&&d.batch){const o=out(d.batch)[j]||0;if(q>o)bad.push(`${n}: sisa di batch hanya ${o}`)}
-  if(tp==='afkir'){if(d.asal==='laundry'){if(d.batch){const o=out(d.batch)[j]||0;if(q>o)bad.push(`${n}: sisa di batch hanya ${o}`)}}else{const m=d.asal==='kotor'?s.k:s.b;if(q>m)bad.push(`${n}: stok ${d.asal} hanya ${m}`)}}});
- return bad}
-
-// ---------- FORM (tools) ----------
-const batchOpts=(v='',opt)=>(opt?'<option value="">— tidak dari laundry —</option>':'<option value="">Pilih pengiriman…</option>')+batches().map(b=>`<option value="${b.doc.id}"${b.doc.id===v?' selected':''}>${esc(b.doc.nomor)} · ${tglI(b.doc.tanggal).slice(0,5)} · ${esc(b.doc.vendor||'-')} · sisa ${b.tot} lbr</option>`).join('');
-const L=(l,h)=>`<label>${l}${h}</label>`;
-const dynH=(tp,pb='')=>{
- if(tp==='pakai')return L('Ruangan',`<select name="ruangan">${sel(RUANG)}</select>`);
- if(tp==='masuk')return L('Asal / Supplier (opsional)','<input name="vendor" maxlength="60" placeholder="mis. pengadaan / hibah">');
- if(tp==='kirim')return L('Laundry / Petugas Laundry','<input name="vendor" required maxlength="60" placeholder="Nama laundry / petugas">')+L('Berat total (kg, opsional)','<input type="number" name="berat" min="0" step="0.1">');
- if(tp==='terima')return L('Pengiriman (Batch)',`<select name="batch" id="ln-batch" required>${batchOpts(pb)}</select>`)+L('Petugas Laundry (opsional)','<input name="vendor" maxlength="60">');
- if(tp==='afkir')return L('Asal Stok','<select name="asal" id="ln-asal"><option value="bersih">Linen Bersih</option><option value="kotor">Linen Kotor</option><option value="laundry">Sedang di Laundry</option></select>')+L('Alasan',`<select name="alasan">${sel(ALS)}</select>`)+L('Batch laundry (bila asal di laundry)',`<select name="batch" id="ln-batch">${batchOpts(pb,true)}</select>`);
- return L('Stok yang Dihitung','<select name="lok" id="ln-lok"><option value="bersih">Linen Bersih (di lemari)</option><option value="kotor">Linen Kotor</option></select>')};
-const jopts=j=>{const a=JA().slice();if(j&&!a.some(x=>x.id===j)){const o=st.jenis.find(x=>x.id===j);if(o)a.unshift(o)}return a.map(x=>`<option value="${esc(x.id)}"${x.id===j?' selected':''}>${esc(x.nama)}</option>`).join('')};
-const lineH=(n,j='',q='')=>`<div class="lnr"><select name="j_${n}" class="lnj">${jopts(j)}</select><input type="number" name="q_${n}" class="lnq" min="0" step="1" inputmode="numeric" placeholder="Jumlah" value="${q}" required><span class="ln-av"></span><button type="button" class="btn s" style="background:var(--bad)" data-a="lndel" title="Hapus baris">✕</button></div>`;
-const opnRows=lok=>JA().map(j=>{const s=bk(j.id);return lineH(++st.n,j.id,lok==='kotor'?s.k:s.b)}).join('');
-function formHtml(){const adm=U.role==='admin';
- if(!JA().length)return `<p class="m" style="margin:0 0 12px">Jenis linen belum diatur.</p>`+(adm?'<button class="btn" data-a="lnseed">Muat Daftar Linen Radiologi</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>');
- return `<form data-f="linen" class="g" id="lnform">
- ${L('Jenis Transaksi',`<select name="tipe" id="ln-tipe">${Object.entries(TP).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select>`)}
- ${L('Tanggal',`<input type="date" name="tanggal" value="${today()}" max="${today()}" required>`)}
- ${L('Petugas Radiologi',`<input name="petugas" value="${esc(U.nama)}" required maxlength="60">`)}
- <div id="ln-dyn" style="display:contents">${dynH('pakai')}</div>
- <div class="ln-box"><small>Daftar linen</small><div id="ln-lines">${lineH(++st.n)}</div><button type="button" class="btn s" style="background:var(--o)" data-a="lnadd">+ Tambah Baris</button></div>
- ${L('Keterangan (opsional)','<textarea name="ket" rows="2" maxlength="300"></textarea>').replace('<label>','<label style="grid-column:1/-1">')}
- <p class="ln-hint" id="ln-hint">${TP.pakai.d}</p>
- <button class="btn">Simpan Transaksi</button></form>`}
-function form(){const b=$('#lnfb');if(b&&cur==='linen')b.innerHTML=formHtml()}
-// avs: tampilkan stok tersedia di samping tiap baris sesuai jenis transaksi
-function avs(){const f=$('#lnform');if(!f)return;const tp=f.elements.tipe.value,bt=f.elements.batch?f.elements.batch.value:'',as=f.elements.asal?f.elements.asal.value:'',lk=f.elements.lok?f.elements.lok.value:'';
- f.querySelectorAll('.lnr').forEach(r=>{const j=r.querySelector('.lnj').value,s=bk(j);let t='';
-  if(tp==='pakai')t='Bersih tersedia: '+s.b;else if(tp==='kirim')t='Kotor tersedia: '+s.k;else if(tp==='terima')t=bt?'Sisa batch: '+(out(bt)[j]||0):'';
-  else if(tp==='afkir')t=as==='laundry'?(bt?'Sisa batch: '+(out(bt)[j]||0):''):'Stok '+as+': '+(as==='kotor'?s.k:s.b);else if(tp==='opname')t='Tercatat: '+(lk==='kotor'?s.k:s.b);
-  r.querySelector('.ln-av').textContent=t})}
-function fillBatch(id){const o=id?out(id):{},r=Object.entries(o).filter(([,v])=>v>0).map(([j,v])=>lineH(++st.n,j,v));$('#ln-lines').innerHTML=r.length?r.join(''):lineH(++st.n)}
-function dynBatch(){const s=$('#ln-batch');if(s&&cur==='linen'){const v=s.value;s.innerHTML=batchOpts(v,$('#ln-tipe').value==='afkir');s.value=v}avs()}
-function prefill(tp,bid){const s=$('#ln-tipe');if(!s)return;s.value=tp;s.dispatchEvent(new Event('change',{bubbles:true}));
- if(bid){const b=$('#ln-batch');if(b){b.value=bid;b.dispatchEvent(new Event('change',{bubbles:true}))}}$('#main').scrollTop=0}
-
-// ---------- SIMPAN ----------
-async function save(d){const tp=d.tipe,it={};
- Object.keys(d).filter(k=>k.startsWith('j_')).forEach(k=>{const n=k.slice(2),q=parseInt(d['q_'+n],10);if(d[k]&&!isNaN(q))it[d[k]]=(it[d[k]]||0)+q});
- if(!TP[tp])throw Error('Jenis transaksi tidak dikenal');
- if(!Object.keys(it).length)throw Error('Isi minimal satu jenis linen');
- if(!d.tanggal||d.tanggal>today())throw Error('Tanggal tidak boleh lebih dari hari ini');
- const bad=chk(tp,it,d);if(bad.length)throw Error(bad.slice(0,3).join('; '));
- const eff=effOf(tp,it,d),ym=d.tanggal.slice(0,7).replace('-','');
- const lw=(tp==='pakai'||tp==='afkir')?Object.keys(it).filter(j=>{const m=num((st.jenis.find(i=>i.id===j)||{}).min),b0=bk(j).b,a0=b0+num((eff[j]||{}).b);return a0<=m&&b0>m}).map(j=>jn(j)+' ('+(bk(j).b+num((eff[j]||{}).b))+')'):[];
- const c=await db.ref('linen_ctr/'+ym).transaction(v=>(v||0)+1),no='LN-'+ym+'-'+String(c.snapshot.val()).padStart(4,'0'),b=base(),k=db.ref('linen').push().key;
- const doc={tipe:tp,nomor:no,tanggal:d.tanggal,items:it,eff,petugas:(d.petugas||'').trim()||U.nama,ket:(d.ket||'').trim(),...b};
- if(tp==='pakai')doc.ruangan=d.ruangan;
- if(d.vendor&&d.vendor.trim())doc.vendor=d.vendor.trim();
- if(tp==='kirim'&&d.berat!==''&&d.berat!=null&&!isNaN(parseFloat(d.berat)))doc.berat=parseFloat(d.berat);
- if((tp==='terima'||tp==='afkir')&&d.batch)doc.batch=d.batch;
- if(tp==='afkir'){doc.asal=d.asal;doc.alasan=d.alasan}
- if(tp==='opname')doc.lok=d.lok;
- const u={['linen/'+k]:doc};
- Object.entries(eff).forEach(([j,e])=>Object.entries(e).forEach(([x,v])=>{if(v)u['linen_stok/'+j+'/'+BK[x]]=firebase.database.ServerValue.increment(v)}));
- await db.ref().update(u);
- audit('tambah','linen',k,no+' · '+TP[tp].n+' · '+Object.entries(it).map(([j,q])=>jn(j)+' ×'+q).join(', '));
- if(lw.length)db.ref('notifikasi').push({pesan:('Stok linen menipis: '+lw.join(', ')).slice(0,200),ts:Date.now(),uid:b.uid}).catch(()=>{})}
-Object.assign(SAVE,{linen:save});
-async function del(id){const x=st.trx.find(i=>i.id===id);if(!x)return;
- if(!canE(x))return toast('Hanya admin atau pembuat transaksi (maks 24 jam) yang bisa menghapus',1);
- if(x.tipe==='kirim'&&st.trx.some(t=>t.batch===id))return toast('Pengiriman ini sudah punya penerimaan/afkir terkait. Hapus dokumen terkait terlebih dahulu',1);
- if(!await ask('Hapus transaksi '+x.nomor+'? Stok dikembalikan seperti sebelum transaksi ini.'))return;
- const u={['linen/'+id]:null};Object.entries(x.eff||{}).forEach(([j,e])=>Object.entries(e).forEach(([k,v])=>{if(v)u['linen_stok/'+j+'/'+BK[k]]=firebase.database.ServerValue.increment(-v)}));
- try{await db.ref().update(u);audit('hapus','linen',id,x.nomor+' · '+TP[x.tipe].n+' dihapus (stok dikembalikan)',strip(x));toast('Transaksi dihapus, stok dikembalikan')}
- catch(y){toast('Gagal menghapus: stok akan menjadi minus. Periksa transaksi lain yang bergantung pada dokumen ini. ('+y.message+')',1)}}
-
-// ---------- MASTER JENIS LINEN (admin) ----------
-async function seed(){if(U.role!=='admin')return;
- const nm=t=>String(t||'').trim().toLowerCase(),M=STD0.map(([n,q],i)=>({n,q,m:Math.max(1,Math.round(q*.3)),ex:st.jenis.find(j=>nm(j.nama)===nm(n))})),
-  lama=st.jenis.filter(j=>j.aktif!==false&&!M.some(x=>x.ex&&x.ex.id===j.id));
- if(!await ask('Muat '+STD0.length+' jenis linen radiologi beserta stok awal (bersih)?'+(lama.length?' '+lama.length+' jenis lama yang tidak ada di daftar akan dinonaktifkan (riwayat tetap utuh).':'')+' Stok awal hanya dicatat untuk jenis yang stoknya masih 0.'))return;
- const b=base(),u={},used=new Set(st.jenis.map(j=>j.id));let c=0;
- const nid=()=>{let id;do{id='j_'+String(++c).padStart(2,'0')}while(used.has(id));used.add(id);return id};
- M.forEach((x,i)=>{x.id=x.ex?x.ex.id:nid();u['linen_jenis/'+x.id]={nama:x.n,min:x.ex?num(x.ex.min):x.m,urut:i+1,aktif:true,...b}});
- lama.forEach((j,k)=>{u['linen_jenis/'+j.id]={nama:j.nama,min:num(j.min),urut:100+k,aktif:false,...b}});
- try{await db.ref().update(u);
-  // tunggu data jenis baru masuk dari server (aturan stok mensyaratkan jenis sudah ada)
-  for(let t=0;t<30&&!M.every(x=>st.jenis.some(j=>j.id===x.id));t++)await new Promise(r=>setTimeout(r,150));
-  const ln=M.filter(x=>{const k=st.stok[x.id]||{};return !num(k.bersih)&&!num(k.kotor)&&!num(k.laundry)});
-  if(ln.length){const d={tipe:'opname',lok:'bersih',tanggal:today(),petugas:U.nama,ket:'Stok awal (daftar linen standar radiologi)'};ln.forEach((x,i)=>{d['j_'+i]=x.id;d['q_'+i]=String(x.q)});await save(d)}
-  audit('tambah','linen_jenis','awal','Daftar linen radiologi dimuat ('+STD0.length+' jenis'+(ln.length?', stok awal '+ln.length+' jenis':'')+')');
-  toast('Daftar linen dimuat'+(ln.length?' dan stok awal tercatat':'')+' ✓')}
- catch(y){toast('Gagal: '+y.message,1)}}
-async function jenisEd(){if(U.role!=='admin')return;
- const rh=(x={})=>`<div class="jrw" data-id="${esc(x.id||'')}" style="display:grid;grid-template-columns:1fr 84px 76px;gap:8px;align-items:center;margin-bottom:8px"><input class="jn" value="${esc(x.nama||'')}" maxlength="40" placeholder="Nama linen"><input class="jm" type="number" min="0" step="1" value="${x.min??10}" title="Stok minimal (bersih)"><label class="ck" style="font-size:12px"><input type="checkbox" class="ja"${x.aktif===false?'':' checked'}>Aktif</label></div>`;
- const r=await Swal.fire({title:'Kelola Jenis Linen',width:600,showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',
-  html:`<div style="text-align:left;font-size:12px;color:#64748b;margin-bottom:10px;line-height:1.6">Nama · Stok minimal (bersih) · Aktif. Jenis tidak dihapus supaya riwayat tetap utuh; nonaktifkan bila tidak dipakai lagi.</div><div id="jbox" style="max-height:48vh;overflow:auto">${st.jenis.slice().sort((a,b)=>num(a.urut)-num(b.urut)).map(rh).join('')}</div><button type="button" class="btn s" id="jadd" style="background:var(--o);margin-top:6px">+ Tambah Jenis</button>`,
-  didOpen:()=>{const p=Swal.getPopup();p.querySelector('#jadd').onclick=()=>p.querySelector('#jbox').insertAdjacentHTML('beforeend',rh())},
-  preConfirm:()=>{const rs=[...Swal.getPopup().querySelectorAll('.jrw')].map((e,i)=>({id:e.dataset.id,nama:e.querySelector('.jn').value.trim(),min:parseInt(e.querySelector('.jm').value,10),aktif:e.querySelector('.ja').checked,urut:i+1})).filter(x=>x.nama||x.id);
-   if(rs.some(x=>!x.nama))return Swal.showValidationMessage('Nama linen tidak boleh kosong');
-   if(rs.some(x=>!(x.min>=0)))return Swal.showValidationMessage('Stok minimal harus angka 0 atau lebih');
-   if(new Set(rs.map(x=>x.nama.toLowerCase())).size<rs.length)return Swal.showValidationMessage('Nama linen harus unik');return rs}});
- if(!r.isConfirmed)return;const b=base(),u={};
- r.value.forEach(x=>{const id=x.id||'j_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);u['linen_jenis/'+id]={nama:x.nama,min:x.min,urut:x.urut,aktif:x.aktif,...b}});
- try{await db.ref().update(u);audit('ubah','linen_jenis','master','Jenis linen diperbarui ('+r.value.length+' jenis)');toast('Jenis linen tersimpan')}catch(y){toast(y.message,1)}}
+const urutOf=id=>{const j=st.jenis.find(i=>i.id===id);return j?num(j.urut):999};
+const awOf=(x,j)=>x.aw&&x.aw[j]!=null?num(x.aw[j]):num((st.jenis.find(i=>i.id===j)||{}).awal);
+const dif=(x,j)=>num((x.items||{})[j])-awOf(x,j);
+const ids=x=>Object.keys(x.items||{}).sort((a,b)=>urutOf(a)-urutOf(b));
+const sesuai=x=>ids(x).filter(j=>dif(x,j)===0).length,net=x=>ids(x).reduce((s,j)=>s+dif(x,j),0);
+const stBd=d=>d===0?bd('Sesuai','ok'):d<0?bd('Kurang '+(-d),'bad'):bd('Lebih +'+d,'wt');
 
 // ---------- DASHBOARD ----------
-const fl=()=>{const f=st.f,q=f.q.trim().toLowerCase();return st.trx.filter(x=>{if(f.t&&x.tipe!==f.t)return false;if(f.d1&&x.tanggal<f.d1)return false;if(f.d2&&x.tanggal>f.d2)return false;
- if(q&&![x.nomor,x.petugas,x.ket,x.vendor,x.ruangan,x.alasan,x.oleh,...Object.keys(x.items||{}).map(jn)].join(' ').toLowerCase().includes(q))return false;return true})};
-const selisih=x=>Object.values(x.eff||{}).reduce((a,e)=>a+num(e.b)+num(e.k),0);
-const sg=n=>(n>0?'+':'')+n;
-function html(){const adm=U.role==='admin',ja=JA();
- if(!ja.length)return `<div class="card"><div class="lh-empty"><div class="lh-ei"><i class="fa-solid fa-shirt"></i></div><b>Belum ada jenis linen</b><p>Muat daftar linen radiologi (12 jenis, lengkap dengan stok awal). Perubahan berikutnya lewat <b>Kelola Jenis</b> dan transaksi <b>Stok Opname</b>.</p>${adm?'<button class="btn" data-a="lnseed">Muat Daftar Linen Radiologi</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>'}</div></div>`;
- const [Y,Mo]=st.bln.split('-').map(Number),M=st.trx.filter(x=>(x.tanggal||'').slice(0,7)===st.bln),q=t=>M.filter(x=>x.tipe===t).reduce((s,x)=>s+tot(x.items),0),
-  S0=ja.reduce((a,j)=>{const s=bk(j.id);a.b+=s.b;a.k+=s.k;a.l+=s.l;return a},{b:0,k:0,l:0}),B=batches(),
-  low=ja.filter(j=>bk(j.id).b<=num(j.min)),aman=ja.length-low.length,pakai=q('pakai'),afk=q('afkir'),
-  hari=st.bln===today().slice(0,7)?+today().slice(8):new Date(Y,Mo,0).getDate(),
-  tr=st.trx.filter(x=>x.tipe==='terima'&&x.batch).map(x=>{const b=st.trx.find(i=>i.id===x.batch);return b?(x.ts-b.ts)/864e5:null}).filter(v=>v!=null),avg=tr.length?tr.reduce((a,b)=>a+b,0)/tr.length:null,
-  late=B.filter(b=>days(b.doc.ts)>SLA_L);
+function html(){const adm=U.role==='admin',ja=JA(),A=AUD(),last=A[0],cm=today().slice(0,7),thisM=A.find(x=>x.bulan===cm);
+ const missing=STD0.some(([n])=>!ja.some(j=>nm(j.nama)===nm(n)));
+ if(!ja.length)return `<div class="card"><div class="lh-empty"><div class="lh-ei"><i class="fa-solid fa-shirt"></i></div><b>Belum ada stok awal linen</b><p>Muat daftar linen radiologi (12 jenis lengkap dengan stok awal). Setelah dimuat, jumlah stok awal terkunci dan dipakai sebagai acuan audit bulanan.</p>${adm?'<button class="btn" data-a="lnseed">Muat Daftar Linen Radiologi</button> <button class="btn s" data-a="lnadd" style="background:#334155">+ Tambah Jenis Manual</button>':'<p class="m">Minta admin untuk memuat daftar linen.</p>'}</div></div>`;
  const K=(t,v,ic,c,f)=>`<div class="lh-k" style="--c:${c};--cb:${c}1a"><div class="lh-kt"><span>${t}</span><i class="fa-solid ${ic}"></i></div><b>${v}</b><div class="lh-kf"><small>${f}</small></div></div>`,
-  W=(t,s,a,tp,id,bt)=>`<div class="warn"><div class="wi"><i class="fa-solid fa-triangle-exclamation"></i></div><div><b>${t}</b><span>${s}</span></div><button class="btn s" data-a="${a}" data-t="${tp}" data-id="${id||''}">${bt}</button></div>`;
- let al='';
- if(low.length)al+=W('Stok linen bersih menipis',low.map(j=>`${esc(j.nama)} (${bk(j.id).b}/${num(j.min)})`).join(', '),'lnpre','masuk','','Catat Penerimaan');
- if(late.length)al+=W('Linen di laundry belum kembali &gt; '+SLA_L+' hari',late.map(b=>`${esc(b.doc.nomor)} · ${esc(b.doc.vendor||'-')} · ${days(b.doc.ts)} hari · sisa ${b.tot} lbr`).join('; '),'lnpre','terima',late[0].doc.id,'Terima Linen');
- const stokRows=ja.map(j=>{const s=bk(j.id),m=num(j.min),pc=m?Math.min(100,Math.round(s.b/m*100)):100,col=s.b===0?'#dc2626':s.b<=m?'#f58320':'#059669';
-  return [`<b>${esc(j.nama)}</b>`,`<b>${s.b}</b>`,s.k,s.l,s.b+s.k+s.l,m,`<div class="ai-pb" style="min-width:120px"><i><s style="width:${pc}%;background:${col}"></s></i><span class="m" style="font-size:10px">${pc}%</span></div>`,s.b===0?bd('Habis','bad'):s.b<=m?bd('Menipis','wt'):bd('Aman','ok')]});
- stokRows.push([`<b>TOTAL</b>`,`<b>${S0.b}</b>`,`<b>${S0.k}</b>`,`<b>${S0.l}</b>`,`<b>${S0.b+S0.k+S0.l}</b>`,'','','']);
- const lnd=B.length?tbl(['No. Dokumen','Tgl Kirim','Laundry','Lama','Belum Kembali','Status','Aksi'],B.map(b=>{const d=days(b.doc.ts);
-  return [esc(b.doc.nomor),tglI(b.doc.tanggal),esc(b.doc.vendor||'-'),d<1?'<1 hari':d+' hari',`<span class="ln-sum">${Object.entries(b.out).filter(([,v])=>v>0).map(([j,v])=>esc(jn(j))+' <b>×'+v+'</b>').join(', ')}</span>`,d>SLA_L?bd('Terlambat','bad'):bd('Proses','wt'),
-  `<button class="btn s" data-a="lnpre" data-t="terima" data-id="${b.doc.id}">Terima</button>`]})):'<div class="m" style="padding:16px 20px">Tidak ada linen yang sedang di laundry.</div>';
- const F=fl(),rin=x=>Object.entries(x.items||{}).map(([j,v])=>esc(jn(j))+' <b>×'+v+'</b>').join(', '),
-  det=x=>{const p=[];if(x.ruangan)p.push(esc(x.ruangan));if(x.vendor)p.push(esc(x.vendor)+(x.berat?' · '+x.berat+' kg':''));if(x.batch){const b=st.trx.find(i=>i.id===x.batch);p.push('batch '+(b?esc(b.nomor):'-'))}
-   if(x.asal)p.push('asal '+esc(x.asal)+(x.alasan?' · '+esc(x.alasan):''));if(x.lok)p.push('stok '+esc(x.lok));if(x.ket)p.push('<i>'+esc(x.ket)+'</i>');return p.join(' · ')||'-'},
-  tblR=tbl(['Waktu','No. Dokumen','Transaksi','Rincian','Jumlah','Detail','Petugas','Aksi'],F.slice(0,LM.linen).map(x=>[fdt(x.ts),`<b>${esc(x.nomor)}</b><div class="m" style="font-size:10px">${tglI(x.tanggal)}</div>`,bd(TP[x.tipe]?TP[x.tipe].n:x.tipe,TP[x.tipe]?TP[x.tipe].c:''),`<span class="ln-sum">${rin(x)}</span>`,
-   x.tipe==='opname'?'Selisih '+sg(selisih(x)):tot(x.items),`<span class="ln-sum">${det(x)}</span>`,esc(x.petugas||x.oleh),
-   `<button class="btn s" data-a="lnpdf" data-id="${x.id}">PDF</button>`+(canE(x)?` <button class="btn s" style="background:var(--bad)" data-a="lnrm" data-id="${x.id}">Hapus</button>`:'')]));
- const hdr=`<h3 class="dk tbh">Riwayat Transaksi Linen <span style="opacity:.6;font-weight:600">(${F.length} data)</span><input id="xf-ln-q" placeholder="Cari no. dokumen / linen / petugas…" value="${esc(st.f.q)}" style="min-width:210px"><select id="xf-ln-t"><option value="">Semua transaksi</option>${Object.entries(TP).map(([k,v])=>`<option value="${k}"${st.f.t===k?' selected':''}>${v.n}</option>`).join('')}</select> <input type="date" id="xf-ln-d1" value="${st.f.d1}" title="Dari tanggal" style="color-scheme:dark"> s/d <input type="date" id="xf-ln-d2" value="${st.f.d2}" title="Sampai tanggal" style="color-scheme:dark"> <button class="btn s" data-a="lnxl" style="background:#059669">⬇ Excel</button> <button class="btn s" data-a="lnrs" style="background:#475569">Reset</button></h3>`;
+  totAwal=ja.reduce((s,j)=>s+num(j.awal),0),
+  yrs=[...new Set([today().slice(0,4),...A.map(x=>x.bulan.slice(0,4))])].sort().reverse(),
+  rows=ja.map((j,i)=>{const has=last&&last.items&&last.items[j.id]!=null,d=has?dif(last,j.id):null;
+   return [i+1,`<b>${esc(j.nama)}</b>`,`<b style="font-size:15px">${num(j.awal)}</b> <i class="fa-solid fa-lock" style="color:#94a3b8;font-size:11px" title="Terkunci"></i>`,j.tglAwal?tglI(j.tglAwal):'-',has?`<b>${num(last.items[j.id])}</b>`:'<span class="m">-</span>',has?`<b style="color:${d===0?'#059669':d<0?'#dc2626':'#c4640f'}">${d===0?'0':sg(d)}</b>`:'<span class="m">-</span>',has?stBd(d):'<span class="m">belum diaudit</span>']});
+ rows.push(['',`<b>TOTAL</b>`,`<b>${totAwal}</b>`,'',last?`<b>${ids(last).reduce((s,j)=>s+num(last.items[j]),0)}</b>`:'',last?`<b>${sg(net(last))}</b>`:'','']);
+ // rekap tahun: hasil hitung per bulan
+ const T=st.thn,mon=Array.from({length:12},(_,m)=>A.find(x=>x.bulan===T+'-'+String(m+1).padStart(2,'0'))),
+  mat=ja.map(j=>[`<b>${esc(j.nama)}</b>`,`<b>${num(j.awal)}</b>`,...mon.map(x=>{if(!x||x.items[j.id]==null)return '<span class="m">-</span>';const d=dif(x,j.id);return `<b style="color:${d===0?'#059669':d<0?'#dc2626':'#c4640f'}" title="${d===0?'Sesuai':'Selisih '+sg(d)}">${num(x.items[j.id])}</b>`})]);
+ mat.push(['<b>Jenis sesuai</b>','',...mon.map(x=>x?`<b>${sesuai(x)}/${ids(x).length}</b>`:'<span class="m">-</span>')]);
+ const hist=tbl(['Bulan','No. Dokumen','Tanggal Audit','Auditor','Jenis Sesuai','Total Selisih','Aksi'],A.slice(0,LM.linen).map(x=>{const s=sesuai(x),n=ids(x).length,t=net(x);
+  return [`<b>${bl(x.bulan)}</b>`,esc(x.nomor),tglI(x.tanggal),esc(x.petugas||x.oleh),s===n?bd('Semua sesuai','ok'):bd(s+'/'+n+' sesuai','bad'),t===0&&s===n?'0':sg(t),
+   `<button class="btn s" data-a="lnpdf" data-id="${x.id}">PDF</button>`+(canE(x)?` <button class="btn s" style="background:var(--bad)" data-a="lnrm" data-id="${x.id}">Hapus</button>`:'')]}));
  return `<div class="lh">
- <div class="lh-hero"><div><small>Instalasi Radiologi · RS Mitra Plumbon</small><h2>Manajemen Linen Radiologi</h2><div class="lh-dt"><i class="fa-regular fa-calendar"></i> ${BN[Mo-1]} ${Y}</div><span class="lh-pill ${low.length?'pv':'ok'}">${low.length?low.length+' jenis perlu perhatian':'Semua stok aman'}</span></div><div class="lh-hs"><b>${aman}/${ja.length}</b><span>Jenis stok aman</span></div></div>
- <div class="card np0"><div class="ai-bar"><label>Periode dashboard<input type="month" id="xf-ln-bln" value="${st.bln}" max="${today().slice(0,7)}"></label><span class="sp"></span><button class="btn s" data-a="lnbapdf" style="padding:10px 14px"><i class="fa-solid fa-file-pdf"></i> PDF Laporan Bulanan</button>${adm?'<button class="btn s" data-a="lnseed" style="background:var(--o);padding:10px 14px" title="Muat 12 jenis linen radiologi + stok awal"><i class="fa-solid fa-list-check"></i> Daftar Standar</button><button class="btn s" data-a="lnjenis" style="background:#334155;padding:10px 14px"><i class="fa-solid fa-sliders"></i> Kelola Jenis</button>':''}</div></div>
- ${al?`<div>${al}</div>`:''}
- <div class="lh-kg">${K('Stok Bersih',S0.b,'fa-shirt','#119c9f','dari '+ja.length+' jenis linen')}${K('Linen Kotor',S0.k,'fa-basket-shopping','#f58320','menunggu dikirim ke laundry')}${K('Di Laundry',S0.l,'fa-soap','#8b5cf6',B.length+' pengiriman berjalan')}${K('Total Aset Linen',S0.b+S0.k+S0.l,'fa-boxes-stacked','#334155','bersih + kotor + laundry')}${K('Pemakaian Pasien',pakai,'fa-bed-pulse','#3b82f6','rata-rata '+(pakai/hari).toFixed(1)+' lbr/hari')}${K('Rusak / Hilang',afk,'fa-triangle-exclamation','#dc2626',pakai?(afk/pakai*100).toFixed(1)+'% dari pemakaian':'bulan ini')}${K('Laundry Kembali',avg==null?'-':avg.toFixed(1)+' hr','fa-clock-rotate-left','#10b981','rata-rata sejak dikirim')}</div>
- <div class="lh-g2"><div class="card"><h3>Stok per Jenis Linen</h3><div class="cw" style="height:${Math.max(260,ja.length*30+70)}px"><canvas id="lnc1"></canvas></div></div>
- <div class="card"><h3>Pemakaian Harian · ${BN[Mo-1]} ${Y}</h3><div class="cw" style="height:${Math.max(260,ja.length*30+70)}px"><canvas id="lnc2"></canvas></div></div></div>
- <div class="lh-g2"><div class="card"><h3>Pemakaian per Ruangan</h3>${pakai?'<div class="cw"><canvas id="lnc3"></canvas></div>':'<p class="m" style="margin:0">Belum ada pemakaian pasien pada periode ini.</p>'}</div>
- <div class="card"><h3>Tren 6 Bulan: Pemakaian vs Rusak/Hilang</h3><div class="cw"><canvas id="lnc4"></canvas></div></div></div>
- <div class="card np0"><h3 class="dk">Stok per Jenis</h3>${tbl(['Jenis Linen','Bersih','Kotor','Di Laundry','Total','Minimal','Ketersediaan','Status'],stokRows)}</div>
- <div class="card np0"><h3 class="dk">Laundry Berjalan</h3>${lnd}</div>
- <div class="card np0">${hdr}${tblR}${more('linen',F.length)}</div></div>`}
+ <div class="lh-hero"><div><small>Instalasi Radiologi · RS Mitra Plumbon</small><h2>Manajemen Linen Radiologi</h2><div class="lh-dt"><i class="fa-solid fa-lock"></i> Stok awal terkunci · Audit linen bulanan</div><span class="lh-pill ${thisM?'ok':'pv'}">${thisM?'Audit '+bl(cm)+' sudah dilakukan':'Audit '+bl(cm)+' belum dilakukan'}</span></div><div class="lh-hs"><b>${ja.length}</b><span>Jenis linen terkunci</span></div></div>
+ <div class="card np0"><div class="ai-bar"><label>Tahun rekap<select id="xf-ln-thn">${yrs.map(y=>`<option${y===T?' selected':''}>${y}</option>`).join('')}</select></label><span class="sp"></span>
+  <button class="btn s" data-a="lnaudit" style="background:var(--o);padding:10px 16px"><i class="fa-solid fa-clipboard-check"></i> Audit Bulanan</button>
+  <button class="btn s" data-a="lnthn" style="padding:10px 14px"><i class="fa-solid fa-file-pdf"></i> PDF Rekap Tahun</button>
+  <button class="btn s" data-a="lnxl" style="background:#059669;padding:10px 14px"><i class="fa-solid fa-file-excel"></i> Excel</button>
+  ${adm?'<button class="btn s" data-a="lnadd" style="background:#334155;padding:10px 14px"><i class="fa-solid fa-plus"></i> Tambah Jenis</button>'+(missing?'<button class="btn s" data-a="lnseed" style="background:#7c3aed;padding:10px 14px" title="Lengkapi daftar linen standar radiologi"><i class="fa-solid fa-list-check"></i> Daftar Standar</button>':''):''}</div></div>
+ <div class="lh-kg">${K('Jenis Linen',ja.length,'fa-shirt','#119c9f','stok awal terkunci')}${K('Total Stok Awal',totAwal,'fa-boxes-stacked','#334155','lembar, semua jenis')}${K('Audit Bulan Ini',thisM?'Sudah':'Belum','fa-clipboard-check',thisM?'#10b981':'#f58320',bl(cm))}${K('Jenis Sesuai',last?sesuai(last)+'/'+ids(last).length:'-','fa-circle-check','#10b981',last?'audit '+bl(last.bulan):'belum ada audit')}${K('Total Selisih',last?sg(net(last)):'-','fa-scale-unbalanced',last&&net(last)<0?'#dc2626':'#3b82f6',last?'hasil hitung - stok awal':'belum ada audit')}</div>
+ <div class="card np0"><h3 class="dk">Stok Awal Linen <span style="opacity:.6;font-weight:600">(terkunci, tidak bisa diubah)</span></h3>${tbl(['No','Jenis Linen','Stok Awal','Dicatat',last?'Hasil Audit '+bl(last.bulan).split(' ')[0]:'Hasil Audit','Selisih','Status'],rows)}</div>
+ ${last?`<div class="card"><h3>Stok Awal vs Hasil Audit · ${bl(last.bulan)}</h3><div class="cw" style="height:${Math.max(260,ja.length*30+70)}px"><canvas id="lnc1"></canvas></div></div>`:''}
+ <div class="card np0"><h3 class="dk">Rekap Hasil Hitung ${T} <span style="opacity:.6;font-weight:600">(hijau sesuai, merah kurang, oranye lebih)</span></h3><div style="overflow:auto">${tbl(['Jenis Linen','Awal',...BN.map(b=>b.slice(0,3))],mat)}</div></div>
+ <div class="card np0"><h3 class="dk">Riwayat Audit Bulanan <span style="opacity:.6;font-weight:600">(${A.length} audit)</span></h3>${A.length?hist+more('linen',A.length):'<div class="m" style="padding:16px 20px">Belum ada audit. Klik <b>Audit Bulanan</b> untuk menghitung linen bulan ini.</div>'}</div></div>`}
 
 // ---------- GRAFIK ----------
-function draw(){avs();st.ch.forEach(c=>c.destroy());st.ch=[];if(!window.Chart||!$('#lnc1'))return;
- const ja=JA(),[Y,Mo]=st.bln.split('-').map(Number),n=new Date(Y,Mo,0).getDate(),M=st.trx.filter(x=>(x.tanggal||'').slice(0,7)===st.bln),
-  mk=(id,c)=>{const e=$(id);if(e)st.ch.push(new Chart(e,c))},lg={legend:{labels:{boxWidth:10,font:{size:10}}}};
- mk('#lnc1',{type:'bar',data:{labels:ja.map(j=>j.nama),datasets:[{label:'Bersih',data:ja.map(j=>bk(j.id).b),backgroundColor:'#119c9f'},{label:'Kotor',data:ja.map(j=>bk(j.id).k),backgroundColor:'#f58320'},{label:'Di Laundry',data:ja.map(j=>bk(j.id).l),backgroundColor:'#8b5cf6'}]},
-  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{stacked:true,beginAtZero:true},y:{stacked:true,ticks:{font:{size:10}}}},plugins:lg}});
- const dly=t=>{const a=Array(n).fill(0);M.filter(x=>x.tipe===t).forEach(x=>{a[+x.tanggal.slice(8)-1]+=tot(x.items)});return a};
- mk('#lnc2',{type:'line',data:{labels:Array.from({length:n},(_,i)=>i+1),datasets:[{label:'Pemakaian pasien',data:dly('pakai'),borderColor:'#3b82f6',backgroundColor:'#3b82f622',fill:true,tension:.3},{label:'Dikirim ke laundry',data:dly('kirim'),borderColor:'#f58320',borderDash:[5,4],tension:.3},{label:'Diterima dari laundry',data:dly('terima'),borderColor:'#10b981',tension:.3}]},
-  options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{font:{size:9},maxTicksLimit:16}}},plugins:lg}});
- const rg={};M.filter(x=>x.tipe==='pakai').forEach(x=>{rg[x.ruangan||'-']=(rg[x.ruangan||'-']||0)+tot(x.items)});
- mk('#lnc3',{type:'doughnut',data:{labels:Object.keys(rg),datasets:[{data:Object.values(rg),backgroundColor:Object.keys(rg).map((_,i)=>PAL[i%PAL.length])}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'right',labels:{boxWidth:10,font:{size:10}}}}}});
- const mm=[];for(let i=5;i>=0;i--){let yy=Y,mo=Mo-i;while(mo<1){mo+=12;yy--}mm.push(yy+'-'+String(mo).padStart(2,'0'))}
- const sm=(m,t)=>st.trx.filter(x=>(x.tanggal||'').slice(0,7)===m&&x.tipe===t).reduce((s,x)=>s+tot(x.items),0);
- mk('#lnc4',{type:'bar',data:{labels:mm.map(m=>BN[+m.slice(5)-1].slice(0,3)+' '+m.slice(2,4)),datasets:[{label:'Pemakaian pasien',data:mm.map(m=>sm(m,'pakai')),backgroundColor:'#3b82f6',yAxisID:'y'},{type:'line',label:'Rusak / hilang',data:mm.map(m=>sm(m,'afkir')),borderColor:'#dc2626',backgroundColor:'#dc2626',tension:.3,yAxisID:'y1'}]},
-  options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{y:{beginAtZero:true,ticks:{precision:0}},y1:{position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{precision:0}}},plugins:lg}})}
+function draw(){st.ch.forEach(c=>c.destroy());st.ch=[];const e=$('#lnc1');if(!window.Chart||!e)return;const last=AUD()[0];if(!last)return;const ja=ids(last);
+ st.ch.push(new Chart(e,{type:'bar',data:{labels:ja.map(jn),datasets:[{label:'Stok awal',data:ja.map(j=>awOf(last,j)),backgroundColor:'#94a3b8'},{label:'Hasil audit',data:ja.map(j=>num(last.items[j])),backgroundColor:ja.map(j=>dif(last,j)===0?'#10b981':dif(last,j)<0?'#dc2626':'#f58320')}]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{beginAtZero:true,ticks:{precision:0}},y:{ticks:{font:{size:10}}}},plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}}}}))}
+
+// ---------- AUDIT BULANAN ----------
+async function auditForm(){const ja=JA();if(!ja.length)return toast('Belum ada jenis linen. Muat daftar standar atau tambah jenis terlebih dahulu',1);
+ const nu=nm(U.nama).split(',')[0],me=PET.find(([,n])=>nm(n).split(',')[0]===nu),opts=(me?[]:[U.nama]).concat(PET.map(p=>p[1]));
+ const rows=ja.map(j=>`<div class="lnA"><b>${esc(j.nama)}</b><span class="lnL"><i class="fa-solid fa-lock"></i> ${num(j.awal)}</span><input type="number" class="lq" data-j="${esc(j.id)}" data-aw="${num(j.awal)}" min="0" max="100000" step="1" inputmode="numeric" placeholder="Hasil hitung"><span class="ls">-</span><input class="lc" data-j="${esc(j.id)}" maxlength="100" placeholder="Catatan (wajib bila ada selisih)"></div>`).join('');
+ const r=await Swal.fire({title:'Audit Linen Bulanan',width:820,showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan Audit',cancelButtonText:'Batal',
+  html:`<div class="lnAf"><label>Tanggal audit<input type="date" id="la_t" value="${today()}" max="${today()}"></label><label>Auditor (petugas)<select id="la_p">${opts.map(n=>`<option${(me&&me[1]===n)?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+   <div class="m" style="text-align:left;font-size:12px;margin:2px 0 8px;line-height:1.6">Hitung fisik linen di lemari, isi <b>hasil hitung</b>. Stok awal terkunci sebagai acuan; selisih dihitung otomatis. Satu audit per bulan.</div>
+   <div class="lnA lnAh"><span>Jenis linen</span><span>Stok awal</span><span>Hasil hitung</span><span>Selisih</span><span>Catatan</span></div><div style="max-height:44vh;overflow:auto;padding-right:4px">${rows}</div>
+   <label style="text-align:left;margin-top:10px">Keterangan umum (opsional)<input id="la_k" maxlength="200"></label>`,
+  didOpen:()=>{const p=Swal.getPopup();p.addEventListener('input',e=>{if(!e.target.classList.contains('lq'))return;const s=e.target.parentElement.querySelector('.ls'),v=e.target.value;if(v===''){s.textContent='-';s.style.color='';return}const d=parseInt(v,10)-(+e.target.dataset.aw);s.textContent=d===0?'0':sg(d);s.style.color=d===0?'#059669':d<0?'#dc2626':'#c4640f'})},
+  preConfirm:()=>{const p=Swal.getPopup(),t=p.querySelector('#la_t').value,pt=p.querySelector('#la_p').value,rw={};let bad='';
+   p.querySelectorAll('.lq').forEach(e=>{const j=e.dataset.j,q=e.value===''?NaN:parseInt(e.value,10),c=p.querySelector('.lc[data-j="'+j+'"]').value.trim();
+    if(isNaN(q)||q<0||q>100000)bad=bad||'Isi hasil hitung semua jenis linen (angka 0 atau lebih)';else if(q!==(+e.dataset.aw)&&!c)bad=bad||'Isi catatan untuk "'+jn(j)+'" karena ada selisih';rw[j]={q,c}});
+   if(!t||t>today())bad=bad||'Tanggal audit tidak valid';if(!pt)bad=bad||'Pilih auditor';if(bad)return Swal.showValidationMessage(bad);
+   return{tanggal:t,petugas:pt,ket:p.querySelector('#la_k').value.trim(),rows:rw}}});
+ if(!r.isConfirmed)return;try{await save(r.value);toast('Audit linen tersimpan ✓')}catch(x){toast('Gagal: '+x.message,1)}}
+async function save(d){const ja=JA(),bulan=d.tanggal.slice(0,7);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.tanggal)||d.tanggal>today())throw Error('Tanggal audit tidak valid');
+ if(!ja.length)throw Error('Belum ada jenis linen');
+ const dup=AUD().find(x=>x.bulan===bulan);if(dup)throw Error('Audit '+bl(bulan)+' sudah ada ('+dup.nomor+'). Hapus dokumen tersebut dulu bila ingin mengulang');
+ const items={},aw={},eff={},cat={};
+ ja.forEach(j=>{const r=d.rows[j.id];if(!r||isNaN(r.q)||r.q<0)throw Error('Hasil hitung '+j.nama+' belum diisi');items[j.id]=r.q;aw[j.id]=num(j.awal);eff[j.id]={b:r.q-num(j.awal)};if(r.c)cat[j.id]=String(r.c).slice(0,100)});
+ const ym=bulan.replace('-',''),c=await db.ref('linen_ctr/'+ym).transaction(v=>(v||0)+1),no='LN-'+ym+'-'+String(c.snapshot.val()).padStart(4,'0'),b=base(),k=db.ref('linen').push().key;
+ const doc={tipe:'opname',nomor:no,tanggal:d.tanggal,bulan,items,aw,eff,lok:'bersih',petugas:String(d.petugas||U.nama).slice(0,60),ket:String(d.ket||'').slice(0,200),...b};if(Object.keys(cat).length)doc.cat=cat;
+ await db.ref('linen/'+k).set(doc);
+ const ns=ja.filter(j=>items[j.id]!==aw[j.id]);
+ audit('tambah','linen',k,no+' · Audit linen '+bl(bulan)+' · '+(ns.length?ns.length+' jenis selisih: '+ns.map(j=>j.nama+' '+sg(items[j.id]-aw[j.id])).join(', '):'semua sesuai'));
+ if(ns.length)db.ref('notifikasi').push({pesan:('Audit linen '+bl(bulan)+': '+ns.length+' jenis selisih ('+ns.map(j=>j.nama+' '+sg(items[j.id]-aw[j.id])).join(', ')+')').slice(0,200),ts:Date.now(),uid:b.uid}).catch(()=>{})}
+async function del(id){const x=st.trx.find(i=>i.id===id);if(!x)return;
+ if(!canE(x))return toast('Hanya admin atau pembuat audit (maks 24 jam) yang bisa menghapus',1);
+ if(!await ask('Hapus audit '+x.nomor+' ('+bl(x.bulan)+')? Stok awal tidak terpengaruh.'))return;
+ try{await db.ref('linen/'+id).remove();audit('hapus','linen',id,x.nomor+' · Audit linen '+bl(x.bulan)+' dihapus',strip(x));toast('Audit dihapus')}catch(y){toast('Gagal menghapus: '+y.message,1)}}
+
+// ---------- STOK AWAL: TAMBAH JENIS (admin) — jumlah awal terkunci setelah disimpan ----------
+async function jenisAdd(){if(U.role!=='admin')return;
+ const rh=()=>'<div class="jrw" style="display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px"><input class="jn" maxlength="40" placeholder="Nama jenis linen"><input class="jm" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Stok awal"></div>';
+ const r=await Swal.fire({title:'Tambah Jenis Linen',width:560,showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Lanjut',cancelButtonText:'Batal',
+  html:`<div style="text-align:left;font-size:12px;line-height:1.6;margin-bottom:10px;color:#64748b"><b style="color:#dc2626"><i class="fa-solid fa-lock"></i> Jumlah stok awal TERKUNCI</b> setelah disimpan dan tidak bisa diubah atau dihapus dari aplikasi. Periksa nama dan jumlah dengan teliti.</div><div id="jbox">${rh()}</div><button type="button" class="btn s" id="jadd" style="background:var(--o);margin-top:6px">+ Tambah Baris</button>`,
+  didOpen:()=>{const p=Swal.getPopup();p.querySelector('#jadd').onclick=()=>p.querySelector('#jbox').insertAdjacentHTML('beforeend',rh())},
+  preConfirm:()=>{const rs=[...Swal.getPopup().querySelectorAll('.jrw')].map(e=>({nama:e.querySelector('.jn').value.trim(),q:e.querySelector('.jm').value===''?NaN:parseInt(e.querySelector('.jm').value,10)})).filter(x=>x.nama||!isNaN(x.q));
+   if(!rs.length)return Swal.showValidationMessage('Isi minimal satu jenis linen');
+   if(rs.some(x=>!x.nama))return Swal.showValidationMessage('Nama linen tidak boleh kosong');
+   if(rs.some(x=>isNaN(x.q)||x.q<0||x.q>100000))return Swal.showValidationMessage('Stok awal harus angka 0 sampai 100000');
+   const al=[...st.jenis.map(j=>nm(j.nama)),...rs.map(x=>nm(x.nama))];if(new Set(al).size<al.length)return Swal.showValidationMessage('Nama linen harus unik (sudah ada atau dobel)');return rs}});
+ if(!r.isConfirmed)return;
+ if(!await ask('Simpan '+r.value.length+' jenis baru? Stok awal TERKUNCI: '+r.value.map(x=>x.nama+' ('+x.q+')').join(', ')))return;
+ const b=base(),u={};let mx=Math.max(0,...JA().map(j=>num(j.urut)));
+ r.value.forEach((x,i)=>{const id='j_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+i;u['linen_jenis/'+id]={nama:x.nama,min:0,urut:++mx,aktif:true,awal:x.q,tglAwal:today(),...b}});
+ try{await db.ref().update(u);audit('tambah','linen_jenis','awal','Jenis linen baru (stok awal terkunci): '+r.value.map(x=>x.nama+' '+x.q).join(', '));toast('Jenis linen tersimpan dan terkunci ✓')}catch(y){toast('Gagal: '+y.message,1)}}
+// seed: muat 12 jenis standar + stok awal terkunci (jenis yang sudah punya stok awal tidak diubah)
+async function seed(){if(U.role!=='admin')return;
+ const M=STD0.map(([n,q],i)=>({n,q,i,ex:st.jenis.find(j=>nm(j.nama)===nm(n))})).filter(x=>!(x.ex&&typeof x.ex.awal==='number'));
+ if(!M.length)return toast('Daftar linen standar sudah lengkap');
+ if(!await ask('Muat '+M.length+' jenis linen radiologi dengan stok awal TERKUNCI? Jumlah awal tidak bisa diubah setelah disimpan.'))return;
+ const b=base(),u={},used=new Set(st.jenis.map(j=>j.id));let c=0;const nid=()=>{let id;do{id='j_'+String(++c).padStart(2,'0')}while(used.has(id));used.add(id);return id};
+ M.forEach(x=>{const id=x.ex?x.ex.id:nid();u['linen_jenis/'+id]={nama:x.n,min:x.ex?num(x.ex.min):0,urut:x.i+1,aktif:true,awal:x.q,tglAwal:today(),...b}});
+ try{await db.ref().update(u);audit('tambah','linen_jenis','awal','Daftar linen radiologi dimuat ('+M.length+' jenis, stok awal terkunci)');toast('Daftar linen dan stok awal tersimpan ✓')}catch(y){toast('Gagal: '+y.message,1)}}
 
 // ---------- CETAK & EKSPOR ----------
-function pdfDoc(id){const x=st.trx.find(i=>i.id===id);if(!x)return;const T=TP[x.tipe],r=[['No. Dokumen',x.nomor],['Jenis transaksi',T.n],['Tanggal',tglI(x.tanggal)],['Dicatat',fdt(x.ts)]];
- if(x.ruangan)r.push(['Ruangan',x.ruangan]);if(x.vendor)r.push(['Laundry / pihak terkait',x.vendor]);if(x.berat)r.push(['Berat total',x.berat+' kg']);
- if(x.batch){const b=st.trx.find(i=>i.id===x.batch);r.push(['Pengiriman (batch)',b?b.nomor+' · '+tglI(b.tanggal):'-'])}
- if(x.asal)r.push(['Asal stok',x.asal+(x.alasan?' · '+x.alasan:'')]);if(x.lok)r.push(['Stok dihitung',x.lok]);
- Object.entries(x.items||{}).forEach(([j,q])=>r.push([jn(j),x.tipe==='opname'?q+' lbr (selisih '+sg(num(((x.eff||{})[j]||{}).b)+num(((x.eff||{})[j]||{}).k))+')':q+' lbr']));
- r.push([x.tipe==='opname'?'Total selisih':'Total',x.tipe==='opname'?sg(selisih(x))+' lbr':tot(x.items)+' lbr']);r.push(['Keterangan',x.ket||'-']);
- const t=x.tipe==='kirim'||x.tipe==='terima'?[['Petugas Radiologi',x.petugas],['Petugas Laundry',x.vendor||'']]:[['Petugas',x.petugas],['Mengetahui, Koordinator Radiologi','Ino Hadiwinata, A.Md.Rad']],
-  ti=x.tipe==='kirim'?'BERITA ACARA SERAH TERIMA LINEN KOTOR':x.tipe==='terima'?'BERITA ACARA PENERIMAAN LINEN BERSIH':'BUKTI TRANSAKSI LINEN RADIOLOGI';
- pdf(ti,r,t,'linen-'+x.nomor+'.pdf')}
-// Laporan bulanan: stok awal & akhir dihitung mundur dari saldo sekarang memakai dokumen transaksi
-function pdfBulan(){if(!window.jspdf)return toast('Library PDF belum termuat, periksa koneksi internet',1);const ja=JA();if(!ja.length)return toast('Belum ada jenis linen',1);
- const m=st.bln,[Y,Mo]=m.split('-').map(Number),end=m+'-'+String(new Date(Y,Mo,0).getDate()).padStart(2,'0'),aft=st.trx.filter(x=>x.tanggal>end),inm=st.trx.filter(x=>x.tanggal.slice(0,7)===m);
- const ef=(x,j,k)=>num(((x.eff||{})[j]||{})[k]);
- const rows=ja.map(j=>{const c=bk(j.id);let eb=c.b,ek=c.k,el=c.l;aft.forEach(x=>{eb-=ef(x,j.id,'b');ek-=ef(x,j.id,'k');el-=ef(x,j.id,'l')});
-  const by=t=>inm.filter(x=>x.tipe===t).reduce((s,x)=>s+ef(x,j.id,'b'),0),all=inm.reduce((s,x)=>s+ef(x,j.id,'b'),0),qt=t=>inm.filter(x=>x.tipe===t).reduce((s,x)=>s+num((x.items||{})[j.id]),0);
-  return [j.nama,eb-all,by('masuk'),-by('pakai'),by('terima'),-by('afkir'),by('opname'),eb,qt('kirim'),qt('afkir'),ek,el]});
- const T=rows.reduce((a,r)=>r.map((v,i)=>i?(a[i]||0)+v:'TOTAL'),[]);rows.push(T);
- const d=new window.jspdf.jsPDF({orientation:'landscape'}),W=d.internal.pageSize.getWidth();
- d.setFontSize(14);d.setTextColor(17,156,159);d.text('RS Mitra Plumbon - Instalasi Radiologi',14,14);d.setFontSize(12);d.setTextColor(0);d.text('LAPORAN BULANAN MANAJEMEN LINEN RADIOLOGI',14,21);d.setFontSize(10);d.text('Periode: '+BN[Mo-1]+' '+Y,14,27);
- d.autoTable({startY:32,head:[['Jenis Linen','Stok Awal','Masuk Baru','Dipakai','Terima Laundry','Rusak/Hilang (bersih)','Opname','Stok Akhir (Bersih)','Dikirim Laundry','Rusak/Hilang (total)','Kotor Akhir','Di Laundry']],body:rows,theme:'grid',styles:{fontSize:8,halign:'center'},headStyles:{fillColor:[17,156,159],halign:'center'},columnStyles:{0:{halign:'left',cellWidth:48}},
-  didParseCell:h=>{if(h.row.index===rows.length-1)h.cell.styles.fontStyle='bold'}});
- let y=d.lastAutoTable.finalY+8;d.setFontSize(8);d.setTextColor(100);d.text('Stok awal/akhir dihitung dari saldo sistem dan dokumen transaksi. Stok Akhir (Bersih) = Stok Awal + Masuk - Dipakai + Terima Laundry - Rusak/Hilang(bersih) + Opname.',14,y);d.setTextColor(0);
- if(y+52>d.internal.pageSize.getHeight()){d.addPage();y=14}y+=12;d.setFontSize(10);const w=(W-28)/3;
- [['Dibuat oleh',U.nama],['Koordinator Instalasi Radiologi','Ino Hadiwinata, A.Md.Rad'],['Kepala Instalasi Radiologi','dr. Amelia Rusli Asali, Sp.Rad']].forEach((s,i)=>{const x=14+i*w;d.text(s[0],x,y);d.line(x,y+26,x+w-10,y+26);d.text(String(s[1]||''),x,y+32)});
- d.save('laporan-linen-'+m+'.pdf')}
-function xl(){if(!window.XLSX)return toast('Library Excel belum termuat, periksa koneksi internet',1);const d=fl();if(!d.length)return toast('Tidak ada data untuk diekspor',1,1);const rows=[];
- d.forEach(x=>Object.entries(x.items||{}).forEach(([j,q])=>{const e=(x.eff||{})[j]||{},b=x.batch&&st.trx.find(i=>i.id===x.batch);
-  rows.push({Waktu:fdt(x.ts),'No. Dokumen':x.nomor,Tanggal:x.tanggal,Transaksi:(TP[x.tipe]||{}).n||x.tipe,'Jenis Linen':jn(j),Jumlah:q,'Selisih Opname':x.tipe==='opname'?num(e.b)+num(e.k):'',Ruangan:x.ruangan||'',Asal:x.asal||x.lok||'',Alasan:x.alasan||'',Laundry:x.vendor||'','Berat (kg)':x.berat||'',Batch:b?b.nomor:'',Keterangan:x.ket||'',Petugas:x.petugas||x.oleh})}));
- const ws=XLSX.utils.json_to_sheet(rows),k=Object.keys(rows[0]);ws['!cols']=k.map(c=>({wch:Math.min(40,Math.max(c.length,...rows.map(r=>String(r[c]??'').length))+2)}));
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Linen');XLSX.writeFile(wb,`BantuIN_Linen_${today()}.xlsx`);toast('Excel diunduh: '+rows.length+' baris')}
+const sx=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,'');
+function kop(d,W,M,judul,sub){d.setFillColor(10,61,62);d.rect(0,0,W,26,'F');d.setFillColor(245,131,32);d.rect(0,26,W,1.2,'F');d.setTextColor(255);d.setFont('helvetica','normal');d.setFontSize(9);d.text('RS Mitra Plumbon - Instalasi Radiologi',M,10);
+ d.setFont('helvetica','bold');d.setFontSize(15);d.text(sx(judul),M,18);d.setFont('helvetica','normal');d.setFontSize(9.5);d.text(sx(sub),M,23.5);d.setFontSize(8);d.text('Dicetak '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),W-M,10,{align:'right'})}
+function ttd(d,y,W,M,aud){const w=(W-2*M)/3;[['Auditor',aud],['Koordinator Instalasi Radiologi','Ino Hadiwinata, A.Md.Rad'],['Kepala Instalasi Radiologi','dr. Amelia Rusli Asali, Sp.Rad']].forEach((s,i)=>{const x=M+i*w;d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(30,41,59);d.text(s[0],x,y);d.line(x,y+24,x+w-10,y+24);d.text(sx(s[1]),x,y+29)})}
+const okPdf=()=>window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable?true:(toast('Library PDF belum termuat, periksa koneksi internet',1),false);
+function pdfDoc(id){const x=st.trx.find(i=>i.id===id);if(!x||!okPdf())return;
+ const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,M=14,L=ids(x);kop(d,W,M,'BERITA ACARA AUDIT LINEN BULANAN','Periode '+bl(x.bulan)+'  |  No. '+x.nomor);
+ d.autoTable({startY:33,body:[['Periode audit',bl(x.bulan)],['Tanggal audit',tglI(x.tanggal)],['Auditor',x.petugas||x.oleh],['Dicatat sistem',fdt(x.ts)]].map(r=>r.map(sx)),theme:'grid',margin:{left:M,right:M},styles:{fontSize:9,cellPadding:1.8,lineColor:[203,213,225],lineWidth:.2},columnStyles:{0:{cellWidth:40,fontStyle:'bold',fillColor:[232,244,244],textColor:[10,61,62]}}});
+ const body=L.map((j,i)=>{const dd=dif(x,j);return[i+1,jn(j),awOf(x,j),num(x.items[j]),dd===0?'0':sg(dd),dd===0?'Sesuai':dd<0?'Kurang':'Lebih',(x.cat&&x.cat[j])||'-']});
+ body.push(['','TOTAL',L.reduce((s,j)=>s+awOf(x,j),0),L.reduce((s,j)=>s+num(x.items[j]),0),sg(net(x)),sesuai(x)+'/'+L.length+' sesuai','']);
+ d.autoTable({startY:d.lastAutoTable.finalY+7,head:[['No','Jenis Linen','Stok Awal (Terkunci)','Hasil Hitung','Selisih','Status','Catatan']],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.8,cellPadding:2,lineColor:[203,213,225],lineWidth:.2,valign:'middle'},headStyles:{fillColor:[17,156,159],textColor:255,halign:'center'},alternateRowStyles:{fillColor:[248,250,252]},
+  columnStyles:{0:{halign:'center',cellWidth:10},2:{halign:'center',cellWidth:30},3:{halign:'center',cellWidth:24},4:{halign:'center',cellWidth:18},5:{halign:'center',cellWidth:26}},
+  didParseCell:h=>{if(h.section!=='body')return;if(h.row.index===body.length-1)h.cell.styles.fontStyle='bold';else if(h.column.index===4||h.column.index===5){const dd=parseInt(body[h.row.index][4],10)||0;h.cell.styles.fontStyle='bold';h.cell.styles.textColor=dd===0?[5,150,105]:dd<0?[220,38,38]:[196,100,15]}}});
+ let y=d.lastAutoTable.finalY+7;d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(100,116,139);
+ d.text(d.splitTextToSize(sx('Keterangan: '+(x.ket||'-')+'. Stok awal bersifat terkunci dan menjadi acuan audit. Selisih = hasil hitung - stok awal.'),W-2*M),M,y);y+=12;
+ if(y>235){d.addPage();y=22}ttd(d,y,W,M,x.petugas||x.oleh);
+ const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(148,163,184);d.text('Bantu.IN - Manajemen Linen Radiologi',M,291);d.text('Halaman '+i+' dari '+N,W-M,291,{align:'right'})}
+ d.save('audit-linen-'+x.bulan+'.pdf')}
+function pdfThn(){if(!okPdf())return;const T=st.thn,ja=JA(),mon=Array.from({length:12},(_,m)=>AUD().find(x=>x.bulan===T+'-'+String(m+1).padStart(2,'0')));
+ if(!ja.length||!mon.some(Boolean))return toast('Belum ada audit pada tahun '+T,1);
+ const d=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=12;kop(d,W,M,'REKAP AUDIT LINEN TAHUNAN','Tahun '+T+'  |  hasil hitung fisik per bulan dibandingkan stok awal terkunci');
+ const cell=(x,j)=>!x||x.items[j.id]==null?'-':String(num(x.items[j.id])),body=ja.map((j,i)=>[i+1,j.nama,num(j.awal),...mon.map(x=>cell(x,j))]);
+ body.push(['','Jenis sesuai','',...mon.map(x=>x?sesuai(x)+'/'+ids(x).length:'-')]);body.push(['','Total selisih','',...mon.map(x=>x?sg(net(x)):'-')]);
+ d.autoTable({startY:33,head:[['No','Jenis Linen','Awal',...BN.map(b=>b.slice(0,3))]],body:body.map(r=>r.map(c=>typeof c==='string'?sx(c):c)),theme:'grid',margin:{left:M,right:M,bottom:20},styles:{fontSize:8.6,cellPadding:1.8,halign:'center',lineColor:[203,213,225],lineWidth:.2},headStyles:{fillColor:[17,156,159],textColor:255},alternateRowStyles:{fillColor:[248,250,252]},columnStyles:{0:{cellWidth:9},1:{halign:'left',cellWidth:55},2:{fontStyle:'bold',cellWidth:16}},
+  didParseCell:h=>{if(h.section!=='body')return;const r=h.row.index,c=h.column.index;if(r>=ja.length){h.cell.styles.fontStyle='bold';return}if(c<3)return;const x=mon[c-3];if(!x||x.items[ja[r].id]==null)return;const dd=dif(x,ja[r].id);h.cell.styles.fontStyle='bold';h.cell.styles.textColor=dd===0?[5,150,105]:dd<0?[220,38,38]:[196,100,15]}});
+ let y=d.lastAutoTable.finalY+6;d.setFontSize(8);d.setTextColor(100,116,139);d.text('Hijau = sesuai stok awal, merah = kurang, oranye = lebih. Tanda - berarti bulan tersebut belum diaudit.',M,y);y+=10;
+ if(y>160){d.addPage();y=22}ttd(d,y,W,M,U.nama);d.save('rekap-audit-linen-'+T+'.pdf')}
+function xl(){if(!window.XLSX)return toast('Library Excel belum termuat, periksa koneksi internet',1);const ja=JA(),A=AUD();if(!ja.length)return toast('Tidak ada data untuk diekspor',1,1);
+ const a=ja.map((j,i)=>({No:i+1,'Jenis Linen':j.nama,'Stok Awal (Terkunci)':num(j.awal),'Tanggal Dicatat':j.tglAwal||''})),rows=[];
+ A.slice().reverse().forEach(x=>ids(x).forEach(j=>{const dd=dif(x,j);rows.push({Bulan:bl(x.bulan),'No. Dokumen':x.nomor,'Tanggal Audit':x.tanggal,'Jenis Linen':jn(j),'Stok Awal':awOf(x,j),'Hasil Hitung':num(x.items[j]),Selisih:dd,Status:dd===0?'Sesuai':dd<0?'Kurang':'Lebih',Catatan:(x.cat&&x.cat[j])||'',Auditor:x.petugas||x.oleh})}));
+ const wb=XLSX.utils.book_new(),w1=XLSX.utils.json_to_sheet(a);w1['!cols']=[{wch:5},{wch:30},{wch:20},{wch:16}];XLSX.utils.book_append_sheet(wb,w1,'Stok Awal');
+ if(rows.length){const w2=XLSX.utils.json_to_sheet(rows),k=Object.keys(rows[0]);w2['!cols']=k.map(c=>({wch:Math.min(40,Math.max(c.length,...rows.map(r=>String(r[c]??'').length))+2)}));XLSX.utils.book_append_sheet(wb,w2,'Audit Bulanan')}
+ XLSX.writeFile(wb,`BantuIN_Linen_${today()}.xlsx`);toast('Excel diunduh')}
 
 // ---------- LISTENER FIREBASE ----------
-function start(){const er=()=>{if(!st.err){st.err=true;toast('Tidak punya akses ke data linen. Perbarui Rules Firebase untuk node linen, linen_jenis, linen_stok, linen_ctr',1)}};
- const a=db.ref('linen_jenis');subs.push(a);a.on('value',s=>{st.jenis=arr(s.val());if(cur==='linen'){form();list()}},er);
- const b=db.ref('linen_stok');subs.push(b);b.on('value',s=>{st.stok=s.val()||{};if(cur==='linen')list()},er);
- const c=db.ref('linen').orderByChild('ts').limitToLast(1500);subs.push(c);c.on('value',s=>{st.trx=arr(s.val()).sort((x,y)=>y.ts-x.ts);if(cur==='linen'){list();dynBatch()}},er)}
-function reset(){st.jenis=[];st.stok={};st.trx=[];st.err=false;st.ch.forEach(c=>c.destroy());st.ch=[]}
+function start(){const er=()=>{if(!st.err){st.err=true;toast('Tidak punya akses ke data linen. Perbarui Rules Firebase untuk node linen, linen_jenis, linen_ctr',1)}};
+ const a=db.ref('linen_jenis');subs.push(a);a.on('value',s=>{st.jenis=arr(s.val());if(cur==='linen')list()},er);
+ const c=db.ref('linen').orderByChild('ts').limitToLast(1500);subs.push(c);c.on('value',s=>{st.trx=arr(s.val()).sort((x,y)=>y.ts-x.ts);if(cur==='linen')list()},er)}
+function reset(){st.jenis=[];st.trx=[];st.err=false;st.ch.forEach(c=>c.destroy());st.ch=[]}
 
 // ---------- EVENT ----------
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a^="ln"]');if(!a||!U)return;const k=a.dataset.a,id=a.dataset.id;
- if(k==='lnadd'){$('#ln-lines').insertAdjacentHTML('beforeend',lineH(++st.n));avs()}
- if(k==='lndel'){const r=a.closest('.lnr'),bx=$('#ln-lines');if(bx.querySelectorAll('.lnr').length>1)r.remove();else{r.querySelector('.lnq').value=''}avs()}
- if(k==='lnrm')del(id);if(k==='lnpdf')pdfDoc(id);if(k==='lnxl')xl();if(k==='lnbapdf')pdfBulan();if(k==='lnjenis')jenisEd();if(k==='lnseed')seed();
- if(k==='lnrs'){st.f={q:'',t:'',d1:'',d2:''};LM.linen=40;list()}
- if(k==='lnpre')prefill(a.dataset.t,id)});
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#lnform'))return;const tp=$('#ln-tipe').value;
- if(t.id==='ln-tipe'){$('#ln-dyn').innerHTML=dynH(tp);$('#ln-lines').innerHTML=tp==='opname'?opnRows('bersih'):lineH(++st.n);$('#ln-hint').textContent=TP[tp].d}
- if(t.id==='ln-batch'&&tp==='terima')fillBatch(t.value);
- if(t.id==='ln-lok')$('#ln-lines').innerHTML=opnRows(t.value);
- avs()});
-document.addEventListener('reset',e=>{if(e.target.id==='lnform')setTimeout(()=>{const s=$('#ln-tipe');if(!s)return;const tp=s.value;$('#ln-dyn').innerHTML=dynH(tp);$('#ln-lines').innerHTML=tp==='opname'?opnRows('bersih'):lineH(++st.n);$('#ln-hint').textContent=TP[tp].d;avs()},0)});
-['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const m=/^xf-ln-(q|t|d1|d2|bln)$/.exec(e.target.id||'');if(!m)return;const v=e.target.value;
- if(m[1]==='bln'){if(!v||st.bln===v)return;st.bln=v}else{if(st.f[m[1]]===v)return;st.f[m[1]]=v;LM.linen=40}list()}));
-return{html,draw,start,reset,formHtml}})();
-V.linen={f:()=>`<h3>Catat Transaksi Linen</h3><div id="lnfb">${LIN.formHtml()}</div>`,l:()=>LIN.html()};
+ if(k==='lnaudit')auditForm();if(k==='lnadd')jenisAdd();if(k==='lnseed')seed();if(k==='lnrm')del(id);if(k==='lnpdf')pdfDoc(id);if(k==='lnthn')pdfThn();if(k==='lnxl')xl()});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.id!=='xf-ln-thn')return;const v=e.target.value;if(!v||st.thn===v)return;st.thn=v;list()}));
+return{html,draw,start,reset}})();
+V.linen={l:()=>LIN.html()};
 
 // ---------- Render ----------
 // go: pindah halaman/menu, lalu gambar form + daftar
