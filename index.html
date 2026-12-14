@@ -678,7 +678,8 @@ const TP={
 const BK={b:'bersih',k:'kotor',l:'laundry'},ALS=['Rusak / sobek','Noda permanen / tidak layak pakai','Hilang','Lainnya'],SLA_L=3;   // SLA_L = batas hari laundry belum kembali sebelum diberi peringatan
 const BN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const PAL=['#119c9f','#f58320','#8b5cf6','#10b981','#3b82f6','#ef4444','#eab308','#64748b'];
-const STD0=[['Sprei Brankar',20],['Sarung Bantal',15],['Selimut Pasien',10],['Baju Pasien (Gaun)',30],['Celana Pasien',20],['Laken Meja Pemeriksaan',20],['Perlak / Underpad Kain',6],['Duk Bolong',10],['Handuk / Lap Kain',10],['Cover Penutup Alat',4]];
+// DAFTAR LINEN STANDAR INSTALASI RADIOLOGI [nama, stok awal]. Stok minimal otomatis 30% dari stok awal (bisa diubah di Kelola Jenis)
+const STD0=[['Laken (Biru)',30],['Stik (Biru)',15],['Sarung Bantal (Biru)',10],['Selimut Tebal',10],['Perlak Pasien',15],['Baju Pasien Rontgen',30],['Baju Pasien MRI',20],['Celana Pasien MRI',20],['Baju Kerja (Hijau)',6],['Celana Kerja (Hijau)',6],['Kerudung (Hijau)',3],['Baju APD Tindakan',16]];
 const st={jenis:[],stok:{},trx:[],bln:today().slice(0,7),f:{q:'',t:'',d1:'',d2:''},ch:[],n:0,err:false};
 const num=v=>+v||0,tot=o=>Object.values(o||{}).reduce((a,b)=>a+num(b),0);
 const JA=()=>st.jenis.filter(j=>j.aktif!==false).sort((a,b)=>num(a.urut)-num(b.urut));
@@ -719,7 +720,7 @@ const jopts=j=>{const a=JA().slice();if(j&&!a.some(x=>x.id===j)){const o=st.jeni
 const lineH=(n,j='',q='')=>`<div class="lnr"><select name="j_${n}" class="lnj">${jopts(j)}</select><input type="number" name="q_${n}" class="lnq" min="0" step="1" inputmode="numeric" placeholder="Jumlah" value="${q}" required><span class="ln-av"></span><button type="button" class="btn s" style="background:var(--bad)" data-a="lndel" title="Hapus baris">✕</button></div>`;
 const opnRows=lok=>JA().map(j=>{const s=bk(j.id);return lineH(++st.n,j.id,lok==='kotor'?s.k:s.b)}).join('');
 function formHtml(){const adm=U.role==='admin';
- if(!JA().length)return `<p class="m" style="margin:0 0 12px">Jenis linen belum diatur.</p>`+(adm?'<button class="btn" data-a="lnseed">Muat Jenis Linen Standar</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>');
+ if(!JA().length)return `<p class="m" style="margin:0 0 12px">Jenis linen belum diatur.</p>`+(adm?'<button class="btn" data-a="lnseed">Muat Daftar Linen Radiologi</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>');
  return `<form data-f="linen" class="g" id="lnform">
  ${L('Jenis Transaksi',`<select name="tipe" id="ln-tipe">${Object.entries(TP).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select>`)}
  ${L('Tanggal',`<input type="date" name="tanggal" value="${today()}" max="${today()}" required>`)}
@@ -773,9 +774,22 @@ async function del(id){const x=st.trx.find(i=>i.id===id);if(!x)return;
  catch(y){toast('Gagal menghapus: stok akan menjadi minus. Periksa transaksi lain yang bergantung pada dokumen ini. ('+y.message+')',1)}}
 
 // ---------- MASTER JENIS LINEN (admin) ----------
-async function seed(){if(U.role!=='admin')return;if(!await ask('Muat '+STD0.length+' jenis linen standar? Nama dan stok minimal bisa diubah lewat Kelola Jenis.'))return;
- const b=base(),u={};STD0.forEach(([n,m],i)=>{u['linen_jenis/j_'+String(i+1).padStart(2,'0')]={nama:n,min:m,urut:i+1,aktif:true,...b}});
- try{await db.ref().update(u);audit('tambah','linen_jenis','awal','Jenis linen standar dimuat ('+STD0.length+' jenis)');toast('Jenis linen dimuat. Catat stok awal lewat transaksi Stok Opname.')}catch(y){toast(y.message,1)}}
+async function seed(){if(U.role!=='admin')return;
+ const nm=t=>String(t||'').trim().toLowerCase(),M=STD0.map(([n,q],i)=>({n,q,m:Math.max(1,Math.round(q*.3)),ex:st.jenis.find(j=>nm(j.nama)===nm(n))})),
+  lama=st.jenis.filter(j=>j.aktif!==false&&!M.some(x=>x.ex&&x.ex.id===j.id));
+ if(!await ask('Muat '+STD0.length+' jenis linen radiologi beserta stok awal (bersih)?'+(lama.length?' '+lama.length+' jenis lama yang tidak ada di daftar akan dinonaktifkan (riwayat tetap utuh).':'')+' Stok awal hanya dicatat untuk jenis yang stoknya masih 0.'))return;
+ const b=base(),u={},used=new Set(st.jenis.map(j=>j.id));let c=0;
+ const nid=()=>{let id;do{id='j_'+String(++c).padStart(2,'0')}while(used.has(id));used.add(id);return id};
+ M.forEach((x,i)=>{x.id=x.ex?x.ex.id:nid();u['linen_jenis/'+x.id]={nama:x.n,min:x.ex?num(x.ex.min):x.m,urut:i+1,aktif:true,...b}});
+ lama.forEach((j,k)=>{u['linen_jenis/'+j.id]={nama:j.nama,min:num(j.min),urut:100+k,aktif:false,...b}});
+ try{await db.ref().update(u);
+  // tunggu data jenis baru masuk dari server (aturan stok mensyaratkan jenis sudah ada)
+  for(let t=0;t<30&&!M.every(x=>st.jenis.some(j=>j.id===x.id));t++)await new Promise(r=>setTimeout(r,150));
+  const ln=M.filter(x=>{const k=st.stok[x.id]||{};return !num(k.bersih)&&!num(k.kotor)&&!num(k.laundry)});
+  if(ln.length){const d={tipe:'opname',lok:'bersih',tanggal:today(),petugas:U.nama,ket:'Stok awal (daftar linen standar radiologi)'};ln.forEach((x,i)=>{d['j_'+i]=x.id;d['q_'+i]=String(x.q)});await save(d)}
+  audit('tambah','linen_jenis','awal','Daftar linen radiologi dimuat ('+STD0.length+' jenis'+(ln.length?', stok awal '+ln.length+' jenis':'')+')');
+  toast('Daftar linen dimuat'+(ln.length?' dan stok awal tercatat':'')+' ✓')}
+ catch(y){toast('Gagal: '+y.message,1)}}
 async function jenisEd(){if(U.role!=='admin')return;
  const rh=(x={})=>`<div class="jrw" data-id="${esc(x.id||'')}" style="display:grid;grid-template-columns:1fr 84px 76px;gap:8px;align-items:center;margin-bottom:8px"><input class="jn" value="${esc(x.nama||'')}" maxlength="40" placeholder="Nama linen"><input class="jm" type="number" min="0" step="1" value="${x.min??10}" title="Stok minimal (bersih)"><label class="ck" style="font-size:12px"><input type="checkbox" class="ja"${x.aktif===false?'':' checked'}>Aktif</label></div>`;
  const r=await Swal.fire({title:'Kelola Jenis Linen',width:600,showCancelButton:true,confirmButtonColor:'#119c9f',confirmButtonText:'Simpan',cancelButtonText:'Batal',
@@ -795,7 +809,7 @@ const fl=()=>{const f=st.f,q=f.q.trim().toLowerCase();return st.trx.filter(x=>{i
 const selisih=x=>Object.values(x.eff||{}).reduce((a,e)=>a+num(e.b)+num(e.k),0);
 const sg=n=>(n>0?'+':'')+n;
 function html(){const adm=U.role==='admin',ja=JA();
- if(!ja.length)return `<div class="card"><div class="lh-empty"><div class="lh-ei"><i class="fa-solid fa-shirt"></i></div><b>Belum ada jenis linen</b><p>Muat jenis linen standar, lalu catat stok awal lewat transaksi <b>Stok Opname</b>.</p>${adm?'<button class="btn" data-a="lnseed">Muat Jenis Linen Standar</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>'}</div></div>`;
+ if(!ja.length)return `<div class="card"><div class="lh-empty"><div class="lh-ei"><i class="fa-solid fa-shirt"></i></div><b>Belum ada jenis linen</b><p>Muat daftar linen radiologi (12 jenis, lengkap dengan stok awal). Perubahan berikutnya lewat <b>Kelola Jenis</b> dan transaksi <b>Stok Opname</b>.</p>${adm?'<button class="btn" data-a="lnseed">Muat Daftar Linen Radiologi</button>':'<p class="m">Minta admin untuk memuat jenis linen.</p>'}</div></div>`;
  const [Y,Mo]=st.bln.split('-').map(Number),M=st.trx.filter(x=>(x.tanggal||'').slice(0,7)===st.bln),q=t=>M.filter(x=>x.tipe===t).reduce((s,x)=>s+tot(x.items),0),
   S0=ja.reduce((a,j)=>{const s=bk(j.id);a.b+=s.b;a.k+=s.k;a.l+=s.l;return a},{b:0,k:0,l:0}),B=batches(),
   low=ja.filter(j=>bk(j.id).b<=num(j.min)),aman=ja.length-low.length,pakai=q('pakai'),afk=q('afkir'),
@@ -822,7 +836,7 @@ function html(){const adm=U.role==='admin',ja=JA();
  const hdr=`<h3 class="dk tbh">Riwayat Transaksi Linen <span style="opacity:.6;font-weight:600">(${F.length} data)</span><input id="xf-ln-q" placeholder="Cari no. dokumen / linen / petugas…" value="${esc(st.f.q)}" style="min-width:210px"><select id="xf-ln-t"><option value="">Semua transaksi</option>${Object.entries(TP).map(([k,v])=>`<option value="${k}"${st.f.t===k?' selected':''}>${v.n}</option>`).join('')}</select> <input type="date" id="xf-ln-d1" value="${st.f.d1}" title="Dari tanggal" style="color-scheme:dark"> s/d <input type="date" id="xf-ln-d2" value="${st.f.d2}" title="Sampai tanggal" style="color-scheme:dark"> <button class="btn s" data-a="lnxl" style="background:#059669">⬇ Excel</button> <button class="btn s" data-a="lnrs" style="background:#475569">Reset</button></h3>`;
  return `<div class="lh">
  <div class="lh-hero"><div><small>Instalasi Radiologi · RS Mitra Plumbon</small><h2>Manajemen Linen Radiologi</h2><div class="lh-dt"><i class="fa-regular fa-calendar"></i> ${BN[Mo-1]} ${Y}</div><span class="lh-pill ${low.length?'pv':'ok'}">${low.length?low.length+' jenis perlu perhatian':'Semua stok aman'}</span></div><div class="lh-hs"><b>${aman}/${ja.length}</b><span>Jenis stok aman</span></div></div>
- <div class="card np0"><div class="ai-bar"><label>Periode dashboard<input type="month" id="xf-ln-bln" value="${st.bln}" max="${today().slice(0,7)}"></label><span class="sp"></span><button class="btn s" data-a="lnbapdf" style="padding:10px 14px"><i class="fa-solid fa-file-pdf"></i> PDF Laporan Bulanan</button>${adm?'<button class="btn s" data-a="lnjenis" style="background:#334155;padding:10px 14px"><i class="fa-solid fa-sliders"></i> Kelola Jenis</button>':''}</div></div>
+ <div class="card np0"><div class="ai-bar"><label>Periode dashboard<input type="month" id="xf-ln-bln" value="${st.bln}" max="${today().slice(0,7)}"></label><span class="sp"></span><button class="btn s" data-a="lnbapdf" style="padding:10px 14px"><i class="fa-solid fa-file-pdf"></i> PDF Laporan Bulanan</button>${adm?'<button class="btn s" data-a="lnseed" style="background:var(--o);padding:10px 14px" title="Muat 12 jenis linen radiologi + stok awal"><i class="fa-solid fa-list-check"></i> Daftar Standar</button><button class="btn s" data-a="lnjenis" style="background:#334155;padding:10px 14px"><i class="fa-solid fa-sliders"></i> Kelola Jenis</button>':''}</div></div>
  ${al?`<div>${al}</div>`:''}
  <div class="lh-kg">${K('Stok Bersih',S0.b,'fa-shirt','#119c9f','dari '+ja.length+' jenis linen')}${K('Linen Kotor',S0.k,'fa-basket-shopping','#f58320','menunggu dikirim ke laundry')}${K('Di Laundry',S0.l,'fa-soap','#8b5cf6',B.length+' pengiriman berjalan')}${K('Total Aset Linen',S0.b+S0.k+S0.l,'fa-boxes-stacked','#334155','bersih + kotor + laundry')}${K('Pemakaian Pasien',pakai,'fa-bed-pulse','#3b82f6','rata-rata '+(pakai/hari).toFixed(1)+' lbr/hari')}${K('Rusak / Hilang',afk,'fa-triangle-exclamation','#dc2626',pakai?(afk/pakai*100).toFixed(1)+'% dari pemakaian':'bulan ini')}${K('Laundry Kembali',avg==null?'-':avg.toFixed(1)+' hr','fa-clock-rotate-left','#10b981','rata-rata sejak dikirim')}</div>
  <div class="lh-g2"><div class="card"><h3>Stok per Jenis Linen</h3><div class="cw" style="height:${Math.max(260,ja.length*30+70)}px"><canvas id="lnc1"></canvas></div></div>
