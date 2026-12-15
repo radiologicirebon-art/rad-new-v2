@@ -970,7 +970,8 @@ V.linen={l:()=>LIN.html()};
 
 // ---------- Render ----------
 // go: pindah halaman/menu, lalu gambar form + daftar
-function go(p){cur=p;const N=NAV.find(n=>n[0]===p);
+function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
+  cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
   $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
@@ -1614,7 +1615,7 @@ return{form,view,draw,arch:()=>st.arch,setTG,tgEd,tgRefresh,chk,
   if(cur==='lh'||cur==='lw'){const s=$('#lha');if(s)s.innerHTML=opts();list()}if(cur==='set')tgRefresh()},
  reset(){st.arch={};st.txt='';st.flt='all'}}})();
 // Daftarkan halaman Laporan Harian ke menu
-Object.assign(V,{lh:{f:()=>LH.form(),l:()=>LH.view()}});
+Object.assign(V,{lh:{f:()=>AI.unlocked()?LH.form():'',l:()=>AI.unlocked()?LH.view():''}});
 
 
 
@@ -1910,24 +1911,26 @@ function byP(rs){const m=new Map(PET.map(([k,n])=>[k,{k,nama:n,npr:k,rs:[]}]));
 // ---- layar login Audit Ino (verifikasi ulang email & password akun Ino) ----
 function lgKey(e){if(e.key==='Escape')closeLg()}
 function closeLg(){const e=document.getElementById('ai-lg');if(e)e.remove();document.removeEventListener('keydown',lgKey)}
-function gate(){if(document.getElementById('ai-lg'))return;
- const em=esc((auth.currentUser&&auth.currentUser.email)||''),BT='<i class="fa-solid fa-right-to-bracket"></i> Masuk ke Dashboard Audit';
+const GT={ai:{h:'Audit<b>Ino</b>',p:'Pemantauan mutu dan kepatuhan Instalasi Radiologi RS Mitra Plumbon. Area khusus Super Admin.',li:[['fa-lungs','Mutu dan kualitas foto thorax'],['fa-id-badge','Kepatuhan identifikasi pasien'],['fa-hands-bubbles','Kepatuhan hand hygiene (PPI)']],sub:'Verifikasi ulang dengan akun Ino untuk membuka dashboard hasil audit.',bt:'Masuk ke Dashboard Audit',ic:'fa-user-shield',ok:'Audit Ino terbuka (15 menit)'},
+ lh:{h:'Laporan<b>Harian</b>',p:'Analitik pelayanan dan indikator mutu harian Instalasi Radiologi RS Mitra Plumbon. Area khusus Super Admin.',li:[['fa-file-medical','Laporan dan analitik pelayanan harian'],['fa-chart-line','Indikator mutu harian'],['fa-clipboard-check','Rekap dan evaluasi kinerja unit']],sub:'Verifikasi ulang dengan akun Super Admin untuk membuka Laporan Harian.',bt:'Masuk ke Laporan Harian',ic:'fa-file-medical',ok:'Laporan Harian terbuka (15 menit)'}};
+function gate(pg){pg=GT[pg]?pg:'ai';if(document.getElementById('ai-lg'))return;const G=GT[pg];
+ const em=esc((auth.currentUser&&auth.currentUser.email)||''),BT='<i class="fa-solid fa-right-to-bracket"></i> '+G.bt;
  const w=document.createElement('div');w.id='ai-lg';w.className='aiL';
- w.innerHTML=`<div class="aiLc"><div class="aiLb"><div class="mk"><i class="fa-solid fa-user-shield"></i></div><div><h2>Audit<b>Ino</b></h2><p>Pemantauan mutu dan kepatuhan Instalasi Radiologi RS Mitra Plumbon. Area khusus Super Admin.</p></div><ul><li><i class="fa-solid fa-lungs"></i>Mutu dan kualitas foto thorax</li><li><i class="fa-solid fa-id-badge"></i>Kepatuhan identifikasi pasien</li><li><i class="fa-solid fa-hands-bubbles"></i>Kepatuhan hand hygiene (PPI)</li></ul><small>Bantu.IN · Integrated Dashboard</small></div>
-<form class="aiLf" id="ai-lf"><h3>Masuk Super Admin</h3><p class="sub">Verifikasi ulang dengan akun Ino untuk membuka dashboard hasil audit. Sesi terbuka selama 15 menit.</p>
+ w.innerHTML=`<div class="aiLc"><div class="aiLb"><div class="mk"><i class="fa-solid ${G.ic}"></i></div><div><h2>${G.h}</h2><p>${G.p}</p></div><ul>${G.li.map(([i,t])=>`<li><i class=\"fa-solid ${i}\"></i>${t}</li>`).join('')}</ul><small>Bantu.IN · Integrated Dashboard</small></div>
+<form class="aiLf" id="ai-lf"><h3>Masuk Super Admin</h3><p class="sub">${G.sub} Sesi terbuka selama 15 menit.</p>
 <label>Email<div class="aiLi"><i class="fa-solid fa-envelope"></i><input id="ai_e" type="email" required autocomplete="username" placeholder="nama@email.com" value="${em}"></div></label>
 <label>Password<div class="aiLi"><i class="fa-solid fa-lock"></i><input id="ai_p" type="password" required autocomplete="current-password" placeholder="Masukkan password"><button type="button" class="eye" id="ai_eye" title="Tampilkan / sembunyikan password"><i class="fa-solid fa-eye"></i></button></div></label>
 <div class="aiLe" id="ai_er"></div><button class="btn" id="ai_bt">${BT}</button><button type="button" class="aiLk" id="ai_x">Kembali ke Dashboard</button></form></div>`;
  document.body.appendChild(w);document.addEventListener('keydown',lgKey);
  $('#ai_eye').onclick=()=>{const i=$('#ai_p'),h=i.type==='password';i.type=h?'text':'password';$('#ai_eye').innerHTML='<i class="fa-solid fa-eye'+(h?'-slash':'')+'"></i>'};
- $('#ai_x').onclick=()=>{closeLg();if(cur==='ai')go('dash')};
+ $('#ai_x').onclick=()=>{closeLg();if(cur===pg)go('dash')};
  $('#ai-lf').onsubmit=async ev=>{ev.preventDefault();const e=$('#ai_e').value.trim(),p=$('#ai_p').value,er=$('#ai_er'),bt=$('#ai_bt');er.textContent='';
   if(!e||!p){er.textContent='Email dan password wajib diisi';return}
   bt.disabled=true;bt.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Memverifikasi...';
   try{if(e.toLowerCase()!==String(auth.currentUser.email||'').toLowerCase())throw{code:'x'};
    await auth.currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(e,p))}
   catch(x){bt.disabled=false;bt.innerHTML=BT;er.textContent=x.code==='auth/network-request-failed'?'Koneksi gagal, coba lagi':'Email atau password tidak sesuai akun Ino';$('#ai_p').select();return}
-  closeLg();st.until=Date.now()+9e5;go('ai');toast('Audit Ino terbuka (15 menit)')};
+  closeLg();st.until=Date.now()+9e5;go(pg);toast(G.ok)};
  setTimeout(()=>{const i=$('#ai_p');if(i)i.focus()},60)}
 const lockV=()=>`<div class="ai-lock"><div class="ic"><i class="fa-solid fa-user-shield"></i></div><h3 style="margin:0 0 6px">Audit Ino terkunci</h3><p>${st.sup?'Sesi berakhir. Masukkan kembali email dan password Ino untuk membuka.':'Akun ini tidak memiliki akses Super Admin.'}</p>${st.sup?'<button class="btn" data-ai="gate"><i class="fa-solid fa-lock-open"></i> Buka dengan akun Ino</button>':''}</div>`;
 const page=()=>unlocked()?view():lockV();
@@ -2100,8 +2103,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ai]');if(!
  else if(a==='tab'){st.jn=b.dataset.j;$('#ai-fb').innerHTML=fb(st.jn);document.querySelectorAll('[data-ai="tab"]').forEach(t=>t.style.background=t.dataset.j===st.jn?J[t.dataset.j].c:'#94a3b8');const s=document.querySelector('form[data-ai="form"]>button.btn:not(.s)');if(s)s.innerHTML='<i class="fa-solid fa-floppy-disk"></i> Simpan Audit '+esc(J[st.jn].s)}});
 document.addEventListener('submit',e=>{const f=e.target;if(f.dataset.ai!=='form')return;e.preventDefault();if(unlocked())save(f)});
 document.addEventListener('change',e=>{if(e.target.id==='ai-y'){st.yr=+e.target.value;list()}else if(e.target.id==='ai-m'){st.bl=+e.target.value;list()}});
-setInterval(()=>{if(st.sup&&!unlocked())closeMd();if(cur==='ai'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup')&&!document.getElementById('ai-lg'))go('ai')},3e4);
-return{form,page,view,draw,set:setD,deny,reset,unlocked,get sup(){return st.sup}}})();
+setInterval(()=>{if(st.sup&&!unlocked())closeMd();if(cur==='lh'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup')&&!document.getElementById('ai-lg'))go('lh');if(cur==='ai'&&U&&st.sup&&!unlocked()&&!document.querySelector('.swal2-popup')&&!document.getElementById('ai-lg'))go('ai')},3e4);
+return{form,page,view,draw,set:setD,deny,reset,unlocked,gate,get sup(){return st.sup}}})();
 // Daftarkan halaman Audit Ino ke menu
 Object.assign(V,{ai:{l:()=>AI.page()}});
 
