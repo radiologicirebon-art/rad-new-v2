@@ -7,7 +7,7 @@ PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar
  3. <script>        = logika aplikasi:
       - Konfigurasi Firebase & fungsi bantu
       - Menu (NAV) & data master ruangan
-      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Suhu, QA/QC, Peminjaman, Operan Dinas
+      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Ukurin.COBB (cari "Ukurin.COBB"), Suhu, QA/QC, Peminjaman, Operan Dinas
       - Simpan data (SAVE), render, aksi tombol (ACT), event
       - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
       - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
@@ -311,6 +311,46 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 .ln-hint{grid-column:1/-1;margin:0;padding:10px 14px;border-radius:12px;background:#eef7f8;color:#0f766e;font-size:12px;font-weight:600;line-height:1.6}
 .ln-sum{display:block;white-space:normal;max-width:380px;line-height:1.5}
 @media(max-width:768px){.lnr{grid-template-columns:1fr 90px auto}.lnr .ln-av{grid-column:1/-1}}
+
+/* ---- Ukurin.COBB: tool gabung foto whole spine + ukur sudut Cobb (semua gaya di-scope ke #cb-root) ---- */
+#cb-root{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
+#cb-root .cb-side{padding:22px;align-content:start;display:block}
+#cb-root .cb-side>h3:not(:first-child){margin-top:24px}
+#cb-root .cb-s{margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--m)}
+#cb-root label.cb-dz{display:flex;gap:12px;align-items:center;border:2px dashed var(--b);border-radius:16px;padding:10px;margin:0 0 10px;cursor:pointer;background:#f8fafc;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--tx);transition:.2s}
+#cb-root .cb-dz:hover{border-color:var(--t)}
+#cb-root .cb-dz.ok{border-style:solid;border-color:var(--t);background:#eef7f8}
+#cb-root .cb-dz.over{background:#dff3f3;border-color:var(--t)}
+#cb-root .cb-dz img{width:44px;height:56px;object-fit:cover;border-radius:8px;background:#0a0a0a;flex:none}
+#cb-root .cb-dz b{display:block;font-size:13px;font-weight:800}
+#cb-root .cb-dz span{display:block;color:var(--m);font-size:11px;font-weight:500}
+#cb-root .cb-dz input{display:none}
+#cb-root .cb-row{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+#cb-root .cb-row>*{flex:1;min-width:0}
+#cb-root .cb-row .btn{padding:11px 10px;font-size:11px}
+#cb-root .cb-btn{border:2px solid var(--b);background:#fff;color:#334155;border-radius:12px;padding:10px 8px;font-family:inherit;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;transition:.2s}
+#cb-root .cb-btn:hover{border-color:var(--t);color:var(--t)}
+#cb-root .cb-btn.on{background:var(--t);border-color:var(--t);color:#fff}
+#cb-root button:focus-visible,#cb-root input:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+#cb-info{margin:12px 0;padding:10px 12px;border-left:4px solid var(--t);background:#eef7f8;border-radius:0 12px 12px 0;font-size:12px;line-height:1.5;min-height:40px;color:#0f5c5e;font-weight:600}
+#cb-info.w{border-color:var(--o);background:#fff7ed;color:#c4640f}
+#cb-root label.cb-r{display:flex;justify-content:space-between;margin:12px 0 2px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:var(--m)}
+#cb-root .cb-r em{font-style:normal;color:var(--tx)}
+#cb-root input[type=range]{padding:0;border:0;background:none;border-radius:0;width:100%;height:20px;accent-color:var(--t)}
+#cb-root label.cb-chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--tx);cursor:pointer}
+#cb-root input[type=checkbox]{width:16px;height:16px;padding:0;border:0;flex:none}
+#cb-root .cb-note{margin:8px 0;color:var(--m);font-size:11.5px;line-height:1.6}
+#cb-list>div{display:flex;gap:8px;align-items:center;padding:6px 10px;margin:6px 0;border:2px solid var(--b);border-radius:12px;cursor:pointer;font-size:12px;font-weight:700}
+#cb-list>div.on{border-color:var(--o);background:#fff7ed}
+#cb-list b{font-size:16px;margin-left:auto;color:var(--t)}
+#cb-list button{border:0;background:#fef2f2;color:#ef4444;border-radius:8px;padding:3px 8px;cursor:pointer}
+#cb-list button:hover{background:#fee2e2}
+#cb-root .cb-main{min-width:0}
+#cb-stage{background:#0a0a0a;border-radius:24px;border:1px solid var(--b);box-shadow:0 10px 30px #0f172a12;height:calc(var(--ah) - 170px);min-height:440px;overflow:auto;display:flex;justify-content:center;padding:20px}
+#cb-empty{margin:auto;color:#94a3b8;text-align:center;max-width:320px;line-height:1.7;font-size:13px}
+#cb-empty i{font-size:34px;color:var(--t);margin-bottom:10px;display:block}
+#cb-cv{display:none;flex:none;align-self:flex-start;max-width:min(100%,520px);height:auto;box-shadow:0 0 0 1px #334155}
+@media(max-width:1100px){#cb-root{grid-template-columns:1fr}#cb-stage{height:75vh}}
 </style></head><body>
 
 <!-- ===== HALAMAN LOGIN: form email & password sebelum masuk aplikasi ===== -->
@@ -398,7 +438,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[],radiasi:[],petugas_rad:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -968,16 +1008,369 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a^="ln"]')
 return{html,draw,start,reset}})();
 V.linen={l:()=>LIN.html()};
 
+// ---------- Ukurin.COBB ----------
+// Tool gabung foto thoracal + lumbal jadi satu gambar whole spine, lalu ukur sudut Cobb.
+// Semua diproses di browser (canvas). Tidak ada foto/hasil yang dikirim ke Firebase atau server mana pun.
+// Foto hanya hidup di memori; dihapus saat keluar akun (CB.reset).
+const CB=(()=>{
+const $=id=>document.getElementById('cb-'+id);
+const im=[null,null],src=['',''];
+const D=()=>({ov:0,dx:0,rot:0,fit:true,match:false,br:1,cobb:false,cv:[[]],act:0});
+const DF=()=>({br:100,co:100,inv:false,fs:32,perp:true,exp:true});
+let S=D(),F=DF(),ver=0,base=null,bkey='',raf=0,drag=null;
+const CC='#f2e24a';
+const html=()=>`<div id="cb-root">
+<div class="card cb-side">
+<h3>Foto Pemeriksaan</h3>
+<p class="cb-s">Gabungkan foto thoracal dan lumbal menjadi satu gambar whole spine, lalu ukur sudut Cobb. Semua diproses di browser ini: foto tidak diunggah dan tidak disimpan di server.</p>
+<label class="cb-dz" id="cb-dz0"><img id="cb-th0" hidden alt=""><div><b>1. Thoracal (atas)</b><span>Klik atau seret foto ke sini</span></div><input type="file" accept="image/*" id="cb-f0"></label>
+<label class="cb-dz" id="cb-dz1"><img id="cb-th1" hidden alt=""><div><b>2. Lumbal (bawah)</b><span>Klik atau seret foto ke sini</span></div><input type="file" accept="image/*" id="cb-f1"></label>
+<div class="cb-row"><button type="button" class="btn" id="cb-auto">Gabung otomatis</button><button type="button" class="cb-btn" id="cb-swap">Tukar atas/bawah</button></div>
+<div id="cb-info">Muat dua foto, lalu alat mencari area tumpang tindih (vertebra yang sama di kedua foto).</div>
+<label class="cb-r" for="cb-ov">Tumpang tindih vertikal <em id="cb-vo">0 px</em></label><input type="range" id="cb-ov" min="0" max="1000" value="0">
+<label class="cb-r" for="cb-dx">Geser horizontal <em id="cb-vd">0 px</em></label><input type="range" id="cb-dx" min="-100" max="100" value="0">
+<label class="cb-r" for="cb-rot">Rotasi lumbal <em id="cb-vr">0.00°</em></label><input type="range" id="cb-rot" min="-5" max="5" step="0.05" value="0">
+<label class="cb-chk"><input type="checkbox" id="cb-fit" checked>Samakan lebar lumbal dengan thoracal</label>
+<label class="cb-chk"><input type="checkbox" id="cb-match">Samakan kecerahan sambungan</label>
+<h3>Tampilan Gambar</h3>
+<label class="cb-r" for="cb-br">Kecerahan <em id="cb-vbr">100%</em></label><input type="range" id="cb-br" min="50" max="170" value="100">
+<label class="cb-r" for="cb-co">Kontras <em id="cb-vco">100%</em></label><input type="range" id="cb-co" min="50" max="220" value="100">
+<label class="cb-chk"><input type="checkbox" id="cb-inv">Negatif (invert)</label>
+<h3>Ukur Sudut Cobb</h3>
+<div class="cb-row"><button type="button" class="cb-btn" id="cb-cobbBtn">Ukur sudut Cobb</button><button type="button" class="cb-btn" id="cb-cobbNew">+ Kurva baru</button><button type="button" class="cb-btn" id="cb-cobbReset">Reset</button></div>
+<p class="cb-note">Aktifkan, lalu klik 2 titik di endplate atas vertebra teratas kurva dan 2 titik di endplate bawah vertebra terbawah. Hasil sudut tampil langsung di gambar. Seret titik untuk menggeser. Pakai "+ Kurva baru" untuk kurva kedua (mis. thoracal dan lumbal). Atur sambungan gambar lebih dulu sebelum menaruh titik.</p>
+<div id="cb-list"></div>
+<label class="cb-r" for="cb-fs">Ukuran tulisan hasil <em id="cb-vfs">32</em></label><input type="range" id="cb-fs" min="14" max="70" value="32">
+<label class="cb-chk"><input type="checkbox" id="cb-perp" checked>Tampilkan garis tegak lurus</label>
+<label class="cb-chk"><input type="checkbox" id="cb-expOv" checked>Sertakan hasil Cobb di PNG</label>
+<div class="cb-row"><button type="button" class="btn" id="cb-save"><i class="fa-solid fa-download"></i> Simpan PNG</button></div>
+<p class="cb-note">Hasil pengukuran adalah alat bantu. Penilaian akhir tetap oleh dokter/radiolog.</p>
+</div>
+<div class="cb-main"><div id="cb-stage"><div id="cb-empty"><i class="fa-solid fa-bone"></i>Hasil whole spine tampil di sini.<br>Urutan: thoracal di atas, lumbal di bawah.</div><canvas id="cb-cv"></canvas></div></div>
+</div>`;
+
+const msg=(t,warn)=>{const i=$('info');if(!i)return;i.className=warn?'w':'';i.textContent=t};
+const has=()=>S.cv.some(p=>p.length);
+const both=()=>!!(im[0]&&im[1]);
+
+function load(i,file){
+  if(!file)return;
+  if(!/^image\//.test(file.type)){msg('File harus berupa gambar (JPG/PNG).',1);return}
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+    if(src[i])URL.revokeObjectURL(src[i]);
+    im[i]=img;src[i]=u;ver++;S.cv=[[]];S.act=0;
+    thumbs();lst();
+    if(both())auto();else msg('Foto '+(i?'lumbal':'thoracal')+' dimuat. Muat foto satunya untuk digabung.');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);msg('Gagal membaca gambar. Coba file JPG/PNG lain.',1)};
+  img.src=u;
+}
+function thumbs(){
+  [0,1].forEach(i=>{const t=$('th'+i),z=$('dz'+i);if(!t)return;
+    if(im[i]){t.src=src[i];t.hidden=false;z.classList.add('ok')}else{t.hidden=true;t.removeAttribute('src');z.classList.remove('ok')}});
+}
+function geom(){
+  const a=im[0],b=im[1],w1=a.naturalWidth,h1=a.naturalHeight;
+  const s=S.fit?w1/b.naturalWidth:1,w2=Math.round(b.naturalWidth*s),h2=Math.round(b.naturalHeight*s);
+  return{w1,h1,w2,h2,W:Math.max(w1,w2),H:h1+h2-S.ov};
+}
+function gray(img,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);
+  for(let i=0;i<g.length;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  return g;
+}
+// auto: cari tumpang tindih vertikal + geser horizontal terbaik dengan korelasi (NCC) pada versi kecil kedua foto
+function auto(){
+  if(!both()){msg('Muat foto thoracal dan lumbal terlebih dahulu.',1);return}
+  const cleared=has();if(cleared){S.cv=[[]];S.act=0;lst()}
+  msg('Mencari sambungan...');
+  const v=ver;
+  setTimeout(()=>{
+    if(v!==ver||!both()||!$('info'))return;
+    const a=im[0],b=im[1],ws=160,k=ws/a.naturalWidth,sb=S.fit?ws/b.naturalWidth:k;
+    const wa=ws,h1=Math.max(1,Math.round(a.naturalHeight*k)),wb=Math.max(1,Math.round(b.naturalWidth*sb)),h2=Math.max(1,Math.round(b.naturalHeight*sb));
+    const g1=gray(a,wa,h1),g2=gray(b,wb,h2);
+    const Wm=Math.max(wa,wb),xa=Math.round((Wm-wa)/2),xb=Math.round((Wm-wb)/2);
+    const mh=Math.min(h1,h2),minO=Math.max(6,Math.floor(mh*.04)),maxO=Math.floor(mh*.45),R=12;
+    let best=-2,bo=minO,bd=0;
+    for(let o=minO;o<=maxO;o++)for(let d=-R;d<=R;d++){
+      const x0=Math.max(xa,xb+d),x1=Math.min(xa+wa,xb+wb+d);
+      if(x1-x0<20)continue;
+      let n=0,sa=0,sbb=0,saa=0,sbq=0,sab=0;
+      for(let y=0;y<o;y+=2){
+        const r1=(h1-o+y)*wa,r2=y*wb;
+        for(let x=x0;x<x1;x+=2){
+          const p=g1[r1+x-xa],q=g2[r2+x-xb-d];
+          n++;sa+=p;sbb+=q;saa+=p*p;sbq+=q*q;sab+=p*q;
+        }
+      }
+      if(n<200)continue;
+      const den=Math.sqrt((n*saa-sa*sa)*(n*sbq-sbb*sbb));
+      if(den<1e-6)continue;
+      const r=(n*sab-sa*sbb)/den;
+      if(r>best){best=r;bo=o;bd=d}
+    }
+    let m1=0,m2=0;
+    const x0=Math.max(xa,xb+bd),x1=Math.min(xa+wa,xb+wb+bd);
+    for(let y=0;y<bo;y++)for(let x=x0;x<x1;x++){m1+=g1[(h1-bo+y)*wa+x-xa];m2+=g2[y*wb+x-xb-bd]}
+    S.br=Math.min(1.6,Math.max(.6,m1/Math.max(m2,1)));
+    S.ov=Math.round(bo/k);S.dx=Math.round(bd/k);S.rot=0;
+    syncUI();draw();
+    if(best>=.55)msg('Sambungan ditemukan (kecocokan '+Math.round(best*100)+'%). Periksa dan atur manual bila perlu.'+(cleared?' Titik Cobb direset karena gambar digabung ulang.':''));
+    else msg('Kecocokan rendah ('+Math.round(Math.max(best,0)*100)+'%). Pastikan kedua foto memiliki vertebra yang sama di area tumpang tindih, lalu atur manual.',1);
+  },30);
+}
+function syncUI(){
+  if(!both()||!$('ov'))return;
+  const g=geom();
+  $('ov').max=Math.round(Math.min(g.h1,g.h2)*.6);
+  $('dx').min=-Math.round(g.W*.1);$('dx').max=Math.round(g.W*.1);
+  $('ov').value=S.ov;$('dx').value=S.dx;$('rot').value=S.rot;
+  $('vo').textContent=S.ov+' px';$('vd').textContent=S.dx+' px';$('vr').textContent=S.rot.toFixed(2)+'°';
+}
+// kecerahan sambungan dilakukan per piksel (tidak bergantung dukungan ctx.filter di browser)
+function bright(c,k){
+  const x=c.getContext('2d'),im2=x.getImageData(0,0,c.width,c.height),d=im2.data,t=new Uint8ClampedArray(256);
+  for(let i=0;i<256;i++)t[i]=i*k;
+  for(let i=0;i<d.length;i+=4){d[i]=t[d[i]];d[i+1]=t[d[i+1]];d[i+2]=t[d[i+2]]}
+  x.putImageData(im2,0,0);
+}
+// getBase: gambar whole spine hasil gabungan (tanpa tulisan Cobb), di-cache supaya geser titik Cobb tetap ringan
+function getBase(){
+  const key=[ver,S.ov,S.dx,S.rot,S.fit,S.match,S.br].join('|');
+  if(base&&key===bkey)return base;
+  const g=geom(),c=document.createElement('canvas');
+  c.width=Math.round(g.W);c.height=Math.round(g.H);
+  const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+  x.drawImage(im[0],Math.round((g.W-g.w1)/2),0,g.w1,g.h1);
+  const bc=document.createElement('canvas');bc.width=g.w2;bc.height=g.h2;
+  const b=bc.getContext('2d');
+  b.drawImage(im[1],0,0,bc.width,bc.height);
+  if(S.match)bright(bc,S.br);
+  const o=Math.min(S.ov,bc.height);
+  if(o>0){
+    b.globalCompositeOperation='destination-in';
+    const gr=b.createLinearGradient(0,0,0,o);
+    gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,1)');
+    b.fillStyle=gr;b.fillRect(0,0,bc.width,bc.height);
+  }
+  x.save();
+  x.translate((g.W-g.w2)/2+S.dx+g.w2/2,g.h1-S.ov);
+  x.rotate(S.rot*Math.PI/180);
+  x.drawImage(bc,-g.w2/2,0);
+  x.restore();
+  base=c;bkey=key;
+  return c;
+}
+const cssFx=()=>`brightness(${F.br/100}) contrast(${F.co/100})${F.inv?' invert(1)':''}`;
+// applyFx: kecerahan/kontras/negatif ikut tersimpan di PNG (urutan sama dengan tampilan layar)
+function applyFx(x,w,h){
+  if(F.br===100&&F.co===100&&!F.inv)return;
+  const im2=x.getImageData(0,0,w,h),d=im2.data,t=new Uint8ClampedArray(256),br=F.br/100,co=F.co/100;
+  for(let i=0;i<256;i++){let v=Math.min(255,i*br);v=Math.min(255,Math.max(0,(v-127.5)*co+127.5));t[i]=F.inv?255-v:v}
+  for(let i=0;i<d.length;i+=4){d[i]=t[d[i]];d[i+1]=t[d[i+1]];d[i+2]=t[d[i+2]]}
+  x.putImageData(im2,0,0);
+}
+function draw(over=true,handles=true){
+  const c=$('cv');
+  if(!c||!both())return;
+  const g=geom();
+  if(g.W>16000||g.H>16000){msg('Gambar gabungan terlalu besar ('+Math.round(g.W)+'×'+Math.round(g.H)+' px) dan mungkin gagal ditampilkan. Perkecil ukuran foto dulu.',1)}
+  const b=getBase();
+  if(c.width!==b.width)c.width=b.width;
+  if(c.height!==b.height)c.height=b.height;
+  c.style.display='block';$('empty').style.display='none';
+  const x=c.getContext('2d');
+  x.drawImage(b,0,0);
+  if(over)drawCobb(x,c.width,handles);
+  c.style.filter=cssFx();
+}
+const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})};
+
+// ---- Cobb ----
+// ang: sudut lancip antara garis endplate atas (titik 1-2) dan bawah (titik 3-4)
+function ang(p){
+  if(p.length<4)return null;
+  const v1=[p[1][0]-p[0][0],p[1][1]-p[0][1]],v2=[p[3][0]-p[2][0],p[3][1]-p[2][1]],l=Math.hypot(...v1)*Math.hypot(...v2);
+  if(l<1e-6)return null;
+  const cs=Math.abs(v1[0]*v2[0]+v1[1]*v2[1])/l;
+  return Math.acos(Math.min(1,cs))*180/Math.PI;
+}
+function drawCobb(x,W,handles){
+  const u=W/700,xs=[];
+  S.cv.forEach(p=>p.forEach(q=>xs.push(q[0])));
+  S.cv.forEach((p,ci)=>{
+    x.lineWidth=1.6*u;x.strokeStyle=CC;x.fillStyle=CC;x.lineJoin='round';
+    for(let i=0;i+1<p.length;i+=2){x.beginPath();x.moveTo(...p[i]);x.lineTo(...p[i+1]);x.stroke()}
+    const a=ang(p);
+    if(a!==null){
+      const v1=[p[1][0]-p[0][0],p[1][1]-p[0][1]],v2=[p[3][0]-p[2][0],p[3][1]-p[2][1]];
+      const l1=Math.hypot(...v1),l2=Math.hypot(...v2);
+      const m1=[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2],m2=[(p[2][0]+p[3][0])/2,(p[2][1]+p[3][1])/2];
+      if(F.perp){
+        const n1=[-v1[1]/l1,v1[0]/l1],n2=[-v2[1]/l2,v2[0]/l2],d=[m2[0]-m1[0],m2[1]-m1[1]];
+        const cr=n1[0]*n2[1]-n1[1]*n2[0];
+        const t=cr?(d[0]*n2[1]-d[1]*n2[0])/cr:1e9;
+        let e1,e2;
+        if(Math.abs(t)<W&&Math.abs(cr)>.02){e1=e2=[m1[0]+t*n1[0],m1[1]+t*n1[1]]}
+        else{
+          const L=Math.hypot(...d)/2,s1=(n1[0]*d[0]+n1[1]*d[1])<0?-1:1,s2=(n2[0]*d[0]+n2[1]*d[1])<0?1:-1;
+          e1=[m1[0]+s1*n1[0]*L,m1[1]+s1*n1[1]*L];e2=[m2[0]+s2*n2[0]*L,m2[1]+s2*n2[1]*L];
+        }
+        [[m1,e1,v1,l1],[m2,e2,v2,l2]].forEach(([m,e,v,l])=>{
+          x.beginPath();x.moveTo(...m);x.lineTo(...e);x.stroke();
+          const bl=Math.hypot(e[0]-m[0],e[1]-m[1]);
+          if(bl>1){
+            const b=[(e[0]-m[0])/bl,(e[1]-m[1])/bl],c=[v[0]/l,v[1]/l],z=8*u;
+            x.beginPath();x.moveTo(m[0]+b[0]*z,m[1]+b[1]*z);
+            x.lineTo(m[0]+(b[0]+c[0])*z,m[1]+(b[1]+c[1])*z);
+            x.lineTo(m[0]+c[0]*z,m[1]+c[1]*z);x.stroke();
+          }
+        });
+      }
+      const tx=Math.max(4*u,Math.min(Math.max(...xs)+14*u,W-F.fs*u*9)),ty=(m1[1]+m2[1])/2;
+      x.font='800 '+(F.fs*u)+'px Inter,Arial,sans-serif';x.textBaseline='middle';
+      const txt='Angle : '+a.toFixed(1)+' deg';
+      x.lineWidth=F.fs*u/4;x.strokeStyle='#000';x.strokeText(txt,tx,ty);
+      x.fillStyle='#fff';x.fillText(txt,tx,ty);
+    }
+    if(handles&&S.cobb){
+      x.lineWidth=1.6*u;x.strokeStyle=ci===S.act?'#f58320':'#9aa';x.fillStyle=x.strokeStyle;
+      p.forEach(q=>{
+        x.beginPath();x.arc(q[0],q[1],6*u,0,7);x.stroke();
+        x.beginPath();x.arc(q[0],q[1],2*u,0,7);x.fill();
+      });
+    }
+  });
+}
+function lst(){
+  const l=$('list');if(!l)return;
+  l.innerHTML=S.cv.map((p,i)=>{
+    const a=ang(p);
+    return '<div class="'+(i===S.act?'on':'')+'" data-cbi="'+i+'"><span>Kurva '+(i+1)+'</span><b>'+(a===null?'–':a.toFixed(1)+'°')+'</b><button type="button" data-cbd="'+i+'" aria-label="Hapus kurva '+(i+1)+'">✕</button></div>';
+  }).join('');
+}
+function pos(e){
+  const c=$('cv'),r=c.getBoundingClientRect(),k=c.width/r.width;
+  return[(e.clientX-r.left)*k,(e.clientY-r.top)*k,k];
+}
+function hit(x,y,k){
+  let h=null,bd=18*k;
+  S.cv.forEach((p,ci)=>p.forEach((q,pi)=>{const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;h=[ci,pi]}}));
+  return h;
+}
+function setCobb(v){
+  S.cobb=v;const c=$('cv'),b=$('cobbBtn');if(!c)return;
+  b.classList.toggle('on',v);
+  c.style.cursor=v?'crosshair':'default';c.style.touchAction=v?'none':'auto';
+  redraw();
+}
+// peringatan bila gambar bergeser setelah titik Cobb dibuat
+function moved(){if(has())msg('Posisi gambar berubah. Titik Cobb yang sudah dibuat bisa tidak pas lagi di vertebra: periksa, atau tekan Reset lalu ukur ulang.',1)}
+
+function init(){
+  [0,1].forEach(i=>{
+    const dz=$('dz'+i);
+    $('f'+i).onchange=e=>{load(i,e.target.files[0]);e.target.value=''};
+    dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+    dz.ondragleave=()=>dz.classList.remove('over');
+    dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');load(i,e.dataTransfer.files[0])};
+  });
+  $('ov').oninput=e=>{S.ov=+e.target.value;$('vo').textContent=S.ov+' px';moved();redraw()};
+  $('dx').oninput=e=>{S.dx=+e.target.value;$('vd').textContent=S.dx+' px';moved();redraw()};
+  $('rot').oninput=e=>{S.rot=+e.target.value;$('vr').textContent=S.rot.toFixed(2)+'°';moved();redraw()};
+  $('fit').onchange=e=>{S.fit=e.target.checked;if(both())auto()};
+  $('match').onchange=e=>{S.match=e.target.checked;redraw()};
+  $('br').oninput=e=>{F.br=+e.target.value;$('vbr').textContent=F.br+'%';redraw()};
+  $('co').oninput=e=>{F.co=+e.target.value;$('vco').textContent=F.co+'%';redraw()};
+  $('inv').onchange=e=>{F.inv=e.target.checked;redraw()};
+  $('fs').oninput=e=>{F.fs=+e.target.value;$('vfs').textContent=F.fs;redraw()};
+  $('perp').onchange=e=>{F.perp=e.target.checked;redraw()};
+  $('expOv').onchange=e=>{F.exp=e.target.checked};
+  $('auto').onclick=()=>auto();
+  $('swap').onclick=()=>{
+    [im[0],im[1]]=[im[1],im[0]];[src[0],src[1]]=[src[1],src[0]];ver++;
+    thumbs();
+    if(both()){moved();auto()}else if(im[0]||im[1])msg('Foto ditukar. Muat foto yang kosong untuk digabung.');
+  };
+  $('cobbBtn').onclick=()=>setCobb(!S.cobb);
+  $('cobbNew').onclick=()=>{
+    if(S.cv.length>=6)return;
+    if(S.cv[S.cv.length-1].length)S.cv.push([]);
+    S.act=S.cv.length-1;lst();setCobb(true);
+  };
+  $('cobbReset').onclick=()=>{S.cv=[[]];S.act=0;lst();redraw()};
+  $('list').onclick=e=>{
+    const d=e.target.closest('[data-cbd]');
+    if(d){S.cv.splice(+d.dataset.cbd,1);if(!S.cv.length)S.cv=[[]];S.act=Math.min(S.act,S.cv.length-1)}
+    else{const r=e.target.closest('[data-cbi]');if(r)S.act=+r.dataset.cbi}
+    lst();redraw();
+  };
+  const cv=$('cv');
+  cv.onpointerdown=e=>{
+    if(!S.cobb)return;
+    const[x,y,k]=pos(e);
+    let h=hit(x,y,k);
+    if(!h){
+      const c=S.cv[S.act];
+      if(c.length>=4)return;
+      c.push([x,y]);h=[S.act,c.length-1];
+    }
+    S.act=h[0];drag=h;cv.setPointerCapture(e.pointerId);
+    lst();redraw();
+  };
+  cv.onpointermove=e=>{
+    if(!S.cobb)return;
+    const[x,y,k]=pos(e);
+    if(drag){S.cv[drag[0]][drag[1]]=[x,y];lst();redraw();return}
+    cv.style.cursor=hit(x,y,k)?'grab':(S.cv[S.act].length<4?'crosshair':'default');
+  };
+  cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+  $('save').onclick=()=>{
+    if(!both()){msg('Muat foto thoracal dan lumbal terlebih dahulu.',1);return}
+    const b=getBase(),o=document.createElement('canvas');o.width=b.width;o.height=b.height;
+    const x=o.getContext('2d');x.drawImage(b,0,0);
+    applyFx(x,o.width,o.height);
+    if(F.exp)drawCobb(x,o.width,false);
+    o.toBlob(bl=>{
+      if(!bl){msg('Gagal membuat PNG (gambar terlalu besar). Perkecil ukuran foto.',1);return}
+      const a=document.createElement('a'),u=URL.createObjectURL(bl);
+      a.href=u;a.download='whole-spine.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),4000);
+      toast('PNG whole spine diunduh');
+    });
+  };
+  // pulihkan keadaan bila halaman dibuka lagi (foto masih ada di memori)
+  $('fit').checked=S.fit;$('match').checked=S.match;
+  $('br').value=F.br;$('vbr').textContent=F.br+'%';$('co').value=F.co;$('vco').textContent=F.co+'%';
+  $('inv').checked=F.inv;$('fs').value=F.fs;$('vfs').textContent=F.fs;$('perp').checked=F.perp;$('expOv').checked=F.exp;
+  thumbs();lst();
+  if(both()){syncUI();draw();msg('Gambar sebelumnya masih tersimpan di memori browser. Foto hilang bila halaman dimuat ulang atau Anda keluar akun.')}
+  setCobb(S.cobb);
+}
+// reset: bersihkan semua foto & hasil dari memori (dipanggil saat logout)
+function reset(){
+  src.forEach(u=>{if(u)URL.revokeObjectURL(u)});
+  im[0]=im[1]=null;src[0]=src[1]='';base=null;bkey='';ver++;drag=null;
+  S=D();F=DF();
+}
+return{html,init,reset}})();
+Object.assign(V,{cobb:{l:()=>CB.html()}});
+
 // ---------- Render ----------
 // go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
   cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`).join('');
-  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'?' plain':''}" id="list"></div>`;
+  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
 // list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else{l.innerHTML=V[cur].l();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if(cur==='cobb'&&$('#cb-root')){}else{l.innerHTML=V[cur].l();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 // hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 // bell: angka merah di ikon lonceng notifikasi
@@ -2197,7 +2590,7 @@ setInterval(chkOver,6e5);
 // Dipanggil saat login/logout: cek akun terdaftar, lalu pasang listener realtime (jadwal, suhu, qc, pinjam, operan, notifikasi, pengaturan, audit, laporan)
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
-  if(!u){U=null;AI.reset();LIN.reset();$('#app').hidden=true;$('#login').hidden=false;return}
+  if(!u){U=null;AI.reset();LIN.reset();CB.reset();$('#app').hidden=true;$('#login').hidden=false;return}
   const p=(await db.ref('users/'+u.uid).once('value').catch(()=>null))?.val();
   if(!p){await auth.signOut();$('#le').textContent='Akun belum terdaftar di Bantu.IN. Hubungi admin.';return}
   U=p;$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=p.nama+' · '+p.role;rst();
