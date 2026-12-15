@@ -428,8 +428,15 @@ let PDFC={...PDF0},SDM=[];
 const hx=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):[10,61,62]};
 function applyPDF(v){PDFC={...PDF0,...(v||{})};if(!/^#[0-9a-f]{6}$/i.test(PDFC.c1))PDFC.c1=PDF0.c1;if(!/^#[0-9a-f]{6}$/i.test(PDFC.c2))PDFC.c2=PDF0.c2;if(!/^#[0-9a-f]{6}$/i.test(PDFC.c3))PDFC.c3=PDF0.c3;if(cur==='set'&&PG.tab==='pdf'&&!document.activeElement.closest?.('#pgf'))pgDraw()}
 // ---------- SDM: terapkan ke daftar petugas global (PET) bila admin sudah mengisi SDM ----------
+const sdmKey=x=>x.nip||('sdm_'+x.id);
+function petRefresh(){document.querySelectorAll('select[data-pet]').forEach(s=>{const k=s.dataset.pet==='k',L=PET.map(([key,n])=>[k?key:n,n+(k&&!key.startsWith('sdm_')?' ('+key+')':'')]),o0=s.options[0],ph=o0&&o0.value===''?o0.outerHTML:'',old=[...s.options].filter(o=>o.value!=='').map(o=>o.value).join('|');
+  if(old===L.map(x=>x[0]).join('|'))return;const c=s.value;
+  s.innerHTML=ph+L.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(c&&L.some(x=>x[0]===c))s.value=c;else if(ph)s.selectedIndex=0})}
 function applySDM(v){SDM=arr(v).sort((a,b)=>(a.urut||0)-(b.urut||0));
- const a=SDM.filter(x=>x.status!=='0'&&x.nip);if(a.length&&typeof PET!=='undefined')PET.splice(0,PET.length,...a.map(x=>[x.nip,x.nama]));
+ if(typeof PET!=='undefined'&&typeof PM!=='undefined'&&SDM.length){
+  SDM.forEach(x=>{if(!PM[sdmKey(x)])PM[sdmKey(x)]=x.nama});/* arsip: semua SDM (termasuk nonaktif) tetap terbaca di laporan */
+  PET.splice(0,PET.length,...SDM.filter(x=>x.status!=='0').map(x=>[sdmKey(x),x.nama]));/* dropdown: hanya yang Aktif */
+  petRefresh()}
  if(cur==='set')list()}
 const sdmAct=()=>SDM.filter(x=>x.status!=='0');
 function sdmExp(x){const o=[];[['STR',x.strExp],['SIP',x.sipExp]].forEach(([k,d])=>{if(!x[k.toLowerCase()]&&!d)return;const n=pgDd(d);o.push(!d?`<span class="m">${k}: tanggal belum diisi</span>`:n<0?bd(k+' kedaluwarsa','bad'):n<=90?bd(k+' '+n+' hr','wt'):bd(k+' s/d '+pgTgl(d),'ok'))});return o.join(' ')||'<span class="m">-</span>'}
@@ -466,7 +473,7 @@ function pgTgFilt(){const q=($('#pgtq')||{}).value;const rows=document.querySele
 // ---------- TAB 3: SDM Radiografer ----------
 function pgSdm(){const a=sdmAct(),w=a.filter(sdmWarn).length,mo=today().slice(5,7),bl=a.filter(x=>(x.tglLahir||'').slice(5,7)===mo).length;
  return `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">${pgTile('fa-users','Total SDM',SDM.length)}${pgTile('fa-user-check','Aktif',a.length,'var(--ok)')}${pgTile('fa-id-card','STR/SIP ≤ 90 hari',w,w?'var(--bad)':'#94a3b8')}${pgTile('fa-cake-candles','Ulang tahun bulan ini',bl,'var(--o)')}</div>
- ${pgHint('Data induk SDM Instalasi Radiologi. Staf aktif yang memiliki NIP otomatis menjadi pilihan petugas pada Peminjaman Sarpras dan Audit Ino. Tanggal lahir dipakai untuk pengingat ulang tahun di dashboard. Nonaktifkan staf yang sudah tidak bertugas tanpa menghapus riwayatnya.')}
+ ${pgHint('Data induk SDM Instalasi Radiologi. Semua staf berstatus Aktif otomatis menjadi pilihan nama petugas pada Peminjaman Sarpras, Operan Dinas, dan Audit Ino; staf Nonaktif tidak muncul. Tanggal lahir dipakai untuk pengingat ulang tahun di dashboard. Nonaktifkan staf yang sudah tidak bertugas tanpa menghapus riwayatnya.')}
  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><label style="flex:1;min-width:200px">Cari<input id="pgsq" value="${esc(PG.q)}" placeholder="Nama, NIP, jabatan..." data-pgq="sdm"></label><label style="min-width:150px">Status<select id="pgss" data-pgq="sdmst"><option value="">Semua<option value="1"${PG.st==='1'?' selected':''}>Aktif<option value="0"${PG.st==='0'?' selected':''}>Nonaktif<option value="w"${PG.st==='w'?' selected':''}>STR/SIP segera habis</select></label>
  <button type="button" class="btn" data-pg="sdmadd"><i class="fa-solid fa-user-plus"></i> Tambah SDM</button><button type="button" class="btn s" style="background:#334155;padding:13px 14px" data-pg="sdmxl"><i class="fa-solid fa-file-excel"></i> Excel</button><button type="button" class="btn s" style="background:#334155;padding:13px 14px" data-pg="sdmpdf"><i class="fa-solid fa-file-pdf"></i> PDF</button></div>`}
 function sdmList(){const q=PG.q.toLowerCase(),r=SDM.filter(x=>(!q||['nama','nip','jabatan','hp'].some(k=>String(x[k]||'').toLowerCase().includes(q)))&&(!PG.st||(PG.st==='w'?x.status!=='0'&&sdmWarn(x):(PG.st==='1')===(x.status!=='0'))));
@@ -614,7 +621,7 @@ pinjam:{f:()=>{const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me
   <label>Peminjam (nama lengkap, wajib jelas)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{3}.*" placeholder="Nama lengkap peminjam" title="Isi nama lengkap yang jelas, bukan singkatan"></label>
   <label>NIK (wajib)<input name="nik" inputmode="numeric" pattern="[0-9]{8,20}" required placeholder="8-20 digit angka" title="NIK 8-20 digit angka"></label>
   <label>Asal Unit Peminjam (wajib)<input name="unit" required maxlength="60" pattern=".*[A-Za-z]{2}.*" placeholder="Contoh: IGD, Ruang Melati" title="Isi nama unit"></label>
-  <label>Petugas Radiologi<select name="petugas" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiologi (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label>Petugas Radiologi<select name="petugas" data-pet="n" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiologi (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
   <label>Kondisi saat dipinjam<select name="kondisi"><option selected>Baik</option><option>Baik dengan catatan</option><option>Kurang baik</option><option>Rusak</option></select></label>
   <label>Keterangan<input name="ket" maxlength="100" placeholder="Isi keterangan (wajib bila kondisi tidak Baik)"></label>
   <button class="btn">Simpan Peminjaman</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Setelah disimpan, bukti serah terima (PDF A5) otomatis diunduh dan siap dicetak.</p>`},
@@ -630,8 +637,8 @@ pinjam:{f:()=>{const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me
 operan:{f(){const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me=PET.find(([,n])=>n.toLowerCase().split(',')[0]===nu);
   return `<h3>Form Operan Dinas</h3><form data-f="operan" class="g">
   <label>Shift<select name="shift">${sel(['Pagi','Siang','Malam'])}</select></label>
-  <label>Petugas Penanggung Jawab (Radiografer)<select name="pj" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiografer (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
-  <label>Diserahkan ke (Radiografer)<select name="ke" required><option value="" selected disabled>Pilih petugas radiografer (gulir)...</option>${PET.map(([k,n])=>`<option>${esc(n)}</option>`).join('')}</select></label>
+  <label>Petugas Penanggung Jawab (Radiografer)<select name="pj" data-pet="n" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiografer (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label>Diserahkan ke (Radiografer)<select name="ke" data-pet="n" required><option value="" selected disabled>Pilih petugas radiografer (gulir)...</option>${PET.map(([k,n])=>`<option>${esc(n)}</option>`).join('')}</select></label>
   <label>Catatan / kendala<textarea name="catatan" rows="3" maxlength="500"></textarea></label>
   <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Setelah disimpan, PDF operan dinas otomatis diunduh dan siap dicetak.</p>`},
@@ -1103,7 +1110,7 @@ function pdfBukti(x){
 // ED: daftar kolom untuk pop-up edit (Suhu, QA/QC, Peminjaman, Operan Dinas)
 const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
-pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','text'],['kondisi','Kondisi saat dipinjam','select',['Baik','Baik dengan catatan','Kurang baik','Rusak']],['ket','Keterangan','text']]},
+pinjam:{t:'Edit Peminjaman',f:[['peminjam','Peminjam','text'],['nik','NIK','text'],['unit','Asal Unit','text'],['petugas','Petugas Radiologi','select',()=>PET.map(p=>p[1])],['kondisi','Kondisi saat dipinjam','select',['Baik','Baik dengan catatan','Kurang baik','Rusak']],['ket','Keterangan','text']]},
 operan:{t:'Edit Operan Dinas',f:[['shift','Shift','select',['Pagi','Siang','Malam']],['pj','Penanggung Jawab','select',()=>PET.map(p=>p[1])],['ke','Diserahkan ke','select',()=>PET.map(p=>p[1])],['catatan','Catatan','text']]}};
 // editG: buka pop-up edit lalu simpan perubahan
 async function editG(n,id){const c=ED[n],x=S[n].find(i=>i.id===id);if(!x)return;
@@ -1934,7 +1941,7 @@ const openPdf=()=>{if(!unlocked())return gate();openMd(pdfDlg(),660);setPk(st.pk
 // ---- formulir input ----
 const rad=(n,o,req)=>`<div class="ai-rd">${o.map(([v,l])=>`<label class="ai-o"><input type="radio" name="${n}" value="${v}"${req?' required':''}> ${l}</label>`).join('')}</div>`;
 const YTN=[['1','Ya'],['0','Tidak'],['2','N/A']];
-const psel=req=>`<label>Petugas yang diaudit<select name="petugas"${req?' required':''}>${req?'<option value="" disabled selected>Pilih petugas (gulir)...</option>':'<option value="" selected>Bukan petugas dalam daftar / tanpa nama</option>'}${PET.map(([k,n])=>`<option value="${k}">${esc(n)} (${k})</option>`).join('')}</select></label>`;
+const psel=req=>`<label>Petugas yang diaudit<select name="petugas" data-pet="k"${req?' required':''}>${req?'<option value="" disabled selected>Pilih petugas (gulir)...</option>':'<option value="" selected>Bukan petugas dalam daftar / tanpa nama</option>'}${PET.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}${k.startsWith('sdm_')?'':' ('+esc(k)+')'}</option>`).join('')}</select></label>`;
 function fb(j){const o=J[j],hd=`<label>Tanggal audit<input type="date" name="tanggal" value="${today()}" max="${today()}" required></label>`;
  if(j==='hh')return `<div class="g">${hd}<label>${o.u}<select name="unit">${sel(['Rontgen 1','Rontgen 2','CT Scan','MRI','Panoramic','USG','Admin/Pendaftaran'])}</select></label>${psel(0)}<label>Profesi<select name="profesi">${sel(PRO)}</select></label><label>Momen (5 momen WHO)<select name="momen">${MOM.map((m,i)=>`<option value="${i+1}">${i+1}. ${m}</option>`).join('')}</select></label><label>Nama lain (opsional)<input name="objek" maxlength="60"></label></div>
  <div class="ai-fl" style="margin-top:14px"><div class="ai-it"><span>Tindakan kebersihan tangan pada momen ini<br><small class="m">Handrub 20–30 detik, atau handwash sabun dan air 40–60 detik</small></span>${rad('aksi',[['rub','Handrub'],['wash','Handwash'],['none','Tidak melakukan']],1)}</div>
@@ -1963,7 +1970,7 @@ function pdfDlg(){const ys=yrsL(),q=Math.floor(new Date().getMonth()/3);
  return `${mh('Cetak Laporan PDF','Pilih jenis laporan dan periode, lalu unduh')}<div class="aiMb"><div class="aiPk">${PKS.map(([k,l,ic])=>`<button type="button" data-ai="pk" data-k="${k}"><i class="fa-solid ${ic}"></i> ${l}</button>`).join('')}</div>
  <div class="g" style="margin-top:18px">
  <label data-kk="harian">Tanggal<input type="date" id="pd-t" value="${today()}" max="${today()}"></label>
- <label data-kk="petugas">Petugas<select id="pd-p">${PET.map(([k,n])=>`<option value="${k}">${esc(n)} (${k})</option>`).join('')}</select></label>
+ <label data-kk="petugas">Petugas<select id="pd-p">${Object.entries(PM).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}${k.startsWith('sdm_')?'':' ('+esc(k)+')'}</option>`).join('')}</select></label>
  <label data-kk="petugas bulanan triwulan tahunan">Tahun<select id="pd-y">${ys.map(y=>`<option${y===st.yr?' selected':''}>${y}</option>`).join('')}</select></label>
  <label data-kk="petugas">Periode<select id="pd-pm"><option value="all">Seluruh tahun</option>${BLF.map((b,i)=>`<option value="${i}"${i===st.bl?' selected':''}>${b}</option>`).join('')}</select></label>
  <label data-kk="bulanan">Bulan<select id="pd-m">${BLF.map((b,i)=>`<option value="${i}"${i===st.bl?' selected':''}>${b}</option>`).join('')}</select></label>
@@ -1983,7 +1990,7 @@ function mkPdf(o){
  const yr=o.yr,pad=n=>String(n).padStart(2,'0'),R=(a,b)=>[yr+'-'+pad(a)+'-01',yr+'-'+pad(b)+'-31'];
  let a,b,jd,sub,fn,pt0=null;
  if(o.kind==='harian'){if(!/^\d{4}-\d{2}-\d{2}$/.test(o.tgl||''))return toast('Pilih tanggal laporan',1);a=b=o.tgl;jd='LAPORAN AUDIT HARIAN';sub=TGL(o.tgl);fn='Harian_'+o.tgl}
- else if(o.kind==='petugas'){pt0=PET.find(x=>x[0]===o.npr);if(!pt0)return toast('Pilih petugas',1);const all=o.pm==='all';[a,b]=all?R(1,12):R(+o.pm+1,+o.pm+1);jd='LAPORAN AUDIT PER PETUGAS';sub=pt0[1]+' (NIP '+pt0[0]+') - '+(all?'Tahun '+yr:BLF[+o.pm]+' '+yr);fn='Petugas_'+pt0[0]+'_'+yr+(all?'':'-'+pad(+o.pm+1))}
+ else if(o.kind==='petugas'){pt0=PM[o.npr]?[o.npr,PM[o.npr]]:null;if(!pt0)return toast('Pilih petugas',1);const all=o.pm==='all';[a,b]=all?R(1,12):R(+o.pm+1,+o.pm+1);jd='LAPORAN AUDIT PER PETUGAS';sub=pt0[1]+(pt0[0].startsWith('sdm_')?'':' (NIP '+pt0[0]+')')+' - '+(all?'Tahun '+yr:BLF[+o.pm]+' '+yr);fn='Petugas_'+pt0[0].replace(/\W/g,'')+'_'+yr+(all?'':'-'+pad(+o.pm+1))}
  else if(o.kind==='bulanan'){[a,b]=R(+o.m+1,+o.m+1);jd='REKAP AUDIT BULANAN';sub=BLF[+o.m]+' '+yr;fn='Bulanan_'+yr+'-'+pad(+o.m+1)}
  else if(o.kind==='triwulan'){const q=+o.q;[a,b]=R(q*3+1,q*3+3);jd='REKAP AUDIT TRIWULAN';sub='Triwulan '+['I','II','III','IV'][q]+' ('+BLF[q*3]+' - '+BLF[q*3+2]+') '+yr;fn='Triwulan'+(q+1)+'_'+yr}
  else{[a,b]=R(1,12);jd='REKAP AUDIT TAHUNAN';sub='Tahun '+yr;fn='Tahunan_'+yr}
