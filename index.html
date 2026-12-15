@@ -313,8 +313,6 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 @media(max-width:768px){.lnr{grid-template-columns:1fr 90px auto}.lnr .ln-av{grid-column:1/-1}}
 
 /* ---- Ukurin.COBB: tool gabung foto whole spine + ukur sudut Cobb (semua gaya di-scope ke #cb-root) ---- */
-#cb-root{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}
-#cb-root .cb-side{padding:22px;align-content:start;display:block}
 #cb-root .cb-side>h3:not(:first-child){margin-top:24px}
 #cb-root .cb-s{margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--m)}
 #cb-root label.cb-dz{display:flex;gap:12px;align-items:center;border:2px dashed var(--b);border-radius:16px;padding:10px;margin:0 0 10px;cursor:pointer;background:#f8fafc;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--tx);transition:.2s}
@@ -345,12 +343,20 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 #cb-list b{font-size:16px;margin-left:auto;color:var(--t)}
 #cb-list button{border:0;background:#fef2f2;color:#ef4444;border-radius:8px;padding:3px 8px;cursor:pointer}
 #cb-list button:hover{background:#fee2e2}
-#cb-root .cb-main{min-width:0}
-#cb-stage{background:#0a0a0a;border-radius:24px;border:1px solid var(--b);box-shadow:0 10px 30px #0f172a12;height:calc(var(--ah) - 170px);min-height:440px;overflow:auto;display:flex;justify-content:center;padding:20px}
+#cb-root{display:grid;grid-template-columns:340px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;align-items:stretch;height:calc(var(--ah) - 190px);min-height:480px}
+#cb-root.cb-nopanel{grid-template-columns:minmax(0,1fr)}
+#cb-root.cb-nopanel .cb-side{display:none}
+#cb-root .cb-side{padding:22px;display:block;overflow:auto;min-height:0}
+#cb-root .cb-main{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+#cb-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cb-bar .cb-btn{padding:8px 12px;flex:none}
+#cb-zv{font-size:12px;font-weight:800;min-width:74px;text-align:center;color:var(--m)}
+#cb-stage{flex:1;min-height:0;background:#0a0a0a;border-radius:24px;border:1px solid var(--b);box-shadow:0 10px 30px #0f172a12;overflow:auto;display:flex;padding:12px}
+#cb-cv{display:none;flex:none;margin:auto;box-shadow:0 0 0 1px #334155}
+#cb-root.cb-full{position:fixed;inset:0;z-index:45;height:auto;min-height:0;padding:12px;background:var(--bg)}
+@media(max-width:1100px){#cb-root{grid-template-columns:1fr;grid-template-rows:auto;height:auto}#cb-root .cb-side{overflow:visible}#cb-root .cb-main{height:80vh}#cb-root.cb-full{grid-template-rows:auto minmax(0,1fr);height:auto;overflow:auto}#cb-root.cb-full .cb-side{max-height:40vh;overflow:auto}#cb-root.cb-full .cb-main{height:auto}}
 #cb-empty{margin:auto;color:#94a3b8;text-align:center;max-width:320px;line-height:1.7;font-size:13px}
 #cb-empty i{font-size:34px;color:var(--t);margin-bottom:10px;display:block}
-#cb-cv{display:none;flex:none;align-self:flex-start;max-width:min(100%,520px);height:auto;box-shadow:0 0 0 1px #334155}
-@media(max-width:1100px){#cb-root{grid-template-columns:1fr}#cb-stage{height:75vh}}
 </style></head><body>
 
 <!-- ===== HALAMAN LOGIN: form email & password sebelum masuk aplikasi ===== -->
@@ -1017,7 +1023,7 @@ const $=id=>document.getElementById('cb-'+id);
 const im=[null,null],src=['',''];
 const D=()=>({ov:0,dx:0,rot:0,fit:true,match:false,br:1,cobb:false,cv:[[]],act:0});
 const DF=()=>({br:100,co:100,inv:false,fs:32,perp:true,exp:true});
-let S=D(),F=DF(),ver=0,base=null,bkey='',raf=0,drag=null;
+let S=D(),F=DF(),ver=0,base=null,bkey='',raf=0,drag=null,Z=0,bound=0;
 const CC='#f2e24a';
 const html=()=>`<div id="cb-root">
 <div class="card cb-side">
@@ -1046,7 +1052,7 @@ const html=()=>`<div id="cb-root">
 <div class="cb-row"><button type="button" class="btn" id="cb-save"><i class="fa-solid fa-download"></i> Simpan PNG</button></div>
 <p class="cb-note">Hasil pengukuran adalah alat bantu. Penilaian akhir tetap oleh dokter/radiolog.</p>
 </div>
-<div class="cb-main"><div id="cb-stage"><div id="cb-empty"><i class="fa-solid fa-bone"></i>Hasil whole spine tampil di sini.<br>Urutan: thoracal di atas, lumbal di bawah.</div><canvas id="cb-cv"></canvas></div></div>
+<div class="cb-main"><div id="cb-bar"><button type="button" class="cb-btn" id="cb-zfit">Pas layar</button><button type="button" class="cb-btn" id="cb-zw">Pas lebar</button><button type="button" class="cb-btn" id="cb-zout" aria-label="Perkecil">−</button><span id="cb-zv">–</span><button type="button" class="cb-btn" id="cb-zin" aria-label="Perbesar">+</button><button type="button" class="cb-btn" id="cb-z1">100%</button><button type="button" class="cb-btn" id="cb-pnl"><i class="fa-solid fa-table-columns"></i> Panel</button><button type="button" class="cb-btn" id="cb-full"><i class="fa-solid fa-expand"></i> Layar penuh</button></div><div id="cb-stage"><div id="cb-empty"><i class="fa-solid fa-bone"></i>Hasil whole spine tampil di sini.<br>Urutan: thoracal di atas, lumbal di bawah.</div><canvas id="cb-cv"></canvas></div></div>
 </div>`;
 
 const msg=(t,warn)=>{const i=$('info');if(!i)return;i.className=warn?'w':'';i.textContent=t};
@@ -1184,10 +1190,37 @@ function draw(over=true,handles=true){
   if(c.width!==b.width)c.width=b.width;
   if(c.height!==b.height)c.height=b.height;
   c.style.display='block';$('empty').style.display='none';
+  sizeCss(c);
+  const r=c.getBoundingClientRect(),ks=r.width?c.width/r.width:0;
   const x=c.getContext('2d');
   x.drawImage(b,0,0);
-  if(over)drawCobb(x,c.width,handles);
+  if(over)drawCobb(x,c.width,handles,ks);
   c.style.filter=cssFx();
+  zlabel();
+}
+// sizeCss: ukuran tampilan kanvas. Z=0 -> pas layar (seluruh gambar terlihat, tanpa terpotong); Z>0 -> zoom (gulir di area gambar)
+function sizeCss(c){
+  const st=$('stage'),aw=st.clientWidth-26,ah=st.clientHeight-26;
+  if(Z){c.style.width=Math.round(c.width*Z)+'px';c.style.height=Math.round(c.height*Z)+'px';return}
+  if(aw>40&&ah>40){const s=Math.min(aw/c.width,ah/c.height,4);c.style.width=Math.floor(c.width*s)+'px';c.style.height=Math.floor(c.height*s)+'px'}
+  else{c.style.width='auto';c.style.height='auto';c.style.maxWidth='100%'}
+}
+const eff=()=>{const c=$('cv');if(!c||!c.width)return 1;const w=c.getBoundingClientRect().width;return w?w/c.width:1};
+function zlabel(){const z=$('zv');if(!z)return;z.textContent=both()?(Z?Math.round(Z*100)+'%':'Pas · '+Math.round(eff()*100)+'%'):'–'}
+function zoom(f){
+  if(!both())return;
+  const st=$('stage'),fx=(st.scrollLeft+st.clientWidth/2)/Math.max(1,st.scrollWidth),fy=(st.scrollTop+st.clientHeight/2)/Math.max(1,st.scrollHeight);
+  Z=f===0?0:Math.min(4,Math.max(.05,f==='1'?1:f==='w'?(st.clientWidth-26-(st.scrollHeight>st.clientHeight?0:0))/$('cv').width:eff()*f));
+  draw();
+  if(Z){st.scrollLeft=fx*st.scrollWidth-st.clientWidth/2;st.scrollTop=fy*st.scrollHeight-st.clientHeight/2}
+}
+function setFull(v){
+  const r=$('root');if(!r)return;
+  r.classList.toggle('cb-full',v);
+  $('full').innerHTML=v?'<i class="fa-solid fa-compress"></i> Keluar layar penuh':'<i class="fa-solid fa-expand"></i> Layar penuh';
+  if(v&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  setTimeout(()=>{if(both())draw()},60);
 }
 const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})};
 
@@ -1200,11 +1233,11 @@ function ang(p){
   const cs=Math.abs(v1[0]*v2[0]+v1[1]*v2[1])/l;
   return Math.acos(Math.min(1,cs))*180/Math.PI;
 }
-function drawCobb(x,W,handles){
-  const u=W/700,xs=[];
+function drawCobb(x,W,handles,ks=0){
+  const u=W/700,xs=[],lw=Math.max(1.6*u,1.5*ks),hr=Math.max(6*u,6*ks),hd=Math.max(2*u,2*ks);
   S.cv.forEach(p=>p.forEach(q=>xs.push(q[0])));
   S.cv.forEach((p,ci)=>{
-    x.lineWidth=1.6*u;x.strokeStyle=CC;x.fillStyle=CC;x.lineJoin='round';
+    x.lineWidth=lw;x.strokeStyle=CC;x.fillStyle=CC;x.lineJoin='round';
     for(let i=0;i+1<p.length;i+=2){x.beginPath();x.moveTo(...p[i]);x.lineTo(...p[i+1]);x.stroke()}
     const a=ang(p);
     if(a!==null){
@@ -1239,10 +1272,10 @@ function drawCobb(x,W,handles){
       x.fillStyle='#fff';x.fillText(txt,tx,ty);
     }
     if(handles&&S.cobb){
-      x.lineWidth=1.6*u;x.strokeStyle=ci===S.act?'#f58320':'#9aa';x.fillStyle=x.strokeStyle;
+      x.lineWidth=lw;x.strokeStyle=ci===S.act?'#f58320':'#9aa';x.fillStyle=x.strokeStyle;
       p.forEach(q=>{
-        x.beginPath();x.arc(q[0],q[1],6*u,0,7);x.stroke();
-        x.beginPath();x.arc(q[0],q[1],2*u,0,7);x.fill();
+        x.beginPath();x.arc(q[0],q[1],hr,0,7);x.stroke();
+        x.beginPath();x.arc(q[0],q[1],hd,0,7);x.fill();
       });
     }
   });
@@ -1292,6 +1325,15 @@ function init(){
   $('perp').onchange=e=>{F.perp=e.target.checked;redraw()};
   $('expOv').onchange=e=>{F.exp=e.target.checked};
   $('auto').onclick=()=>auto();
+  $('zfit').onclick=()=>zoom(0);$('zin').onclick=()=>zoom(1.25);$('zout').onclick=()=>zoom(.8);$('z1').onclick=()=>zoom('1');$('zw').onclick=()=>{zoom('w');$('stage').scrollTop=0};
+  $('pnl').onclick=()=>{$('root').classList.toggle('cb-nopanel');setTimeout(()=>{if(both())draw();else zlabel()},30)};
+  $('full').onclick=()=>setFull(!$('root').classList.contains('cb-full'));
+  $('stage').onwheel=e=>{if(!(e.ctrlKey||e.metaKey)||!both())return;e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)};
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(both())redraw();else zlabel()}).observe($('stage'));
+  if(!bound){bound=1;
+    document.addEventListener('fullscreenchange',()=>{const r=$('root');if(r&&!document.fullscreenElement&&r.classList.contains('cb-full'))setFull(false)});
+    document.addEventListener('keydown',e=>{const r=$('root');if(e.key==='Escape'&&r&&r.classList.contains('cb-full')&&!document.fullscreenElement)setFull(false)});
+  }
   $('swap').onclick=()=>{
     [im[0],im[1]]=[im[1],im[0]];[src[0],src[1]]=[src[1],src[0]];ver++;
     thumbs();
@@ -1355,7 +1397,8 @@ function init(){
 // reset: bersihkan semua foto & hasil dari memori (dipanggil saat logout)
 function reset(){
   src.forEach(u=>{if(u)URL.revokeObjectURL(u)});
-  im[0]=im[1]=null;src[0]=src[1]='';base=null;bkey='';ver++;drag=null;
+  im[0]=im[1]=null;src[0]=src[1]='';base=null;bkey='';ver++;drag=null;Z=0;
+  if(document.fullscreenElement&&$('root')&&$('root').classList.contains('cb-full'))document.exitFullscreen().catch(()=>{});
   S=D();F=DF();
 }
 return{html,init,reset}})();
