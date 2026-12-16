@@ -385,7 +385,7 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 <div class="tvf"><span id="tvs"></span><span>Mohon menunggu sesuai panggilan petugas</span></div><button id="tvx" onclick="tvClose()">✕ Tutup TV</button></div>
 <!-- POP-UP PENGEMBALIAN SARPRAS (menu Peminjaman) -->
 <dialog id="dlg"><form data-f="kembali" class="g" style="grid-template-columns:1fr">
-<h3>Pengembalian Sarpras</h3><input type="hidden" name="id">
+<h3>Pengembalian Sarpras</h3><input type="hidden" name="id"><p id="kinfo" class="m" style="margin:0;font-size:12px;line-height:1.6"></p>
 <label>Penerima (Petugas Rad)<input name="penerima" required></label>
 <label>Pengembali (Nama)<input name="pengembali" required></label>
 <label>NIK Pengembali<input name="nikP" required inputmode="numeric" pattern="[0-9]{8,20}"></label>
@@ -663,7 +663,7 @@ qc:{f:()=>`<h3>QA & QC Harian Alat</h3><form data-f="qc" class="g">
 
 // --- PEMINJAMAN SARPRAS: form pinjam, riwayat, tombol kembalikan ---
 pinjam:{f:()=>{const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me=PET.find(([,n])=>n.toLowerCase().split(',')[0]===nu);
- return `<h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
+ return `<div id="qaP">${qaPanel()}</div><h3>Peminjaman ${ALAT}</h3><form data-f="pinjam" class="g">
   <label>Peminjam (nama lengkap, wajib jelas)<input name="peminjam" required maxlength="60" pattern=".*[A-Za-z]{3}.*" placeholder="Nama lengkap peminjam" title="Isi nama lengkap yang jelas, bukan singkatan"></label>
   <label>NIK (wajib)<input name="nik" inputmode="numeric" pattern="[0-9]{8,20}" required placeholder="8-20 digit angka" title="NIK 8-20 digit angka"></label>
   <label>Asal Unit Peminjam (wajib)<input name="unit" required maxlength="60" pattern=".*[A-Za-z]{2}.*" placeholder="Contoh: IGD, Ruang Melati" title="Isi nama unit"></label>
@@ -1590,7 +1590,7 @@ document.addEventListener('click',e=>{
   const dd=e.target.closest('[data-d]');if(dd){vw='hari';tgl=dd.dataset.d;$('#list').innerHTML=V.jadwal.l()}
   const a=e.target.closest('[data-a]');if(a){const id=a.dataset.id;
     if(['mulai','selesai','batal'].includes(a.dataset.a))setSt(id,{mulai:'Berlangsung',selesai:'Selesai',batal:'Batal'}[a.dataset.a]);
-    if(a.dataset.a==='kembali'){dlg.querySelector('form').reset();dlg.querySelector('[name=id]').value=id;dlg.showModal()}
+    if(a.dataset.a==='kembali'){const kf=dlg.querySelector('form'),kx=S.pinjam.find(i=>i.id===id);kf.reset();kf.querySelector('[name=id]').value=id;const ki=document.getElementById('kinfo');if(kx){kf.elements.pengembali.value=kx.peminjam||'';kf.elements.nikP.value=kx.nik||'';kf.elements.penerima.value=(U&&U.nama)||'';if(ki)ki.innerHTML='<b>'+esc(kx.alat||ALAT)+'</b> · '+esc(kx.unit)+' · dipinjam '+dur(kx.ts)+'<br>Data pengembali terisi otomatis dari peminjam. Ubah bila yang mengembalikan orang lain.'}else if(ki)ki.textContent='';dlg.showModal()}
     if(a.dataset.a==='rmrow')a.closest('.rw').remove();else ACT(a.dataset.a,id,a.dataset.n)}
   if(!e.target.closest('#np,#bell'))$('#np').hidden=true});
 document.addEventListener('change',e=>{
@@ -2567,6 +2567,16 @@ async function lanjutG(id){const x=S.pinjam.find(i=>i.id===id);if(!x||x.status!=
     audit('ubah','pinjam',id,descr('pinjam',x)+' | dilanjutkan ke '+v.peminjam+' ('+v.unit+')',strip(x));
     audit('tambah','pinjam',nk,'Pinjam lanjutan: '+v.peminjam+' ('+v.unit+') NIK '+v.nik)}
   catch(y){toast('Gagal: '+y.message,1)}}
+
+// qaPanel: Aksi Cepat di atas menu Peminjaman (Pengembalian & Pinjam Lanjutan satu klik)
+function qaPanel(){const a=S.pinjam.filter(x=>x.status==='Dipinjam').sort((p,q)=>q.ts-p.ts);
+  const hd=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="width:38px;height:38px;border-radius:12px;background:var(--o);color:#fff;display:grid;place-items:center;font-size:16px"><i class="fa-solid fa-bolt"></i></div><div><b style="font-size:14px">Aksi Cepat</b><div class="m" style="font-size:12px">Catat pengembalian atau serahkan ke peminjam berikutnya tanpa mencari di riwayat</div></div></div>`;
+  const bw='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+  if(!a.length)return `<div style="margin-bottom:18px;padding:16px 18px;border:2px solid #05966933;border-radius:16px;background:#05966910">${hd}<div style="${bw}"><span style="flex:1;min-width:220px;font-size:13px">${bd('Tersedia','ok')} <b>${esc(ALAT)}</b> sedang berada di Instalasi Radiologi. Tidak ada yang perlu dikembalikan.</span><button class="btn" disabled style="opacity:.4;cursor:not-allowed;box-shadow:none"><i class="fa-solid fa-rotate-left"></i> Pengembalian</button><button class="btn" disabled style="opacity:.4;cursor:not-allowed;box-shadow:none;background:var(--o)"><i class="fa-solid fa-right-left"></i> Pinjam Lanjutan</button></div><div class="m" style="font-size:11px;margin-top:8px">Untuk peminjaman baru, isi formulir di bawah.</div></div>`;
+  return `<div style="margin-bottom:18px;padding:16px 18px;border:2px solid var(--o);border-radius:16px;background:#f5832010">${hd}`+a.map(x=>{const ov=Date.now()-x.ts>SLA*36e5;
+    return `<div style="${bw};padding:12px 14px;border:1px solid var(--b);border-radius:14px;background:#fff;margin-bottom:8px"><div style="flex:1;min-width:220px;font-size:13px;line-height:1.6"><b>${esc(x.unit)}</b> · ${esc(x.peminjam)} <span class="m">(NIK ${esc(x.nik)})</span>${x.lanjutDari?' '+bd('Lanjutan','pr'):''}<br><span class="m">${esc(x.alat||ALAT)} · sejak ${fdt(x.ts)} · ${bd((ov?'⚠ ':'')+dur(x.ts)+(ov?' · lewat '+SLA+' jam':''),ov?'bad':'wt')}</span></div><button class="btn" data-a="kembali" data-id="${x.id}"><i class="fa-solid fa-rotate-left"></i> Pengembalian</button><button class="btn" data-a="lanjut" data-id="${x.id}" style="background:var(--o);box-shadow:none"><i class="fa-solid fa-right-left"></i> Pinjam Lanjutan</button></div>`}).join('')+(a.length>1?`<div style="font-size:12px;color:var(--bad);font-weight:700">Ada ${a.length} peminjaman aktif untuk alat yang sama. Selesaikan yang sudah tidak dipakai.</div>`:'')+`</div>`}
+// refresh panel tiap data peminjaman berubah (listener realtime memanggil list())
+{const _pl=V.pinjam.l;V.pinjam.l=()=>{const q=document.getElementById('qaP');if(q)q.innerHTML=qaPanel();return _pl()}}
 
 // posAlat: kartu posisi alat saat ini ada di unit mana
 function posAlat(){const a=S.pinjam.filter(x=>x.status==='Dipinjam').sort((p,q)=>q.ts-p.ts);
