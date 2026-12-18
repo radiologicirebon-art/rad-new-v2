@@ -65,7 +65,15 @@ html,body{height:100%;overflow:hidden}
 .tl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m)}
 .tr{margin-left:auto;display:flex;align-items:center;gap:14px}#who{font-size:12px;font-weight:600;color:var(--m)}
 #bell{position:relative;width:40px;height:40px;border:0;border-radius:12px;background:#eef7f8;color:var(--t);font-size:16px;cursor:pointer}
-#cnt{position:absolute;top:-5px;right:-5px;background:var(--o);color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:2px 6px}
+#bell{width:auto;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--o);color:#fff;font-size:13px;font-weight:800;transition:transform .1s,opacity .2s}#bell:hover{filter:brightness(1.08)}#bell:active{transform:scale(.95)}#bell:disabled{opacity:.55;cursor:not-allowed}
+#bp{border:0;margin:0;padding:0;background:transparent;inset:0;width:100%;height:100%;max-width:none;max-height:none;overflow:visible}#bp:not(:popover-open){display:none}#bp::backdrop{background:#0006}
+#bp .bpc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));background:#fff;border-top:8px solid var(--t);border-radius:20px;padding:30px 28px;text-align:center;box-shadow:0 24px 70px #0006;animation:bpin .25s ease-out}
+#bp .bpi{width:78px;height:78px;margin:0 auto 14px;border-radius:50%;background:#fff4e8;color:var(--o);display:flex;align-items:center;justify-content:center;font-size:36px;animation:bpr .6s ease-in-out infinite}
+#bp .bpt{font-size:22px;font-weight:800;color:var(--t);line-height:1.3}#bp .bps{margin-top:8px;font-size:12px;color:var(--m)}
+#bp .bpb{height:4px;border-radius:9px;background:#e2e8f0;margin-top:18px;overflow:hidden}#bp .bpb i{display:block;height:100%;width:100%;background:var(--o);transform-origin:left;animation:bpbar 5s linear forwards}
+@keyframes bpin{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes bpr{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
+@keyframes bpbar{to{transform:scaleX(0)}}
 .mo{display:none;border:0;background:none;font-size:22px;color:#475569;cursor:pointer}
 /* ISI HALAMAN: judul, kartu (.card), grid form */
 #main{flex:1;min-height:0;overflow-y:auto;padding:28px 28px 48px;display:grid;grid-auto-rows:max-content;gap:20px;align-content:start;min-width:0}
@@ -377,8 +385,12 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 <div class="sf"><div><small id="ct"></small><div id="cj">00:00:00</div></div><button id="out" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button></div></aside>
 <!-- AREA KANAN: top bar (tombol menu, status koneksi, nama user, lonceng notifikasi) + isi halaman (#main) -->
 <div id="wrap"><div class="tbar"><button id="mb" class="mo"><i class="fa-solid fa-bars-staggered"></i></button><button id="mt" class="dt" title="Kecilkan / lebarkan menu"><i class="fa-solid fa-angles-left"></i></button><div class="mq" title="Bantu.IN"><div class="mqt"><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span><span><b>Bantu.IN</b> - Hadir Untuk Memudahkan Teman-teman semua</span></div></div>
-<div class="tr"><span id="net" title="Status koneksi"><i class="dot"></i></span><span id="who"></span><button id="bell" title="Notifikasi"><i class="fa-solid fa-bell"></i><span id="cnt" hidden>0</span></button></div></div>
-<div id="np" hidden></div><main id="main"></main></div></div>
+<div class="tr"><span id="net" title="Status koneksi"><i class="dot"></i></span><span id="who"></span><button id="bell" title="Pencet bel: panggil semua petugas untuk cek antrian worklist"><i class="fa-solid fa-bell"></i><span>Bel</span></button></div></div>
+<main id="main"></main></div></div>
+
+<!-- BEL WORKLIST: audio + pop-up otomatis tertutup 5 detik -->
+<audio id="bsnd" src="Notifikasi_Pasien_Baru.mp3" preload="auto"></audio>
+<div id="bp" popover="manual"><div class="bpc"><div class="bpi"><i class="fa-solid fa-bell"></i></div><div class="bpt">Silahkan Cek Antrian Worklist</div><div class="bps" id="bpo"></div><div class="bpb"><i></i></div></div></div>
 
 <!-- LAYAR TV JADWAL PASIEN (fullscreen untuk ruang tunggu) -->
 <div id="tv" hidden><div class="tvh"><div><div class="tvl">Bantu<b>.IN</b> · Jadwal Pasien Radiologi</div></div><div><div id="tvc">00:00:00</div><div id="tvd"></div></div></div>
@@ -707,13 +719,12 @@ aud:{l:()=>`<h3 class="tbh">Riwayat Perubahan <select id="fm"><option value="">S
 
 // ---------- Simpan data ----------
 const SAVE={
-// SIMPAN JADWAL PASIEN baru (+ notifikasi "Ada Pasien Baru" ke semua perangkat)
+// SIMPAN JADWAL PASIEN baru (pemberitahuan ke petugas kini lewat tombol Bel di top bar)
 async jadwal(d){const r=d.rencana==='Lainnya'?(d.lain||'').trim():d.rencana;
   if(!r||r.length>20)throw Error('Isi pemeriksaan (maks 20 karakter)');
   if(S.jadwal.find(x=>x.tanggal===d.tanggal&&x.noRM===d.noRM&&x.rencana===r&&x.status!=='Batal')&&!await ask('Jadwal dengan RM & pemeriksaan sama sudah ada di tanggal ini. Tetap simpan?'))throw Error('Dibatalkan');
   const k=db.ref('jadwal').push().key,b=base();
-  await db.ref().update({['jadwal/'+k]:{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,status:'Menunggu',...b},
-   ['notifikasi/'+k]:{pesan:`Ada Pasien Baru: RM ${d.noRM} · ${r} · ${d.jam}`,ts:b.ts,uid:b.uid}})},
+  await db.ref().update({['jadwal/'+k]:{tanggal:d.tanggal,jam:d.jam,noRM:d.noRM,noWA:d.noWA,rencana:r,status:'Menunggu',...b}})},
 // SIMPAN SUHU RUANGAN (1x per ruangan per hari; ada notifikasi bila di luar standar)
 async suhu(d){const v=+d.suhu,h=+d.kelembaban;if(!(v>=0&&v<=60)||!(h>=0&&h<=100))throw Error('Suhu 0-60 °C, kelembaban 0-100 %');
   if(dup('suhu',d.ruangan))throw Error('Suhu '+d.ruangan+' hari ini sudah diinput');
@@ -1527,9 +1538,6 @@ function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('
 function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if((cur==='cobb'||cur==='ctr')&&$('#cb-root')){}else{l.innerHTML=V[cur].l();if(cur==='ctr')CT.init();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 // hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
-// bell: angka merah di ikon lonceng notifikasi
-function bell(){const n=notifs.filter(x=>x.ts>seen).length,c=$('#cnt');c.hidden=!n;c.textContent=n;
-  $('#np').innerHTML=notifs.length?notifs.map(x=>`<div>${esc(x.pesan)}<br><span class="m">${fdt(x.ts)}</span></div>`).join(''):'<div class="m">Belum ada notifikasi</div>'}
 
 let CHS=[];
 // chart: grafik tren suhu
@@ -1703,7 +1711,7 @@ document.addEventListener('click',e=>{
     if(['mulai','selesai','batal'].includes(a.dataset.a))setSt(id,{mulai:'Berlangsung',selesai:'Selesai',batal:'Batal'}[a.dataset.a]);
     if(a.dataset.a==='kembali'){const kf=dlg.querySelector('form'),kx=S.pinjam.find(i=>i.id===id);kf.reset();kf.querySelector('[name=id]').value=id;const ki=document.getElementById('kinfo');if(kx){kf.elements.pengembali.value=kx.peminjam||'';kf.elements.nikP.value=kx.nik||'';kf.elements.penerima.value=(U&&U.nama)||'';if(ki)ki.innerHTML='<b>'+esc(kx.alat||ALAT)+'</b> · '+esc(kx.unit)+' · dipinjam '+dur(kx.ts)+'<br>Data pengembali terisi otomatis dari peminjam. Ubah bila yang mengembalikan orang lain.'}else if(ki)ki.textContent='';dlg.showModal()}
     if(a.dataset.a==='rmrow')a.closest('.rw').remove();else ACT(a.dataset.a,id,a.dataset.n)}
-  if(!e.target.closest('#np,#bell'))$('#np').hidden=true});
+  });
 document.addEventListener('change',e=>{
   if(e.target.id==='rc')$('#ln').hidden=e.target.value!=='Lainnya';
   if(e.target.id==='rs'){hint();chart();lock()}
@@ -1717,9 +1725,24 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.f)re
     if(f.dataset.f==='jadwal')$('#ln').hidden=true}catch(x){toast('Gagal: '+x.message,1)}});
 document.addEventListener('input',e=>{if(e.target.id==='fq'){fq=e.target.value;list()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.name==='kondisi'&&t.form&&t.form.dataset.f==='pinjam')t.form.elements.ket.required=t.value!=='Baik'});
-// Tombol lonceng: buka/tutup panel notifikasi
-$('#bell').onclick=()=>{const n=$('#np');n.hidden=!n.hidden;if(!n.hidden){seen=Date.now();localStorage.seen=seen;bell();
-  if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()}};
+// ===== BEL WORKLIST =====
+// Tombol Bel menulis sinyal ke node "bel"; SEMUA window yang sedang login mendengarkan node ini,
+// lalu memutar suara + menampilkan pop-up "Silahkan Cek Antrian Worklist" (tutup otomatis 5 detik)
+let belReady=false,belTm=0;
+function belUnlock(){const a=$('#bsnd');a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});
+  ['click','keydown','touchstart'].forEach(t=>document.removeEventListener(t,belUnlock,true))}
+['click','keydown','touchstart'].forEach(t=>document.addEventListener(t,belUnlock,true));
+function belShow(d){const a=$('#bsnd'),p=$('#bp');
+  try{a.currentTime=0;a.play().catch(()=>{})}catch(_){}
+  $('#bpo').textContent=d&&d.oleh?'Dibunyikan oleh '+d.oleh:'';
+  const bar=p.querySelector('.bpb i');bar.style.animation='none';bar.offsetWidth;bar.style.animation='';
+  try{p.hidePopover()}catch(_){}
+  try{p.showPopover()}catch(_){p.style.cssText='display:block;position:fixed;inset:0;z-index:99999'}
+  clearTimeout(belTm);belTm=setTimeout(()=>{try{p.hidePopover()}catch(_){p.style.display='none'}},5000)}
+$('#bell').onclick=async()=>{const b=$('#bell');if(b.disabled||!U)return;
+  b.disabled=true;setTimeout(()=>b.disabled=false,3500);
+  try{await db.ref('bel').set({ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama})}
+  catch(e){b.disabled=false;toast('Bel gagal dibunyikan. Periksa Rules Firebase node "bel".',1)}};
 // Tombol keluar (logout)
 $('#out').onclick=()=>auth.signOut();
 if(localStorage.mini)document.body.classList.add('mini');
@@ -2761,11 +2784,8 @@ auth.onAuthStateChanged(async u=>{
   const ci=db.ref('.info/connected');subs.push(ci);ci.on('value',s=>$('#net .dot').classList.toggle('off',!s.val()));
   Object.keys(S).forEach(n=>{const r=db.ref(n).orderByChild('ts').limitToLast(2000);subs.push(r);
     r.on('value',s=>{S[n]=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>toast('Tidak punya akses ke '+n,1))});
-  const nl=db.ref('notifikasi').orderByChild('ts').limitToLast(30);subs.push(nl);
-  nl.on('value',s=>{notifs=arr(s.val()).sort((a,b)=>b.ts-a.ts);bell()});
-  const nn=db.ref('notifikasi').orderByChild('ts').startAt(Date.now());subs.push(nn);
-  nn.on('child_added',s=>{const n=s.val();toast(n.pesan,0,1);
-    try{if(Notification.permission==='granted')new Notification('Bantu.IN',{body:n.pesan})}catch(_){}});
+  belReady=false;const bl=db.ref('bel');subs.push(bl);
+  bl.on('value',s=>{if(!belReady){belReady=true;return}if(s.exists())belShow(s.val())},()=>{});
   if(p.role==='admin'){db.ref('inventaris').limitToFirst(1).once('value').then(x=>{OLD=x.exists();if(cur==='inv')list()},()=>{});const ur=db.ref('users');subs.push(ur);ur.on('value',s=>{USR=arr(s.val());list()})}
   const pr=db.ref('pengaturan/ruangan');subs.push(pr);pr.on('value',s=>{applyPG(s.val());if(U)go(cur)},()=>{});
   const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
