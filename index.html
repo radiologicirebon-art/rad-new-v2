@@ -1531,7 +1531,7 @@ function navItem(n,p){const a=n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb 
 function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
   cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>navItem(n,p)).join('');
-  $('#main').innerHTML=`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'||p==='ctr'?' plain':''}" id="list"></div>`;
+  $('#main').innerHTML=(p==='pinjam'?`<div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div><button class="btn" data-lap="open" title="Laporan manajemen utilisasi USG portabel"><i class="fa-solid fa-chart-line"></i> Laporan Utilisasi</button></div>`:`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`)+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'||p==='ctr'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
 // list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
@@ -2795,4 +2795,117 @@ auth.onAuthStateChanged(async u=>{
   LIN.reset();LIN.start();AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
   overShown=false;setTimeout(chkOver,6000);
   go('dash')});
+// ===== LAPORAN UTILISASI USG PORTABEL — tombol di pojok kanan atas halaman Peminjaman Sarpras =====
+const LAP={pre:'bulan',d1:'',d2:'',ch:[],d:null};
+const LAPP=[['hari','Hari ini'],['minggu','7 hari terakhir'],['bulan','Bulan ini'],['bulanl','Bulan lalu'],['kuartal','3 bulan terakhir'],['tahun','Tahun ini'],['semua','Semua data'],['custom','Pilih tanggal']];
+const LHR=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const dms=s=>new Date(s+'T00:00:00').getTime();
+const lpc=v=>(v*100).toFixed(1).replace('.',',')+'%';
+const lhn=ms=>(ms/36e5).toFixed(1).replace('.',',');
+const lh=ms=>{const m=Math.round(ms/6e4);if(m<60)return m+' mnt';const h=ms/36e5;if(h<48)return lhn(ms)+' jam';return Math.floor(h/24)+' hr '+Math.round(h%24)+' jam'};
+function lapRange(){const t=today(),d=new Date();let a,b=t;
+ switch(LAP.pre){case'hari':a=t;break;case'minggu':a=addd(-6);break;
+  case'bulan':a=dts(new Date(d.getFullYear(),d.getMonth(),1).getTime());break;
+  case'bulanl':a=dts(new Date(d.getFullYear(),d.getMonth()-1,1).getTime());b=dts(new Date(d.getFullYear(),d.getMonth(),0).getTime());break;
+  case'kuartal':a=addd(-89);break;case'tahun':a=d.getFullYear()+'-01-01';break;
+  case'semua':a=dts(S.pinjam.length?Math.min(...S.pinjam.map(x=>x.ts)):Date.now());break;
+  default:a=LAP.d1||t;b=LAP.d2||t}
+ if(a>b)[a,b]=[b,a];return[a,b]}
+function lapCalc(){
+ const[a,b]=lapRange(),now=Date.now(),p1=dms(a),p2=dms(b)+864e5,pe=Math.min(p2,now);
+ const rec=S.pinjam.map(x=>{const on=!(x.status==='Dikembalikan'&&x.tglKembali);return{x,s:x.ts,e:on?now:Math.max(x.ts,x.tglKembali),on}});
+ const inP=rec.filter(r=>r.s>=p1&&r.s<p2).sort((u,v)=>u.s-v.s);
+ const mg=[];rec.map(r=>[Math.max(r.s,p1),Math.min(r.e,pe)]).filter(v=>v[1]>v[0]).sort((u,v)=>u[0]-v[0]).forEach(v=>{const l=mg[mg.length-1];if(l&&v[0]<=l[1])l[1]=Math.max(l[1],v[1]);else mg.push([v[0],v[1]])});
+ const ovl=(s,e)=>{let t=0;for(const v of mg){if(v[0]>=e)break;const x=Math.min(v[1],e)-Math.max(v[0],s);if(x>0)t+=x}return t};
+ const avail=Math.max(0,pe-p1),busy=mg.reduce((s,v)=>s+v[1]-v[0],0);
+ let gap=0,gs=p1,pv=p1;mg.forEach(v=>{if(v[0]-pv>gap){gap=v[0]-pv;gs=pv}pv=v[1]});if(pe-pv>gap){gap=pe-pv;gs=pv}
+ const du=inP.map(r=>r.e-r.s).sort((u,v)=>u-v),sum=du.reduce((s,v)=>s+v,0),
+  med=du.length?(du.length%2?du[(du.length-1)/2]:(du[du.length/2-1]+du[du.length/2])/2):0;
+ const grp=kf=>{const m=new Map();inP.forEach(r=>{const k=kf(r.x);const g=m.get(k)||{k,n:0,ms:0,last:0};g.n++;g.ms+=r.e-r.s;g.last=Math.max(g.last,r.s);m.set(k,g)});return[...m.values()].sort((u,v)=>v.ms-u.ms||v.n-u.n)};
+ const un=grp(x=>String(x.unit||'').trim().replace(/\s+/g,' ').toUpperCase()||'-'),
+  pt=grp(x=>String(x.petugas||'').trim()||'-'),
+  pm=grp(x=>(String(x.peminjam||'').trim()||'-')+' ('+(String(x.unit||'').trim().replace(/\s+/g,' ').toUpperCase()||'-')+')');
+ const kd={};inP.forEach(r=>{const k=r.x.kondisi||'Baik';kd[k]=(kd[k]||0)+1});
+ const dy=Math.max(1,Math.round((p2-p1)/864e5)),B=[],bs=new Date(p1);
+ if(dy<=62)for(let i=0;i<dy;i++){const s=new Date(bs.getFullYear(),bs.getMonth(),bs.getDate()+i).getTime(),e=new Date(bs.getFullYear(),bs.getMonth(),bs.getDate()+i+1).getTime();B.push({l:new Date(s).toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit'}),s,e})}
+ else{let y=bs.getFullYear(),m=bs.getMonth();while(new Date(y,m,1).getTime()<p2){const s=Math.max(p1,new Date(y,m,1).getTime()),e=Math.min(p2,new Date(y,m+1,1).getTime());B.push({l:new Date(y,m,1).toLocaleDateString('id-ID',{month:'short',year:'2-digit'}),s,e});m++;if(m>11){m=0;y++}}}
+ B.forEach(k=>{const ee=Math.min(k.e,pe);k.av=Math.max(0,ee-k.s);k.bz=k.av?ovl(k.s,ee):0;k.u=k.av?k.bz/k.av:null;k.n=inP.filter(r=>r.s>=k.s&&r.s<k.e).length});
+ let hA=0,hT=0;for(let i=0;i<dy;i++){const s=new Date(bs.getFullYear(),bs.getMonth(),bs.getDate()+i).getTime();if(s>=pe)break;hT++;if(ovl(s,Math.min(s+864e5,pe))>0)hA++}
+ const H=Array(24).fill(0),Wd=Array(7).fill(0);inP.forEach(r=>{const t=new Date(r.s);H[t.getHours()]++;Wd[t.getDay()]++});
+ const d={a,b,p1,pe,avail,busy,idle:Math.max(0,avail-busy),util:avail?busy/avail:0,n:inP.length,avg:inP.length?sum/inP.length:0,med,max:du.length?du[du.length-1]:0,
+  lewat:inP.filter(r=>r.e-r.s>SLA*36e5).length,lan:inP.filter(r=>r.x.lanjutDari).length,on:S.pinjam.filter(x=>x.status==='Dipinjam'),
+  gap,gs,un,pt,pm,kd,B,hA,hT,H,Wd,inP,per:dy<=62?'Harian':'Bulanan'};
+ d.sum=[['Alat',ALAT],['Periode',tglI(a)+' s/d '+tglI(b)],['Total waktu periode (basis 24 jam)',lhn(avail)+' jam'],['Waktu terpakai',lhn(busy)+' jam'],['Waktu menganggur',lhn(d.idle)+' jam'],
+  ['Utilisasi',lpc(d.util)],['Jumlah peminjaman',String(d.n)],['Rata-rata lama pinjam',lh(d.avg)],['Median lama pinjam',lh(med)],['Pinjam terlama',lh(d.max)],
+  ['Pinjam lebih dari '+SLA+' jam',d.lewat+' ('+(d.n?lpc(d.lewat/d.n):'0%')+')'],['Pinjam lanjutan',String(d.lan)],['Hari terpakai / hari periode',hA+' / '+hT],['Jeda menganggur terpanjang',lh(gap)+(gap?' (sejak '+fdt(gs)+')':'')]];
+ d.ins=lapIns(d);return d}
+function lapIns(d){const o=[],u=d.util;
+ o.push(`Utilisasi ${ALAT} ${lpc(u)}: terpakai ${lhn(d.busy)} jam dari ${lhn(d.avail)} jam periode (basis 24 jam sehari). `+(u<.25?'Tergolong rendah, alat lebih banyak menganggur; tinjau pola penggunaan dan apakah penempatan/penjadwalan alat perlu diperbaiki.':u<=.6?'Tergolong sedang.':'Tergolong tinggi; pertimbangkan alat cadangan atau jadwal rotasi antar unit.'));
+ if(!d.n){o.push('Tidak ada peminjaman baru yang dimulai pada periode ini.');return o}
+ const t=d.un[0];o.push(`Unit pengguna terbesar: ${t.k} (${t.n}x pinjam, ${lhn(t.ms)} jam, ${d.busy?lpc(Math.min(1,t.ms/Math.max(1,d.inP.reduce((s,r)=>s+r.e-r.s,0)))):'0%'} dari total jam pinjam).`);
+ const ph=d.H.indexOf(Math.max(...d.H)),pd=d.Wd.indexOf(Math.max(...d.Wd));
+ o.push(`Peminjaman paling sering dimulai pada pukul ${String(ph).padStart(2,'0')}.00-${String((ph+1)%24).padStart(2,'0')}.00 (${d.H[ph]}x) dan hari ${LHR[pd]} (${d.Wd[pd]}x).`);
+ o.push(`Rata-rata satu peminjaman berlangsung ${lh(d.avg)} (median ${lh(d.med)}), terlama ${lh(d.max)}.`);
+ if(d.lewat)o.push(`${d.lewat} peminjaman (${lpc(d.lewat/d.n)}) melebihi batas ${SLA} jam; perlu penegasan batas waktu dan pengingat pengembalian.`);
+ if(d.lan)o.push(`${d.lan} peminjaman merupakan pinjam lanjutan (alat dipindahtangankan antar unit tanpa kembali ke Radiologi).`);
+ const bad=Object.entries(d.kd).filter(([k])=>k!=='Baik').reduce((s,[,v])=>s+v,0);
+ if(bad)o.push(`${bad} peminjaman dicatat dengan kondisi alat tidak sepenuhnya baik (${Object.entries(d.kd).filter(([k])=>k!=='Baik').map(([k,v])=>k+': '+v).join(', ')}); tindak lanjuti pemeriksaan/kalibrasi bila perlu.`);
+ if(d.hT&&d.hA<d.hT)o.push(`Alat terpakai pada ${d.hA} dari ${d.hT} hari; jeda menganggur terpanjang ${lh(d.gap)}.`);
+ if(d.on.length)o.push(`Saat ini ${d.on.length} peminjaman masih berjalan (belum dikembalikan).`);
+ return o}
+function lapDet(d){return d.inP.slice().reverse().map(r=>{const x=r.x;return[fdt(r.s),x.peminjam||'',x.unit||'',x.petugas||'',lh(r.e-r.s),r.on?'Masih dipinjam':fdt(x.tglKembali),x.kondisi||'Baik',x.lanjutDari?'Ya':'']})}
+function lapOpen(){let dl=document.getElementById('lapd');
+ if(!dl){const st=document.createElement('style');st.textContent=`#lapd{width:min(1180px,calc(var(--aw) - 24px));padding:0;max-height:calc(var(--ah) - 24px)}#lapd .lhd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:16px 22px;background:#0a3d3e;color:#fff}#lapd .lhd h3{margin:0;font-size:16px;font-weight:900;flex:1}#lapd .lhd p{margin:2px 0 0;font-size:11px;opacity:.75;font-weight:600}#lapd .lbd{padding:20px 22px 26px}#lapd .lbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}#lapd .lbar label{font-size:10px;font-weight:800;text-transform:uppercase;color:#64748b;display:flex;flex-direction:column;gap:4px}#lapd .lbar select,#lapd .lbar input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;width:auto}#lapd .lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}#lapd .lk{border:1px solid var(--b);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;background:#fff}#lapd .lk span{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8}#lapd .lk b{font-size:24px;font-weight:900}#lapd .lk em{font-size:11px;color:#64748b;font-style:normal}#lapd h4{margin:22px 0 10px;font-size:13px;font-weight:900;color:#119c9f;text-transform:uppercase;letter-spacing:.05em}#lapd .l2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}#lapd .lc{position:relative;height:240px;border:1px solid var(--b);border-radius:14px;padding:10px}#lapd .lins{background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:14px 18px;font-size:12.5px;line-height:1.7}#lapd .lins li{margin:2px 0}#lapd .lx{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:900;cursor:pointer}`;document.head.appendChild(st);
+  dl=document.createElement('dialog');dl.id='lapd';document.body.appendChild(dl)}
+ dl.innerHTML=`<div class="lhd"><div style="flex:1"><h3><i class="fa-solid fa-chart-line"></i> Laporan Utilisasi ${esc(ALAT)}</h3><p>Manajemen peminjaman sarpras · USG portabel</p></div><button class="btn s" data-lap="xl" style="background:#059669">⬇ Excel</button><button class="btn s" data-lap="pdf" style="background:var(--o)">⬇ PDF</button><button class="lx" data-lap="x">✕ Tutup</button></div><div class="lbd" id="lapb"></div>`;
+ lapDraw();dl.showModal()}
+function lapDraw(){const b=document.getElementById('lapb');if(!b)return;LAP.ch.forEach(c=>{try{c.destroy()}catch(_){}});LAP.ch=[];
+ const d=LAP.d=lapCalc(),K=(l,v,s,c)=>`<div class="lk"><span>${l}</span><b style="color:${c||'var(--tx)'}">${v}</b><em>${s||''}</em></div>`,
+  uc=d.util<.25?'#ef4444':d.util<=.6?'#f59e0b':'#10b981',tot=d.inP.reduce((s,r)=>s+r.e-r.s,0);
+ b.innerHTML=`<div class="lbar"><label>Periode<select id="lap-pre">${LAPP.map(([k,l])=>`<option value="${k}"${LAP.pre===k?' selected':''}>${l}</option>`).join('')}</select></label>${LAP.pre==='custom'?`<label>Dari<input type="date" id="lap-d1" value="${LAP.d1||d.a}"></label><label>Sampai<input type="date" id="lap-d2" value="${LAP.d2||d.b}"></label>`:''}<div style="font-size:12px;color:#64748b;padding-bottom:8px">${tglI(d.a)} s/d ${tglI(d.b)}</div></div>
+ <div class="lg">${K('Utilisasi',lpc(d.util),lhn(d.busy)+' dari '+lhn(d.avail)+' jam',uc)}${K('Jumlah Peminjaman',d.n,d.lan?d.lan+' pinjam lanjutan':'')}${K('Waktu Terpakai',lhn(d.busy)+' jam','Menganggur '+lhn(d.idle)+' jam')}${K('Rata-rata Lama Pinjam',lh(d.avg),'Median '+lh(d.med))}${K('Pinjam Terlama',lh(d.max))}${K('Lewat '+SLA+' Jam',d.lewat,d.n?lpc(d.lewat/d.n)+' dari peminjaman':'',d.lewat?'#ef4444':'#10b981')}${K('Hari Terpakai',d.hA+' / '+d.hT,'hari dalam periode')}${K('Sedang Dipinjam',d.on.length,'saat ini',d.on.length?'#f59e0b':'#10b981')}</div>
+ <h4>Temuan &amp; Rekomendasi</h4><div class="lins"><ul style="margin:0;padding-left:18px">${d.ins.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div style="margin-top:8px;font-size:11px;color:#64748b">Utilisasi = waktu alat sedang dipinjam ÷ total waktu periode (24 jam/hari). Ambang penilaian: &lt;25% rendah, 25-60% sedang, &gt;60% tinggi.</div></div>
+ <h4>Tren ${d.per}</h4><div class="lc" style="height:280px"><canvas id="lc1"></canvas></div>
+ <div class="l2"><div><h4>Jam Pakai per Unit</h4><div class="lc"><canvas id="lc2"></canvas></div></div><div><h4>Jam Mulai Peminjaman</h4><div class="lc"><canvas id="lc3"></canvas></div></div><div><h4>Hari Peminjaman</h4><div class="lc"><canvas id="lc4"></canvas></div></div></div>
+ <h4>Utilisasi per Unit Peminjam</h4>${tbl(['No','Unit','Jumlah','Total Jam','Rata-rata','% Jam Pinjam','Terakhir Pinjam'],d.un.map((g,i)=>[i+1,esc(g.k),g.n,lhn(g.ms),lh(g.ms/g.n),tot?lpc(g.ms/tot):'-',fdt(g.last)]))}
+ <h4>Per Petugas Radiologi (serah terima)</h4>${tbl(['No','Petugas','Jumlah Serah Terima','Total Jam','Rata-rata'],d.pt.map((g,i)=>[i+1,esc(g.k),g.n,lhn(g.ms),lh(g.ms/g.n)]))}
+ <h4>10 Peminjam Terbanyak</h4>${tbl(['No','Peminjam (Unit)','Jumlah','Total Jam'],d.pm.slice().sort((p,q)=>q.n-p.n||q.ms-p.ms).slice(0,10).map((g,i)=>[i+1,esc(g.k),g.n,lhn(g.ms)]))}
+ <h4>Kondisi Alat saat Dipinjam</h4>${tbl(['Kondisi','Jumlah','%'],Object.entries(d.kd).sort((p,q)=>q[1]-p[1]).map(([k,v])=>[esc(k),v,lpc(v/d.n)]))}
+ <h4>Rekap per ${d.per==='Harian'?'Hari':'Bulan'}</h4>${tbl([d.per==='Harian'?'Tanggal':'Bulan','Peminjaman','Jam Terpakai','Utilisasi'],d.B.map(k=>[k.l,k.n,lhn(k.bz),k.u==null?'-':lpc(k.u)]))}
+ <h4>Rincian Transaksi (${d.n}${d.n>150?', 150 terbaru ditampilkan, selengkapnya di Excel/PDF':''})</h4>${tbl(['Tgl Pinjam','Peminjam','Unit','Petugas','Lama','Pengembalian','Kondisi','Lanjutan'],lapDet(d).slice(0,150).map(r=>r.map(esc)))}`;
+ if(!window.Chart)return;const C=(id,cfg)=>{const e=document.getElementById(id);if(e)LAP.ch.push(new Chart(e,cfg))},T='#119c9f',O='#f58320',op={responsive:true,maintainAspectRatio:false};
+ C('lc1',{data:{labels:d.B.map(k=>k.l),datasets:[{type:'bar',label:'Jam terpakai',data:d.B.map(k=>+(k.bz/36e5).toFixed(2)),backgroundColor:T,borderRadius:4,yAxisID:'y'},{type:'line',label:'Utilisasi (%)',data:d.B.map(k=>k.u==null?null:+(k.u*100).toFixed(1)),borderColor:O,backgroundColor:O,tension:.3,yAxisID:'y1'}]},options:{...op,scales:{y:{beginAtZero:true,title:{display:true,text:'Jam'}},y1:{position:'right',beginAtZero:true,max:100,grid:{drawOnChartArea:false},title:{display:true,text:'%'}}}}});
+ const top=d.un.slice(0,6),rest=d.un.slice(6).reduce((s,g)=>s+g.ms,0),lb=top.map(g=>g.k),dt=top.map(g=>+(g.ms/36e5).toFixed(1));if(rest>0){lb.push('Lainnya');dt.push(+(rest/36e5).toFixed(1))}
+ C('lc2',{type:'doughnut',data:{labels:lb,datasets:[{data:dt,backgroundColor:['#119c9f','#f58320','#6366f1','#10b981','#ec4899','#f59e0b','#94a3b8'],borderWidth:2,borderColor:'#fff'}]},options:{...op,plugins:{legend:{position:'right'}}}});
+ C('lc3',{type:'bar',data:{labels:d.H.map((_,i)=>String(i).padStart(2,'0')),datasets:[{label:'Jumlah pinjam',data:d.H,backgroundColor:O,borderRadius:3}]},options:{...op,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+ const wo=[1,2,3,4,5,6,0];C('lc4',{type:'bar',data:{labels:wo.map(i=>LHR[i]),datasets:[{label:'Jumlah pinjam',data:wo.map(i=>d.Wd[i]),backgroundColor:T,borderRadius:4}]},options:{...op,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}})}
+function lapXl(){if(!window.XLSX)return alert('Library Excel belum termuat, periksa koneksi internet');const d=LAP.d;if(!d)return;const tot=d.inP.reduce((s,r)=>s+r.e-r.s,0),wb=XLSX.utils.book_new(),ad=(n,rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=(w||[]).map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,n)};
+ ad('Ringkasan',[['LAPORAN UTILISASI '+ALAT],[],['Indikator','Nilai'],...d.sum,[],['Temuan & Rekomendasi'],...d.ins.map(t=>[t])],[40,60]);
+ ad('Per Unit',[['No','Unit','Jumlah','Total Jam','Rata-rata (jam)','% Jam Pinjam','Terakhir Pinjam'],...d.un.map((g,i)=>[i+1,g.k,g.n,+(g.ms/36e5).toFixed(2),+(g.ms/g.n/36e5).toFixed(2),tot?+(g.ms/tot*100).toFixed(1):0,fdt(g.last)])],[5,28,9,11,14,13,18]);
+ ad('Per Petugas',[['No','Petugas','Jumlah Serah Terima','Total Jam','Rata-rata (jam)'],...d.pt.map((g,i)=>[i+1,g.k,g.n,+(g.ms/36e5).toFixed(2),+(g.ms/g.n/36e5).toFixed(2)])],[5,34,20,11,14]);
+ ad('Per '+(d.per==='Harian'?'Hari':'Bulan'),[[d.per==='Harian'?'Tanggal':'Bulan','Peminjaman','Jam Terpakai','Jam Tersedia','Utilisasi (%)'],...d.B.map(k=>[k.l,k.n,+(k.bz/36e5).toFixed(2),+(k.av/36e5).toFixed(2),k.u==null?'':+(k.u*100).toFixed(1)])],[12,12,14,14,13]);
+ ad('Pola Waktu',[['Jam Mulai','Jumlah'],...d.H.map((v,i)=>[String(i).padStart(2,'0')+':00',v]),[],['Hari','Jumlah'],...[1,2,3,4,5,6,0].map(i=>[LHR[i],d.Wd[i]])],[14,10]);
+ ad('Rincian',[['Tgl Pinjam','Peminjam','Unit','Petugas','Lama','Pengembalian','Kondisi','Lanjutan'],...lapDet(d)],[18,28,20,28,14,18,18,10]);
+ XLSX.writeFile(wb,`Laporan_Utilisasi_USG_${d.a}_${d.b}.xlsx`)}
+function lapPdf(){if(!pdfOk())return;const d=LAP.d;if(!d)return;const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,T=hx(PDFC.c3),tot=d.inP.reduce((s,r)=>s+r.e-r.s,0);
+ pdfKop(doc,W,M,'LAPORAN UTILISASI USG PORTABEL',ALAT+'  |  Periode '+tglI(d.a)+' s/d '+tglI(d.b));let y=36;
+ const nb=h=>{if(y+h>H-18){doc.addPage();y=18}};
+ const hd=t=>{nb(24);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(T[0],T[1],T[2]);doc.text(pdfSx(t),M,y);y+=3};
+ const tb=(h,b,o)=>{doc.autoTable({startY:y,head:[h],body:b.map(r=>r.map(c=>pdfSx(c))),styles:{fontSize:8,cellPadding:1.6,textColor:[30,41,59]},headStyles:{fillColor:T,textColor:255},margin:{left:M,right:M},...(o||{})});y=doc.lastAutoTable.finalY+7};
+ hd('A. Ringkasan');tb(['Indikator','Nilai'],d.sum,{columnStyles:{0:{cellWidth:80}}});
+ hd('B. Temuan dan Rekomendasi');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,41,59);y+=2;
+ d.ins.forEach(t=>{const L=doc.splitTextToSize('- '+pdfSx(t),W-2*M);nb(L.length*4.6+2);doc.text(L,M,y+3);y+=L.length*4.6+1.5});
+ doc.setFontSize(7.5);doc.setTextColor(100,116,139);const nt=doc.splitTextToSize('Utilisasi = waktu alat sedang dipinjam / total waktu periode (24 jam per hari). Ambang: <25% rendah, 25-60% sedang, >60% tinggi.',W-2*M);doc.text(nt,M,y+3);y+=nt.length*3.6+8;
+ const im=(i,x,w)=>{const c=LAP.ch[i]&&LAP.ch[i].canvas;if(!c||!c.width)return 0;const h=Math.min(75,w*c.height/c.width);doc.addImage(c.toDataURL('image/png'),'PNG',x,y,w,h);return h};
+ if(LAP.ch.length>=4){hd('C. Grafik');y+=1;nb(80);let h=im(0,M,W-2*M);y+=h+5;nb(60);const w=(W-2*M-6)/2,h2=im(2,M,w);im(3,M+w+6,w);y+=Math.max(h2,40)+8}
+ hd('D. Utilisasi per Unit Peminjam');tb(['No','Unit','Jumlah','Total Jam','Rata-rata','% Jam','Terakhir Pinjam'],d.un.map((g,i)=>[i+1,g.k,g.n,lhn(g.ms),lh(g.ms/g.n),tot?lpc(g.ms/tot):'-',fdt(g.last)]));
+ hd('E. Per Petugas Radiologi (serah terima)');tb(['No','Petugas','Jumlah','Total Jam','Rata-rata'],d.pt.map((g,i)=>[i+1,g.k,g.n,lhn(g.ms),lh(g.ms/g.n)]));
+ hd('F. Kondisi Alat saat Dipinjam');tb(['Kondisi','Jumlah','%'],Object.entries(d.kd).map(([k,v])=>[k,v,lpc(v/d.n)]));
+ hd('G. Rekap per '+(d.per==='Harian'?'Hari':'Bulan'));tb([d.per==='Harian'?'Tanggal':'Bulan','Peminjaman','Jam Terpakai','Utilisasi'],d.B.map(k=>[k.l,k.n,lhn(k.bz),k.u==null?'-':lpc(k.u)]));
+ hd('H. Rincian Transaksi');tb(['Tgl Pinjam','Peminjam','Unit','Petugas','Lama','Kembali','Kondisi'],lapDet(d).slice(0,300).map(r=>r.slice(0,7)),{styles:{fontSize:7,cellPadding:1.3,textColor:[30,41,59]}});
+ nb(40);const w3=(W-2*M)/3;[['Dibuat oleh',U.nama],[PDFC.kJab,PDFC.kNama],[PDFC.hJab,PDFC.hNama]].forEach((s,i)=>{const x=M+i*w3;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,41,59);doc.text(pdfSx(s[0]),x,y);doc.line(x,y+24,x+w3-10,y+24);doc.text(pdfSx(s[1]),x,y+29)});
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(120);doc.text(pdfSx(PDFC.foot),M,H-8);doc.text('Hal '+i+'/'+n,W-M,H-8,{align:'right'})}
+ doc.save(`Laporan_Utilisasi_USG_${d.a}_${d.b}.pdf`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lap]');if(!b)return;const k=b.dataset.lap;if(k==='open')lapOpen();else if(k==='x')document.getElementById('lapd').close();else if(k==='xl')lapXl();else if(k==='pdf')lapPdf()});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='lap-pre'){LAP.pre=e.target.value;if(LAP.pre==='custom'){LAP.d1=LAP.d1||addd(-29);LAP.d2=LAP.d2||today()}lapDraw()}else if(i==='lap-d1'||i==='lap-d2'){LAP[i==='lap-d1'?'d1':'d2']=e.target.value;lapDraw()}});
 </script></body></html>
