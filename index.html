@@ -1728,11 +1728,18 @@ document.addEventListener('change',e=>{const t=e.target;if(t.name==='kondisi'&&t
 // ===== BEL WORKLIST =====
 // Tombol Bel menulis sinyal ke node "bel"; SEMUA window yang sedang login mendengarkan node ini,
 // lalu memutar suara + menampilkan pop-up "Silahkan Cek Antrian Worklist" (tutup otomatis 5 detik)
-let belReady=false,belTm=0;
-function belUnlock(){const a=$('#bsnd');a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});
+let belReady=false,belTm=0,belSW=null,belFt=0;
+// Notifikasi sistem (muncul walau tab/jendela lain sedang aktif) — butuh izin browser; berjalan tanpa file tambahan di komputer (Chrome/Edge/Firefox)
+function belNotif(d){if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const ic=(document.querySelector('link[rel=icon]')||{}).href,tt='🔔 Bantu.IN - Bel Worklist',o={body:'Silahkan Cek Antrian Worklist'+(d&&d.oleh?' (dari '+d.oleh+')':''),tag:'bel-worklist',renotify:true,icon:ic,badge:ic,vibrate:[200,100,200]};
+  const fb=()=>{try{const n=new Notification(tt,o);n.onclick=()=>{window.focus();n.close()}}catch(_){}};
+  if(belSW&&belSW.showNotification)belSW.showNotification(tt,o).catch(fb);else fb()}
+function belFlash(){clearInterval(belFt);const t0=document.title;let k=0;
+  belFt=setInterval(()=>{if(!document.hidden&&document.hasFocus()){clearInterval(belFt);document.title=t0;return}document.title=(k++%2)?t0:'🔔 CEK ANTRIAN WORKLIST!'},800)}
+function belUnlock(){if('Notification' in window&&Notification.permission==='default')try{Notification.requestPermission()}catch(_){}const a=$('#bsnd');a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});
   ['click','keydown','touchstart'].forEach(t=>document.removeEventListener(t,belUnlock,true))}
 ['click','keydown','touchstart'].forEach(t=>document.addEventListener(t,belUnlock,true));
-function belShow(d){const a=$('#bsnd'),p=$('#bp');
+function belShow(d){const a=$('#bsnd'),p=$('#bp');if(document.hidden||!document.hasFocus()){belNotif(d);belFlash()}
   try{a.currentTime=0;a.play().catch(()=>{})}catch(_){}
   $('#bpo').textContent=d&&d.oleh?'Dibunyikan oleh '+d.oleh:'';
   const bar=p.querySelector('.bpb i');bar.style.animation='none';bar.offsetWidth;bar.style.animation='';
@@ -1740,6 +1747,7 @@ function belShow(d){const a=$('#bsnd'),p=$('#bp');
   try{p.showPopover()}catch(_){p.style.cssText='display:block;position:fixed;inset:0;z-index:99999'}
   clearTimeout(belTm);belTm=setTimeout(()=>{try{p.hidePopover()}catch(_){p.style.display='none'}},5000)}
 $('#bell').onclick=async()=>{const b=$('#bell');if(b.disabled||!U)return;
+  if('Notification' in window&&Notification.permission==='denied'&&!window.belWarn){window.belWarn=1;toast('Notifikasi browser diblokir. Klik ikon gembok di address bar → Notifikasi → Izinkan.',0,1)}
   b.disabled=true;setTimeout(()=>b.disabled=false,3500);
   try{await db.ref('bel').set({ts:Date.now(),uid:auth.currentUser.uid,oleh:U.nama})}
   catch(e){b.disabled=false;toast('Bel gagal dibunyikan. Periksa Rules Firebase node "bel".',1)}};
