@@ -701,7 +701,7 @@ operan:{f(){const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me=PE
   <label>Catatan / kendala<textarea name="catatan" rows="3" maxlength="500"></textarea></label>
   <div id="opj" style="grid-column:1/-1">${opv()}</div>
   <button class="btn">Simpan Operan</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Setelah disimpan, PDF operan dinas otomatis diunduh dan siap dicetak.</p>`},
- l:()=>`<h3>Riwayat Operan</h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,(canE(x)?`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`:'-')]))+more('operan',S.operan.length)},
+ l:()=>!OPH?`<button class="btn s" data-op="rh"><i class="fa-solid fa-clock-rotate-left"></i> Tampilkan Riwayat Operan</button>`:`<h3>Riwayat Operan <button class="btn s" data-op="rh" style="margin-left:8px">Tutup Riwayat</button></h3>`+tbl(['Waktu','Shift','PJ','Ke','Jadwal','Catatan','Cetak','Aksi'],S.operan.slice(0,LM.operan).map(x=>[fdt(x.ts),esc(x.shift),esc(x.pj),esc(x.ke),esc(x.jadwal),esc(x.catatan||'-'),`<button class="btn s" data-a="pdfo" data-id="${x.id}">PDF</button>`,(canE(x)?`<button class="btn s" data-a="edg" data-n="operan" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="operan" data-id="${x.id}">Hapus</button>`:'-')]))+more('operan',S.operan.length)},
 // --- ADMIN: tambah pengguna ---
 usr:{f:()=>`<h3>Tambah Pengguna</h3><form data-f="usr" class="g">
  <label>Nama<input name="nama" required maxlength="60"></label><label>Email<input type="email" name="email" required maxlength="80"></label>
@@ -2917,7 +2917,7 @@ function lapPdf(){if(!pdfOk())return;const d=LAP.d;if(!d)return;const doc=new wi
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lap]');if(!b)return;const k=b.dataset.lap;if(k==='open')lapOpen();else if(k==='x')document.getElementById('lapd').close();else if(k==='xl')lapXl();else if(k==='pdf')lapPdf()});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='lap-pre'){LAP.pre=e.target.value;if(LAP.pre==='custom'){LAP.d1=LAP.d1||addd(-29);LAP.d2=LAP.d2||today()}lapDraw()}else if(i==='lap-d1'||i==='lap-d2'){LAP[i==='lap-d1'?'d1':'d2']=e.target.value;lapDraw()}});
 // ===== INTIP OPERAN DINAS TERAKHIR — tombol di pojok kanan atas halaman Operan Dinas (tampilan window, bukan PDF) =====
-const OPV={i:0};
+const OPV={i:0};let OPH=false; // OPH: riwayat operan tertutup secara bawaan
 function opParse(raw){raw=String(raw||'');const m=raw.match(/^(Hari ini .*?total \d+ pasien)\.\s*(.*)$/),jr=[];
  if(m)m[2].split(' | ').forEach(sg=>{const g=sg.match(/^(\S+ \d\d\/\d\d) \((\d+)\): (.*)$/);if(!g)return;g[3].split('; ').forEach(it=>{const k=it.match(/^(\d{1,2}[:.]\d{2}) (.*)$/);jr.push([g[1],k?k[1]:'-',k?k[2]:it])})});
  return{ring:m?m[1]+'.':'',rows:jr,cut:/\.\.\.$|…$/.test(raw),raw}}
@@ -2946,5 +2946,5 @@ function opDraw(){const dl=document.getElementById('opd');if(!dl)return;const L=
  <div class="oq"><div><b style="color:${c1}">Yang menyerahkan,</b>${q1?`<img src="${q1}" alt="QR">`:'<div style="height:96px"></div>'}<div class="ln"></div><b>${esc(x.pj)}</b><div style="font-size:11px;color:#64748b">Penanggung Jawab Shift ${esc(x.shift)}</div></div><div><b style="color:${c1}">Yang menerima,</b>${q2?`<img src="${q2}" alt="QR">`:'<div style="height:96px"></div>'}<div class="ln"></div><b>${esc(x.ke)}</b><div style="font-size:11px;color:#64748b">Penerima Shift Berikutnya</div></div></div>
  <div style="margin-top:18px;padding-top:8px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8"><span>Dibuat otomatis oleh Bantu.IN. Simpan sebagai bukti serah terima operan dinas.</span><span>${no}</span></div>
  </div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b)return;const k=b.dataset.op;if(k==='open')opIntip();else if(k==='x')document.getElementById('opd').close();else if(k==='nx'){OPV.i=Math.min(S.operan.length-1,OPV.i+1);opDraw()}else if(k==='pv'){OPV.i=Math.max(0,OPV.i-1);opDraw()}else if(k==='pdf'){const x=S.operan[OPV.i];if(x)pdfOperan(x)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-op]');if(!b)return;const k=b.dataset.op;if(k==='open')opIntip();else if(k==='x')document.getElementById('opd').close();else if(k==='nx'){OPV.i=Math.min(S.operan.length-1,OPV.i+1);opDraw()}else if(k==='pv'){OPV.i=Math.max(0,OPV.i-1);opDraw()}else if(k==='pdf'){const x=S.operan[OPV.i];if(x)pdfOperan(x)}else if(k==='rh'){OPH=!OPH;list()}});
 </script></body></html>
