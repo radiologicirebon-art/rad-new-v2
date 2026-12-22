@@ -683,13 +683,13 @@ pinjam:{f:()=>{const nu=String(U.nama||'').trim().toLowerCase().split(',')[0],me
   <label>Petugas Radiologi<select name="petugas" data-pet="n" required><option value=""${me?'':' selected'} disabled>Pilih petugas radiologi (gulir)...</option>${PET.map(([k,n])=>`<option${me&&me[0]===k?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
   <label>Kondisi saat dipinjam<select name="kondisi"><option selected>Baik</option><option>Baik dengan catatan</option><option>Kurang baik</option><option>Rusak</option></select></label>
   <label>Keterangan<input name="ket" maxlength="100" placeholder="Isi keterangan (wajib bila kondisi tidak Baik)"></label>
-  <button class="btn">Simpan Peminjaman</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-file-pdf"></i> Setelah disimpan, bukti serah terima (PDF A5) otomatis diunduh dan siap dicetak.</p>`},
+  <button class="btn">Simpan Peminjaman</button></form><p class="m" style="margin:10px 0 0;font-size:12px"><i class="fa-solid fa-print"></i> Setelah disimpan, dialog cetak label serah terima (70 × 40 mm) otomatis terbuka.</p>`},
  l:()=>posAlat()+odl()+fbar('pinjam','Riwayat Peminjaman')+tbl(['Tgl Pinjam','Peminjam','NIK','Unit','Petugas','Status','Pengembalian','Bukti','Aksi'],FD.pinjam().slice(0,LM.pinjam).map(x=>{
    const ov=x.status==='Dipinjam'&&Date.now()-x.ts>SLA*36e5,ln=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
    return [fdt(x.ts),esc(x.peminjam)+(x.lanjutDari?' <span class="bd pr">Lanjutan</span>':''),esc(x.nik),esc(x.unit)+(x.kondisi?`<br><span class="m">Kondisi: ${esc(x.kondisi)}${x.ket?' · '+esc(x.ket):''}</span>`:''),esc(x.petugas),
    x.status==='Dipinjam'?bd((ov?'⚠ ':'')+'Dipinjam '+dur(x.ts)+(ov?' · lewat '+SLA+' jam':''),ov?'bad':'wt'):bd(x.status,'ok'),
    x.status==='Dipinjam'?`<button class="btn s" data-a="kembali" data-id="${x.id}">Kembalikan</button>`:x.lanjutKe?`<b style="color:var(--o)">Dilanjutkan →</b> ${ln?esc(ln.unit)+' · '+esc(ln.peminjam)+' ('+esc(ln.nik)+')':'peminjam lanjutan'}<br><span class="m">${fdt(x.tglKembali)}</span>`:`${esc(x.pengembali)} (${esc(x.nikP)}) → ${esc(x.penerima)}<br><span class="m">${fdt(x.tglKembali)}</span>`,
-   `<button class="btn s" data-a="pdfp" data-id="${x.id}">PDF</button>`,
+   `<button class="btn s" data-a="pdfp" data-id="${x.id}">Label</button>`,
    `<button class="btn s" data-a="edg" data-n="pinjam" data-id="${x.id}">Edit</button> <button class="btn s" style="background:var(--bad)" data-a="delg" data-n="pinjam" data-id="${x.id}">Hapus</button>`+(x.lanjutDari||x.lanjutKe?` <button class="btn s" style="background:#6366f1" data-a="rantai" data-id="${x.id}">Rantai</button>`:'')+(x.status==='Dipinjam'?` <button class="btn s" style="background:var(--o)" data-a="lanjut" data-id="${x.id}">Lanjut</button>`:'')]}))+more('pinjam',FD.pinjam().length)},
 
 // --- OPERAN DINAS: serah terima antar shift ---
@@ -747,7 +747,7 @@ async pinjam(d){const nama=String(d.peminjam||'').trim(),nik=String(d.nik||'').t
   if(kon!=='Baik'&&!ket)throw Error('Isi keterangan kondisi alat');
   const x={alat:ALAT,peminjam:nama,nik,unit,petugas:pet,kondisi:kon,ket,status:'Dipinjam',...base()};
   await db.ref('pinjam').push(x);
-  try{pdfBukti(x)}catch(e){toast('Tersimpan, tetapi PDF gagal dibuat: '+e.message,1)}},
+  try{pdfBukti(x)}catch(e){toast('Tersimpan, tetapi label gagal dicetak: '+e.message,1)}},
 // SIMPAN PENGEMBALIAN sarpras
 async kembali(d){await db.ref('pinjam/'+d.id).update({status:'Dikembalikan',penerima:d.penerima,pengembali:d.pengembali,nikP:d.nikP,tglKembali:Date.now()});const x=S.pinjam.find(i=>i.id===d.id);audit('ubah','pinjam',d.id,descr('pinjam',x)+' | status: Dipinjam → Dikembalikan',strip(x));dlg.close()},
 // SIMPAN OPERAN DINAS (jadwal 7 hari ke depan ikut dirangkum otomatis)
@@ -840,9 +840,9 @@ const LBCSS=`@page{size:70mm 40mm;margin:0}*{box-sizing:border-box}html,body{mar
 .li{min-width:0;flex:1}.ln{font-size:1.1em;font-weight:800;line-height:1.15;overflow-wrap:anywhere}.lj{font-size:.8em;color:#475569;line-height:1.2;margin-top:.15em}
 .lr{display:flex;gap:1.2em}.lk{margin-top:.4em;font-size:.9em;line-height:1.15}.lk i{display:block;font-style:normal;font-size:.68em;font-weight:700;color:#f58320;text-transform:uppercase;letter-spacing:.04em}.lk b{font-weight:700}
 .lf{text-align:center;font-size:.68em;color:#64748b;padding:0 .8em .45em;line-height:1.1}`;
-function lblPrint(cells,sz){const doc=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Label Sertifikat Kalibrasi</title><style>${LBCSS}</style></head><body>${cells}</body></html>`,
- fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
- fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Gagal membuka dialog cetak',1)}setTimeout(()=>fr.remove(),120000)};fr.srcdoc=doc;document.body.appendChild(fr)}
+function lblPrint(cells,sz,judul='Label Sertifikat Kalibrasi'){const doc=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${judul}</title><style>${LBCSS}</style></head><body>${cells}</body></html>`,
+ fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:70mm;height:40mm;border:0';
+ fr.onload=()=>{try{fr.contentDocument.querySelectorAll('.spl').forEach(e=>{for(let f=6;f>4&&e.scrollHeight>e.clientHeight;f-=.2)e.style.fontSize=f+'pt'});fr.contentWindow.focus();fr.contentWindow.print()}catch(e){toast('Gagal membuka dialog cetak',1)}setTimeout(()=>fr.remove(),120000)};fr.srcdoc=doc;document.body.appendChild(fr)}
 // Pop-up pilih alat & jumlah salinan lalu cetak; ukuran label 70 x 40 mm, 1 label = 1 halaman. pre = daftar id yang dicentang (kosong = semua alat bertautan di tab aktif)
 async function invLbl(pre){const it=lblItems();if(!it.length){toast('Data inventaris belum dimuat',1);return}
  if(typeof QRCode==='undefined'){toast('Library QR belum termuat — periksa koneksi internet',1);return}
@@ -1609,60 +1609,25 @@ function pdfOperan(x){
   d.text('Dibuat otomatis oleh Bantu.IN. Simpan sebagai bukti serah terima operan dinas.',M,H-8);d.text(no+' | Hal. '+i+'/'+N,W-M,H-8,{align:'right'})}
  d.save('operan-dinas-'+String(x.tanggal||today())+'-'+String(x.shift||'').toLowerCase()+'-'+p2(zt.getHours())+p2(zt.getMinutes())+'.pdf')}
 
-// ===== BUKTI SERAH TERIMA SARPRAS (PDF A5, barcode Code128 dari nama peminjam) =====
+// ===== BUKTI SERAH TERIMA SARPRAS (label 70 x 40 mm, sama dengan label inventaris) =====
 const C128='11011001100,11001101100,11001100110,10010011000,10010001100,10001001100,10011001000,10011000100,10001100100,11001001000,11001000100,11000100100,10110011100,10011011100,10011001110,10111001100,10011101100,10011100110,11001110010,11001011100,11001001110,11011100100,11001110100,11101101110,11101001100,11100101100,11100100110,11101100100,11100110100,11100110010,11011011000,11011000110,11000110110,10100011000,10001011000,10001000110,10110001000,10001101000,10001100010,11010001000,11000101000,11000100010,10110111000,10110001110,10001101110,10111011000,10111000110,10001110110,11101110110,11010001110,11000101110,11011101000,11011100010,11011101110,11101011000,11101000110,11100010110,11101101000,11101100010,11100011010,11101111010,11001000010,11110001010,10100110000,10100001100,10010110000,10010000110,10000101100,10000100110,10110010000,10110000100,10011010000,10011000010,10000110100,10000110010,11000010010,11001010000,11110111010,11000010100,10001111010,10100111100,10010111100,10010011110,10111100100,10011110100,10011110010,11110100100,11110010100,11110010010,11011011110,11011110110,11110110110,10101111000,10100011110,10001011110,10111101000,10111100010,11110101000,11110100010,10111011110,10111101110,11101011110,11110101110,11010000100,11010010000,11010011100,1100011101011'.split(',');
 function c128(t){const v=[104];[...t].forEach(c=>v.push(c.charCodeAt(0)-32));let sm=104;for(let i=1;i<v.length;i++)sm+=v[i]*i;v.push(sm%103,106);return v.map(i=>C128[i]).join('')}
+const SPLCSS=`.spl{width:70mm;height:39.8mm;overflow:hidden;background:#fff;color:#000;padding:1.6mm 2mm 1.2mm;font-size:6pt;line-height:1.18}
+.spl .kp{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm}.spl .kp b{display:block;font-size:1.6em;line-height:1.1}.spl .kp i{display:block;font-style:normal;font-weight:700;font-size:.85em;letter-spacing:.18em}.spl .kp small{display:block;font-size:.8em;font-weight:700}
+.spl .no{text-align:right;white-space:nowrap}.spl .no b{font-size:1.1em}
+.spl table{width:100%;border-collapse:collapse;margin-top:.8mm}.spl td{border:.2mm solid #000;padding:.15mm .8mm;vertical-align:top;overflow-wrap:anywhere}.spl td:first-child{width:21mm}
+.spl ul{margin:0;padding:.4mm .8mm .4mm 3.6mm;border:.2mm solid #000;border-top:0}`;
 function pdfBukti(x){
- if(!(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable))return toast('Library PDF belum termuat, periksa koneksi internet',1);
- const sp=t=>String(t==null?'':t).replace(/[–—]/g,'-').replace(/[^\x00-\xFF]/g,''),p2=n=>String(n).padStart(2,'0');
- const hm=t=>{const z=new Date(t);return p2(z.getHours())+'.'+p2(z.getMinutes())+' WIB'},tg=t=>new Date(t).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const lim=x.ts+4*36e5,same=new Date(lim).toDateString()===new Date(x.ts).toDateString(),zt=new Date(x.ts);
- const tP=tg(x.ts)+', pukul '+hm(x.ts),tB=(same?'':tg(lim)+', ')+'pukul '+hm(lim),alat=x.alat||ALAT;
- const no='SPR-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes());
- const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a5'}),W=148,M=12,TEAL=hx(PDFC.c3),DK=hx(PDFC.c1),OR=hx(PDFC.c2);
- // kop surat (putih, teks hitam sesuai format cetak baru)
- d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(16);d.text(pdfSx(PDFC.rs),M,12);
- d.setFontSize(8.5);d.text(pdfSx(PDFC.unit.toUpperCase()),M,18,{charSpace:1.15});
- d.setFontSize(7);d.text('Cirebon, Jawa Barat',M,22.5);
- d.setFontSize(6.5);d.text('NOMOR DOKUMEN',W-M,10,{align:'right'});d.setFontSize(10);d.text(no,W-M,16,{align:'right'});
- // judul
- d.setTextColor(...DK);d.setFont('helvetica','bold');d.setFontSize(13);d.text('BUKTI SERAH TERIMA SARPRAS',W/2,37,{align:'center'});
- d.setDrawColor(...OR);d.setLineWidth(.8);d.line(W/2-12,39.5,W/2+12,39.5);
- d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(100,116,139);d.text(sp('Alat '+alat),W/2,44.5,{align:'center'});
- // tabel data
- const pv=x.lanjutDari&&S.pinjam.find(i=>i.id===x.lanjutDari),nx=x.lanjutKe&&S.pinjam.find(i=>i.id===x.lanjutKe);
- const rows=[['Alat',alat],['Tanggal pinjam',tP],['Peminjam',x.peminjam],['NIK',String(x.nik)],['Asal Unit',x.unit],['Kondisi saat dipinjam',x.kondisi||'Baik'],['Keterangan',x.ket||'-'],['Status',x.status],['Diverifikasi Oleh\nPetugas Radiologi',x.petugas]];
- if(x.tglKembali)rows.splice(8,0,['Tanggal kembali',tg(x.tglKembali)+', pukul '+hm(x.tglKembali)],['Pengembali',x.pengembali+' (NIK '+x.nikP+')'],['Penerima',x.penerima]);
- if(pv)rows.splice(8,0,['Pinjam lanjutan dari',pv.peminjam+' ('+pv.unit+')']);if(nx)rows.splice(8,0,['Dilanjutkan ke',nx.peminjam+' ('+nx.unit+')']);
- d.autoTable({startY:49,body:rows.map(r=>r.map(sp)),theme:'grid',margin:{left:M,right:M},
-  styles:{fontSize:rows.length>10?8.2:8.8,cellPadding:rows.length>10?1.15:1.45,textColor:[30,41,59],lineColor:[203,213,225],lineWidth:.25,valign:'middle'},
-  columnStyles:{0:{cellWidth:40,fontStyle:'bold',fillColor:[232,244,244],textColor:DK}},
-  didParseCell:h=>{if(h.section!=='body'||h.column.index!==1)return;const k=h.row.raw[0];
-   if(k==='Peminjam'){h.cell.styles.fontStyle='bold'}
-   if(k==='Status'){h.cell.styles.fontStyle='bold';h.cell.styles.textColor=x.status==='Dipinjam'?[196,100,15]:[5,150,105]}}});
- let y=d.lastAutoTable.finalY+5;
- if(y>150){d.addPage();y=16}
- // catatan
- d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(...DK);d.text('Catatan:',M,y);y+=4.6;
- d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(51,65,85);d.setLineHeightFactor(1.4);
- const cat=sp('Peminjaman '+alat+' pada tanggal/pukul '+tP+', dengan batas waktu peminjaman maksimal 4 jam hingga '+tB+'. Apabila diperlukan peminjaman lanjutan, pihak Instalasi Radiologi wajib diinformasikan untuk pencetakan bukti serah terima berikutnya. Sebagai bentuk tanggung jawab bersama, alat wajib dibersihkan setelah digunakan.');
- const ln=d.splitTextToSize(cat,W-2*M);d.text(ln,M,y,{maxWidth:W-2*M,align:'justify'});y+=ln.length*4+4;
- d.setFontSize(8.6);d.setTextColor(30,41,59);d.text('Cirebon, '+sp(tP),M,y);y+=5;
- // tanda tangan: QR Code peminjam & petugas
- if(y>155){d.addPage();y=16}
- const nm=String(x.peminjam).trim(),qs=18,SX=W-M-38,by=y+4.8,ly=by+18.4;
- const qrP=lblQR('BANTU.IN|'+no+'|PEMINJAM|'+nm+'|NIK '+x.nik),qrT=lblQR('BANTU.IN|'+no+'|PETUGAS RADIOLOGI|'+String(x.petugas||'').trim());
- d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(...DK);d.text('Peminjam,',M,y+3);d.text('Petugas Radiologi,',SX,y+3);
- if(qrP)d.addImage(qrP,'PNG',M,by,qs,qs);
- if(qrT)d.addImage(qrT,'PNG',SX+1.4,ly-qs-.4,qs,qs);
- d.setDrawColor(100,116,139);d.setLineWidth(.3);d.line(SX,ly,W-M,ly);
- d.setFont('helvetica','bold');d.setFontSize(8);d.setTextColor(0);d.text(d.splitTextToSize(sp(x.petugas),38),SX,ly+5);
- d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(30,41,59);
- d.text(sp('Nama : '+nm),M,ly+6);d.text('NIK     : '+sp(x.nik),M,ly+13.2);
- // footer
- const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);d.setDrawColor(203,213,225);d.setLineWidth(.2);d.line(M,201,W-M,201);d.setFont('helvetica','normal');d.setFontSize(6.5);d.setTextColor(148,163,184);
-  d.text('Dibuat otomatis oleh Bantu.IN. Simpan sebagai bukti serah terima.',M,205);d.text(no+' | Hal. '+i+'/'+N,W-M,205,{align:'right'})}
- d.save('bukti-serah-terima-'+String(x.peminjam).trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)+'-'+zt.getFullYear()+p2(zt.getMonth()+1)+p2(zt.getDate())+'-'+p2(zt.getHours())+p2(zt.getMinutes())+'.pdf')}
+ if(typeof x.ts!=='number')x={...x,ts:Date.now()};
+ const p2=n=>String(n).padStart(2,'0'),z=new Date(x.ts),l=new Date(x.ts+4*36e5),
+  tg=t=>t.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),jm=t=>p2(t.getHours())+'.'+p2(t.getMinutes()),
+  alat=x.alat||ALAT,sama=l.toDateString()===z.toDateString(),
+  no='SPR-'+z.getFullYear()+p2(z.getMonth()+1)+p2(z.getDate())+'-'+p2(z.getHours())+p2(z.getMinutes()),
+  batas=tg(z)+', pukul '+jm(z)+'–'+(sama?'':tg(l)+' pukul ')+jm(l)+' WIB (maksimal 4 jam)',
+  tr=(k,v)=>`<tr><td>${k}</td><td>: ${esc(v)}</td></tr>`;
+ lblPrint(`<style>${SPLCSS}</style><div class="spl"><div class="kp"><div><b>${esc(PDFC.rs)}</b><i>${esc(PDFC.unit.toUpperCase())}</i><small>Cirebon, Jawa Barat</small></div><div class="no">NOMOR DOKUMEN<br><b>${no}</b></div></div>
+<table>${tr('Alat',alat===ALAT?alat+' Probe Convex':alat)}${tr('Tanggal Pinjam',tg(z)+', '+jm(z)+' WIB')}${tr('Nama Peminjam',x.peminjam)}${tr('NIK Peminjam',x.nik)}</table>
+<ul><li>Peminjaman ${esc(alat)}: ${batas}.</li><li>Perpanjangan wajib diinformasikan ke Instalasi Radiologi untuk penerbitan bukti serah terima baru.</li><li>Alat wajib dibersihkan setelah digunakan.</li></ul></div>`,'lb','Bukti Serah Terima '+no)}
 // ED: daftar kolom untuk pop-up edit (Suhu, QA/QC, Peminjaman, Operan Dinas)
 const ED={suhu:{t:'Edit Suhu & Kelembaban',f:[['suhu','Suhu (°C)','number'],['kelembaban','Kelembaban (%)','number']]},
 qc:{t:'Edit QA/QC',f:[['hasil','Hasil','select',['Lulus','Perlu Tindak Lanjut']],['catatan','Catatan','text']]},
