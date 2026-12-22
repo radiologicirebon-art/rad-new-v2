@@ -7,7 +7,7 @@ PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar
  3. <script>        = logika aplikasi:
       - Konfigurasi Firebase & fungsi bantu
       - Menu (NAV) & data master ruangan
-      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Ukurin.COBB (cari "Ukurin.COBB"), Suhu, QA/QC, Peminjaman, Operan Dinas
+      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Ukurin.COBB (cari "Ukurin.COBB"), Ukurin.CTR, Ukurin.PDF, Suhu, QA/QC, Peminjaman, Operan Dinas
       - Simpan data (SAVE), render, aksi tombol (ACT), event
       - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
       - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
@@ -321,6 +321,22 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 .ln-sum{display:block;white-space:normal;max-width:380px;line-height:1.5}
 @media(max-width:768px){.lnr{grid-template-columns:1fr 90px auto}.lnr .ln-av{grid-column:1/-1}}
 
+/* ---- Ukurin.PDF ---- */
+#px-root .px-s{margin:0 0 14px;font-size:13px;color:var(--m)}
+#px-root #px-drop{display:block;border:2px dashed var(--b);border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:#f8fafc;color:var(--tx);text-transform:none;letter-spacing:0;font-size:14px}
+#px-root #px-drop.over{border-color:var(--t);background:#dff3f3}
+#px-root #px-file{position:absolute;opacity:0;width:1px}
+#px-root .px-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#px-root button:not(.btn){font:inherit;font-size:12px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--b);background:#fff;color:var(--tx);cursor:pointer}
+#px-root button:disabled{opacity:.45;cursor:default}
+#px-root #px-status{font-weight:700;font-size:13px;margin-bottom:12px;color:var(--tx)}
+#px-root #px-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+#px-root figure{margin:0;padding:8px;border:1px solid var(--b);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+#px-root figure img{width:100%;height:auto;margin-bottom:auto}
+#px-root figcaption{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-size:12px}
+#px-root figcaption label{margin:0;text-transform:none;letter-spacing:0}
+#px-root figcaption input{width:auto}
+
 /* ---- Ukurin.COBB: tool gabung foto whole spine + ukur sudut Cobb (semua gaya di-scope ke #cb-root) ---- */
 #cb-root .cb-side>h3:not(:first-child){margin-top:24px}
 #cb-root .cb-s{margin:0 0 14px;font-size:12px;line-height:1.6;color:var(--m)}
@@ -457,7 +473,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['pdf','fa-file-image','Ukurin.PDF','Ukurin.PDF','Ambil gambar asli dari PDF menjadi file JPG'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[],radiasi:[],petugas_rad:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -1522,20 +1538,166 @@ function init(){
 return{html,init,reset:()=>{img=null;S=D();Z=0;drag=null}}})();
 Object.assign(V,{ctr:{l:()=>CT.html()}});
 
+// ---------- Ukurin.PDF (ambil gambar dari PDF) ----------
+// File diproses di browser saja. Panel dibuat sekali lalu dipasang ulang, jadi hasil tidak hilang saat pindah menu.
+const PX=(()=>{
+const root=document.createElement('div');root.id='px-root';root.className='card';
+root.innerHTML=`<p class="px-s">Setiap gambar di dalam PDF menjadi satu file JPG (bukan foto satu halaman), lalu diunduh sebagai ZIP per folder. File diproses di perangkat ini, tidak diunggah.</p>
+<label id="px-drop">Klik atau seret file PDF ke sini
+<input id="px-file" type="file" accept="application/pdf,.pdf"></label>
+<div class="px-bar">
+<button id="px-zipbtn" class="btn" disabled>Unduh ZIP per folder</button>
+<button id="px-saveall" disabled>Unduh semua satu-satu</button>
+<button id="px-save" disabled>Unduh terpilih</button>
+<button id="px-all">Pilih semua</button>
+<button id="px-none">Batal pilih</button>
+<button id="px-stop">Hentikan</button>
+<button id="px-clear">Hapus daftar</button>
+</div>
+<div id="px-status" role="status"></div>
+<div id="px-grid"></div>`;
+const $=id=>root.querySelector('#px-'+id);
+const libs=async()=>{const C='https://cdnjs.cloudflare.com/ajax/libs/';
+  if(!window.pdfjsLib)await loadJs([C+'pdf.js/3.11.174/pdf.min.js']);
+  if(!window.JSZip)await loadJs([C+'jszip/3.10.1/jszip.min.js']);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=C+'pdf.js/3.11.174/pdf.worker.min.js'};
+const grid=$('grid'),status=$('status');
+let queue=Promise.resolve(),session=0;
+
+const checks=()=>[...grid.querySelectorAll('input:checked')];
+function count(){const n=checks().length;$('save').disabled=!n;$('save').textContent=n?`Unduh terpilih (${n})`:'Unduh terpilih';}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();}
+
+function add(url,name,n){
+  const f=document.createElement('figure');
+  const img=new Image();img.src=url;img.alt=name;
+  const cap=document.createElement('figcaption');
+  const l=document.createElement('label');
+  const cb=document.createElement('input');cb.type='checkbox';cb.onchange=count;
+  l.append(cb,` ${name.replace('.jpg','')}`);
+  const b=document.createElement('button');b.textContent='Unduh';b.onclick=()=>download(url,name);
+  cap.append(l,b);f.append(img,cap);f.title=name;grid.append(f);
+}
+
+let stopped=false;
+function handle(files){
+  const f=files[0];
+  if(!f) return;
+  reset();const id=session;
+  queue=queue.then(()=>id===session&&libs().then(()=>extract(f,id))).catch(()=>{status.textContent=`Gagal memproses ${f.name}. Periksa koneksi internet, dan pastikan PDF tidak rusak atau terkunci.`;});
+}
+function reset(){session++;stopped=true;grid.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));grid.textContent='';status.textContent='';$('saveall').disabled=$('zipbtn').disabled=true;count();}
+async function saveList(list){
+  stopped=false;let n=0;
+  for(const f of list){
+    if(stopped) break;
+    download(f.querySelector('img').src,f.title);
+    status.textContent=`Mengunduh ${++n} dari ${list.length}`;
+    await new Promise(r=>setTimeout(r,350));
+  }
+  status.textContent=(stopped?'Dihentikan. ':'Selesai. ')+`${n} gambar diunduh.`;
+}
+$('file').onchange=e=>{handle([...e.target.files]);e.target.value='';};
+const drop=$('drop');
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over');};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');handle([...e.dataTransfer.files]);};
+$('all').onclick=()=>{grid.querySelectorAll('input').forEach(c=>c.checked=true);count();};
+$('none').onclick=()=>{grid.querySelectorAll('input').forEach(c=>c.checked=false);count();};
+$('save').onclick=()=>saveList(checks().map(c=>c.closest('figure')));
+$('saveall').onclick=()=>saveList([...grid.children]);
+$('zipbtn').onclick=()=>saveZip(pdfName);
+// nama folder = kata pertama judul (AX_ST -> AX); huruf sisi R/L di depan dilewati
+const folderName=f=>{const k=f.replace(/_\d+\.jpg$/,'').split('_');return k.find(w=>w.length>1)||k[0];};
+let pdfName='';
+async function saveZip(name){
+  pdfName=name;
+  if(!window.JSZip){status.textContent='Pustaka ZIP gagal dimuat. Periksa koneksi internet lalu muat ulang.';return;}
+  const id=session,zip=new JSZip();
+  status.textContent='Membuat ZIP...';
+  for(const f of grid.children){
+    const blob=await (await fetch(f.querySelector('img').src)).blob();
+    zip.folder(folderName(f.title)).file(f.title,blob);
+  }
+  const out=await zip.generateAsync({type:'blob'});
+  if(id!==session) return;
+  const url=URL.createObjectURL(out);
+  download(url,name.replace(/\.pdf$/i,'')+'_gambar.zip');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent=`ZIP diunduh: ${grid.children.length} gambar dalam folder `+Object.keys(zip.files).filter(k=>k.endsWith('/')).map(k=>k.slice(0,-1)).join(', ');
+}
+$('stop').onclick=()=>{stopped=true;};
+$('clear').onclick=reset;
+// Ambil gambar asli di dalam PDF, dikelompokkan menurut judul di atasnya
+const mul=(a,b)=>pdfjsLib.Util.transform(a,b);
+async function toJpg(o){
+  const c=document.createElement('canvas');c.width=o.width;c.height=o.height;
+  const x=c.getContext('2d');
+  if(o.bitmap) x.drawImage(o.bitmap,0,0);
+  else{
+    const d=x.createImageData(o.width,o.height),s=o.data,n=o.width*o.height;
+    if(o.kind===1) return null;
+    const step=o.kind===3?4:3;
+    for(let i=0;i<n;i++){d.data.set([s[i*step],s[i*step+1],s[i*step+2],255],i*4);}
+    x.putImageData(d,0,0);
+  }
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.95));
+}
+async function extract(file,id){
+  const task=pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false});
+  try{
+    const pdf=await task.promise,count={};
+    let folder='Gambar',total=0;
+    for(let p=1;p<=pdf.numPages&&id===session;p++){
+      status.textContent=`Mengambil gambar: halaman ${p} dari ${pdf.numPages}`;
+      const page=await pdf.getPage(p),ops=await page.getOperatorList(),O=pdfjsLib.OPS;
+      const items=(await page.getTextContent()).items
+        .filter(t=>/^[A-Z0-9]+(_[A-Z0-9]+)+$/.test(t.str.trim()))
+        .map(t=>({y:t.transform[5],x:0,title:t.str.trim()}));
+      let m=[1,0,0,1,0,0];const stack=[];
+      ops.fnArray.forEach((fn,i)=>{
+        const a=ops.argsArray[i];
+        if(fn===O.save) stack.push(m);
+        else if(fn===O.restore) m=stack.pop()||m;
+        else if(fn===O.transform) m=mul(m,a);
+        else if(fn===O.paintImageXObject) items.push({y:m[5]+Math.max(m[3],0),x:m[4],id:a[0]});
+      });
+      items.sort((a,b)=>Math.abs(a.y-b.y)>2?b.y-a.y:a.x-b.x);
+      for(const it of items){
+        if(it.title){folder=it.title;continue;}
+        const store=it.id.startsWith('g_')?page.commonObjs:page.objs;
+        const obj=await new Promise(r=>store.get(it.id,r));
+        if(!obj||obj.width<200||obj.height<200) continue; // lewati logo kecil
+        const blob=await toJpg(obj);
+        if(!blob||id!==session) continue;
+        count[folder]=(count[folder]||0)+1;total++;
+        add(URL.createObjectURL(blob),`${folder}_${String(count[folder]).padStart(3,'0')}.jpg`,p);
+      }
+      page.cleanup();
+    }
+    if(id!==session) return;
+    $('saveall').disabled=$('zipbtn').disabled=!total;
+    status.textContent=total?`${total} gambar siap: `+Object.entries(count).map(([k,v])=>`${k} (${v})`).join(', '):'Tidak ada gambar di PDF ini.';
+    if(total) await saveZip(file.name);
+  }finally{task.destroy();}
+}
+return{html:()=>'<div id="px-slot"></div>',init:()=>document.getElementById('px-slot').append(root),reset:()=>{reset();pdfName=''}}})();
+Object.assign(V,{pdf:{l:()=>PX.html()}});
+
 // ---------- Render ----------
-// Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB dan Ukurin.CTR
+// Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, dan Ukurin.PDF
 function navItem(n,p){const a=n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`;
-  if(n[0]==='ctr')return'';if(n[0]!=='cobb')return a(n);
-  return`<details class="nfo"${p==='cobb'||p==='ctr'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}</details>`}
+  if(n[0]==='ctr'||n[0]==='pdf')return'';if(n[0]!=='cobb')return a(n);
+  return`<details class="nfo"${p==='cobb'||p==='ctr'||p==='pdf'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}${a(NAV.find(x=>x[0]==='pdf'))}</details>`}
 // go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
   cur=p;const N=NAV.find(n=>n[0]===p);
   $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>navItem(n,p)).join('');
-  $('#main').innerHTML=((p==='pinjam'||p==='operan')?`<div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>${p==='pinjam'?'<button class="btn" data-lap="open" title="Laporan manajemen utilisasi USG portabel"><i class="fa-solid fa-chart-line"></i> Laporan Utilisasi</button>':'<button class="btn" data-op="open" title="Lihat operan dinas terakhir dalam bentuk window"><i class="fa-solid fa-eye"></i> Intip Operan Terakhir</button>'}</div>`:`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`)+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'||p==='ctr'?' plain':''}" id="list"></div>`;
+  $('#main').innerHTML=((p==='pinjam'||p==='operan')?`<div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>${p==='pinjam'?'<button class="btn" data-lap="open" title="Laporan manajemen utilisasi USG portabel"><i class="fa-solid fa-chart-line"></i> Laporan Utilisasi</button>':'<button class="btn" data-op="open" title="Lihat operan dinas terakhir dalam bentuk window"><i class="fa-solid fa-eye"></i> Intip Operan Terakhir</button>'}</div>`:`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`)+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'||p==='ctr'||p==='pdf'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
 // list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if((cur==='cobb'||cur==='ctr')&&$('#cb-root')){}else{l.innerHTML=V[cur].l();if(cur==='ctr')CT.init();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if((cur==='cobb'||cur==='ctr')&&$('#cb-root')){}else if(cur==='pdf'&&$('#px-root')){}else{l.innerHTML=V[cur].l();if(cur==='ctr')CT.init();if(cur==='pdf')PX.init();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 // hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 
@@ -2750,7 +2912,7 @@ setInterval(chkOver,6e5);
 // Dipanggil saat login/logout: cek akun terdaftar, lalu pasang listener realtime (jadwal, suhu, qc, pinjam, operan, notifikasi, pengaturan, audit, laporan)
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
-  if(!u){U=null;AI.reset();LIN.reset();CB.reset(),CT.reset();$('#app').hidden=true;$('#login').hidden=false;return}
+  if(!u){U=null;AI.reset();LIN.reset();CB.reset(),CT.reset(),PX.reset();$('#app').hidden=true;$('#login').hidden=false;return}
   const p=(await db.ref('users/'+u.uid).once('value').catch(()=>null))?.val();
   if(!p){await auth.signOut();$('#le').textContent='Akun belum terdaftar di Bantu.IN. Hubungi admin.';return}
   U=p;$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=p.nama+' · '+p.role;rst();
