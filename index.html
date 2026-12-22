@@ -1557,9 +1557,10 @@ root.innerHTML=`<p class="px-s">Setiap gambar di dalam PDF menjadi satu file JPG
 <div id="px-status" role="status"></div>
 <div id="px-grid"></div>`;
 const $=id=>root.querySelector('#px-'+id);
+const loadJs=urls=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=urls[0];s.onload=()=>ok();s.onerror=()=>{s.remove();urls.length>1?loadJs(urls.slice(1)).then(ok,no):no(Error('Pustaka gagal dimuat'))};document.head.appendChild(s)});
 const libs=async()=>{const C='https://cdnjs.cloudflare.com/ajax/libs/';
-  if(!window.pdfjsLib)await loadJs([C+'pdf.js/3.11.174/pdf.min.js']);
-  if(!window.JSZip)await loadJs([C+'jszip/3.10.1/jszip.min.js']);
+  if(!window.pdfjsLib)await loadJs([C+'pdf.js/3.11.174/pdf.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js']);
+  if(!window.JSZip)await loadJs([C+'jszip/3.10.1/jszip.min.js','https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']);
   pdfjsLib.GlobalWorkerOptions.workerSrc=C+'pdf.js/3.11.174/pdf.worker.min.js'};
 const grid=$('grid'),status=$('status');
 let queue=Promise.resolve(),session=0;
@@ -1584,7 +1585,7 @@ function handle(files){
   const f=files[0];
   if(!f) return;
   reset();const id=session;
-  queue=queue.then(()=>id===session&&libs().then(()=>extract(f,id))).catch(()=>{status.textContent=`Gagal memproses ${f.name}. Periksa koneksi internet, dan pastikan PDF tidak rusak atau terkunci.`;});
+  queue=queue.then(()=>id===session&&libs().then(()=>extract(f,id))).catch(e=>{console.error(e);status.textContent=`Gagal memproses ${f.name}: ${e&&e.message||e}`;});
 }
 function reset(){session++;stopped=true;grid.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));grid.textContent='';status.textContent='';$('saveall').disabled=$('zipbtn').disabled=true;count();}
 async function saveList(list){
