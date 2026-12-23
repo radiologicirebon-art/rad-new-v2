@@ -1748,7 +1748,7 @@ root.innerHTML=`<p class="pn-s">Pilih foto, perbaiki, lalu unduh JPG. Foto dipro
 <label style="margin-top:14px">Nama pasien (jadi nama file, cocokkan dengan foto)<input id="pn-pname" type="text" autocomplete="off" style="display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit"></label>
 <div class="panel" style="display:block">
   <label><input type="checkbox" id="pn-mon"> Mode penanda: pilih nomor gigi, isi keterangan, lalu klik lokasinya di foto</label>
-  <p>Maksimal 3 temuan.</p>
+  <p>Maksimal 3 temuan. Ukuran lingkaran diatur dengan penggeser di daftar bawah atau roda mouse di atas lingkaran. Makin kecil lingkaran, makin dekat zoomnya.</p>
   <label><input type="checkbox" id="pn-inc" checked> Sertakan temuan zoom di hasil JPG (kalau tidak, foto tampil penuh)</label>
   <div id="pn-chart"><span style="top:25%">Maxillary arch</span><span style="top:75%">Mandibular arch</span></div>
   <input id="pn-note" placeholder="Keterangan, mis. suspek sisa akar" autocomplete="off">
@@ -1908,32 +1908,56 @@ let marks=[],tooth='';
   $('chart').appendChild(b);
 }));
 const label=(m,i)=>`${i+1}. ${m.tooth?'Gigi '+m.tooth+' ':''}${m.note}`;
+// s = ukuran lingkaran tiap temuan (1 = bawaan). Area kotak zoom ikut ukuran lingkaran.
+const clampS=s=>Math.max(.4,Math.min(4,s));
 function circles(c,w,h){
-  const r=w*.022;
   c.lineWidth=w*.003;c.font=`bold ${w*.018}px sans-serif`;
   marks.forEach((m,i)=>{
+    const r=w*.022*m.s;
     c.strokeStyle=c.fillStyle='#f58220';c.beginPath();c.arc(m.x*w,m.y*h,r,0,7);c.stroke();
-    c.fillText(i+1,m.x*w+r,m.y*h-r*.7);
+    c.fillText(i+1,m.x*w+r*.75,m.y*h-r*.75);
   });
+}
+function crop(c,m,x,y,bw,bh){
+  const A=$('after'),zw=A.width*.1*m.s,zh=zw*bh/bw;
+  c.fillStyle='#000';c.fillRect(x,y,bw,bh);
+  c.drawImage(A,m.x*A.width-zw/2,m.y*A.height-zh/2,zw,zh,x,y,bw,bh);
+}
+function paint(){
+  const M=$('mk');M.width=$('after').width;M.height=$('after').height;
+  circles(M.getContext('2d'),M.width,M.height);
+  root.querySelectorAll('#pn-list canvas').forEach((t,i)=>crop(t.getContext('2d'),marks[i],0,0,t.width,t.height));
 }
 function drawMarks(){
-  const A=$('after'),M=$('mk');M.width=A.width;M.height=A.height;
-  circles(M.getContext('2d'),M.width,M.height);
   $('list').textContent='';
   marks.forEach((m,i)=>{
-    const li=document.createElement('li'),d=document.createElement('button');
-    li.style.listStyle='none';li.textContent=label(m,i)+' ';
-    d.type='button';d.textContent='Hapus';d.style.padding='2px 12px';
+    const li=document.createElement('li'),t=document.createElement('canvas'),s=document.createElement('input'),d=document.createElement('button');
+    li.style.cssText='list-style:none;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px';
+    t.width=246;t.height=170;t.style.cssText='display:block;width:123px;border-radius:8px';
+    s.type='range';s.min=.4;s.max=4;s.step=.1;s.value=m.s;s.style.cssText='width:180px';s.setAttribute('aria-label','Ukuran lingkaran temuan '+(i+1));
+    s.oninput=()=>{m.s=+s.value;paint()};
+    d.type='button';d.textContent='Hapus';
     d.onclick=()=>{marks.splice(i,1);drawMarks()};
-    li.appendChild(d);$('list').appendChild(li);
+    li.append(t,label(m,i),' Ukuran',s,d);$('list').appendChild(li);
   });
+  paint();
 }
+// roda mouse di atas lingkaran: perbesar / perkecil
+v.addEventListener('wheel',e=>{
+  if(!img||e.ctrlKey||!$('mon').checked)return;
+  const r=$('after').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const i=marks.findIndex(m=>Math.hypot(x-m.x*r.width,y-m.y*r.height)<=Math.max(14,r.width*.022*m.s));
+  if(i<0)return;
+  e.preventDefault();
+  marks[i].s=clampS(marks[i].s+(e.deltaY<0?.1:-.1));
+  root.querySelectorAll('#pn-list input')[i].value=marks[i].s;paint();
+},{passive:false});
 v.addEventListener('click',e=>{
   if(!$('mon').checked||!img||!$('after').width)return;
   const r=$('after').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   if(x<0||y<0||x>1||y>1)return;
   if(marks.length>=3){$('status').textContent='Maksimal 3 temuan. Hapus salah satu untuk menambah yang lain.';return}
-  marks.push({x,y,tooth,note:$('note').value.trim()});$('note').value='';drawMarks();
+  marks.push({x,y,tooth,note:$('note').value.trim(),s:1});$('note').value='';drawMarks();
 });
 $('mon').onchange=()=>v.classList.toggle('marking',$('mon').checked);
 // Lembar hasil JPG (A4 mendatar): logo, judul, foto hasil, lalu kotak temuan diperbesar + keterangan
@@ -1955,9 +1979,7 @@ function sheet(){
   for(let i=0;i<3;i++){
     const x=20+i*268,m=marks[i];
     if(m){
-      const zw=w*.1,zh=zw*170/246;
-      c.fillStyle='#000';c.fillRect(x+3,Y+3,246,170);
-      c.drawImage(A,m.x*w-zw/2,m.y*h-zh/2,zw,zh,x+3,Y+3,246,170);
+      crop(c,m,x+3,Y+3,246,170);
       c.fillStyle='#000';c.textAlign='center';c.font='bold 16px Calibri,Carlito,Arial,sans-serif';
       c.fillText((i+1)+(m.tooth?'. Gigi '+m.tooth:'. Temuan'),x+126,Y+192,244);
     }
