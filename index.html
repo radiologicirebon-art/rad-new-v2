@@ -7,7 +7,7 @@ PETA ISI FILE (Bantu.IN) — cari tulisan "BAGIAN:" / "=====" untuk lompat antar
  3. <script>        = logika aplikasi:
       - Konfigurasi Firebase & fungsi bantu
       - Menu (NAV) & data master ruangan
-      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Ukurin.COBB (cari "Ukurin.COBB"), Ukurin.CTR, Ukurin.PDF, Suhu, QA/QC, Peminjaman, Operan Dinas
+      - Tampilan tiap menu: Dashboard, Jadwal Pasien, Ukurin.COBB (cari "Ukurin.COBB"), Ukurin.CTR, Ukurin.PDF, Panoramic.IN, Suhu, QA/QC, Peminjaman, Operan Dinas
       - Simpan data (SAVE), render, aksi tombol (ACT), event
       - TV Jadwal Pasien, jadwal 7 hari, tren QC, pengingat H-1
       - Dashboard Laporan Harian (LH) & Laporan Mingguan (LW + unduh PDF)
@@ -321,6 +321,34 @@ a.btn{text-decoration:none;display:inline-block;white-space:nowrap}
 .ln-sum{display:block;white-space:normal;max-width:380px;line-height:1.5}
 @media(max-width:768px){.lnr{grid-template-columns:1fr 90px auto}.lnr .ln-av{grid-column:1/-1}}
 
+/* ---- Panoramic.IN (di-scope ke #pn-root) ---- */
+#pn-root{--line:var(--b);--panel:#eef8f8}
+#pn-root .pn-s,#pn-root p{margin:6px 0;font-size:13px;color:var(--m)}
+#pn-root #pn-view{position:relative;background:#000;border-radius:14px;overflow:hidden;min-height:260px;display:grid;place-items:center;text-align:center;border:2px solid var(--line)}
+#pn-root #pn-view.over{border-color:var(--t)}
+#pn-root canvas{width:100%;display:none;grid-area:1/1}
+#pn-root #pn-empty p{color:#b9d4d8}
+#pn-root #pn-before{position:absolute;inset:0;height:100%;clip-path:inset(0 50% 0 0)}
+#pn-root #pn-bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--t);display:none;pointer-events:none}
+#pn-root #pn-cmp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;display:none;margin:0;padding:0}
+#pn-root #pn-cmp:focus-visible{opacity:.3}
+#pn-root #pn-view #pn-mk{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#pn-root #pn-view #pn-lens{position:absolute;display:none;width:220px;height:220px;max-width:none;border:3px solid var(--o);border-radius:50%;background:#000;pointer-events:none;z-index:2}
+#pn-root #pn-view.zoom{cursor:crosshair;touch-action:none}#pn-root #pn-view.marking{cursor:crosshair}
+#pn-root #pn-view.zoom #pn-cmp,#pn-root #pn-view.marking #pn-cmp{pointer-events:none}
+#pn-root .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;background:var(--panel);padding:16px;border-radius:14px;margin-top:14px}
+#pn-root label{display:block;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--tx)}
+#pn-root input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--t)}
+#pn-root .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+#pn-root label.btn{display:inline-block;color:#fff;text-transform:uppercase;font-weight:900;font-size:12px}
+#pn-root button:not(.btn){font:inherit;font-size:12px;font-weight:700;padding:9px 14px;border-radius:10px;border:1px solid var(--b);background:#fff;color:var(--tx);cursor:pointer}
+#pn-root button:disabled{opacity:.45;cursor:default}
+#pn-root #pn-filters button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
+#pn-root #pn-chart{position:relative;max-width:420px;aspect-ratio:4/5;margin:10px auto}
+#pn-root #pn-chart button{position:absolute;transform:translate(-50%,-50%);width:9%;padding:4px 0;border-radius:6px;border-color:#567}
+#pn-root #pn-chart button[aria-pressed=true]{background:var(--o)}
+#pn-root #pn-chart span{position:absolute;left:50%;transform:translate(-50%,-50%);font-weight:700}
+
 /* ---- Ukurin.PDF ---- */
 #px-root .px-s{margin:0 0 14px;font-size:13px;color:var(--m)}
 #px-root #px-drop{display:block;border:2px dashed var(--b);border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;background:#f8fafc;color:var(--tx);text-transform:none;letter-spacing:0;font-size:14px}
@@ -473,7 +501,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['pdf','fa-file-image','Ukurin.PDF','Ukurin.PDF','Ambil gambar asli dari PDF menjadi file JPG'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['pdf','fa-file-image','Ukurin.PDF','Ukurin.PDF','Ambil gambar asli dari PDF menjadi file JPG'],['pan','fa-teeth','Panoramic.IN','Panoramic.IN','Perjelas foto rontgen panoramik dan tandai gigi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[],radiasi:[],petugas_rad:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -1685,11 +1713,284 @@ async function extract(file,id){
 return{html:()=>'<div id="px-slot"></div>',init:()=>document.getElementById('px-slot').append(root),reset:()=>{reset();pdfName=''}}})();
 Object.assign(V,{pdf:{l:()=>PX.html()}});
 
+// ---------- Panoramic.IN (perjelas foto rontgen panoramik) ----------
+// Sama seperti Ukurin.PDF: panel dibuat sekali lalu dipasang ulang, jadi foto tidak hilang saat pindah menu. Dikosongkan saat logout.
+const PN=(()=>{
+const root=document.createElement('div');root.id='pn-root';root.className='card';
+root.innerHTML=`<p class="pn-s">Pilih foto, perbaiki, lalu unduh PNG. Foto diproses di perangkat ini, tidak diunggah.</p>
+<div id="pn-view">
+  <div id="pn-empty"><label class="btn">Pilih foto rontgen<input id="pn-file" type="file" accept="image/*" hidden></label><p>atau tarik foto ke sini</p></div>
+  <canvas id="pn-after"></canvas><canvas id="pn-before"></canvas>
+  <div id="pn-bar"></div>
+  <canvas id="pn-mk"></canvas>
+  <canvas id="pn-lens" width="440" height="440"></canvas>
+  <input id="pn-cmp" type="range" min="0" max="100" value="50" aria-label="Geser untuk membandingkan">
+</div>
+<p id="pn-status">Kiri: asli. Kanan: hasil. Geser pada gambar untuk membandingkan.</p>
+<div class="row" id="pn-filters">
+  <button type="button" data-f="0,25,15,30,0">Filter 1 (halus)</button>
+  <button type="button" data-f="100,30,50,70,0">Filter 2 (standar contoh)</button>
+  <button type="button" data-f="70,35,70,90,0">Filter 3 (tajam)</button>
+</div>
+<div class="panel">
+  <label><input type="checkbox" id="pn-zon"> Kaca pembesar</label>
+  <label>Perbesaran kaca<input type="range" id="pn-zoom" min="1.5" max="6" step="0.5" value="2.5"></label>
+  <label>Kontras kaca<input type="range" id="pn-zcon" min="80" max="180" value="100"></label>
+</div>
+<div class="panel">
+  <label>Perbesaran<select id="pn-scale"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option></select></label>
+  <label>Samakan dengan standar contoh<input type="range" id="pn-std" min="0" max="100" value="100"></label>
+  <label>Kurangi noise<input type="range" id="pn-noise" min="0" max="100" value="30"></label>
+  <label>Kontras detail lokal<input type="range" id="pn-clahe" min="0" max="100" value="50"></label>
+  <label>Ketajaman<input type="range" id="pn-sharp" min="0" max="100" value="70"></label>
+  <label>Kecerahan<input type="range" id="pn-bright" min="-40" max="40" value="0"></label>
+</div>
+<label style="margin-top:14px">Nama pasien (jadi nama file, cocokkan dengan foto)<input id="pn-pname" type="text" autocomplete="off" style="display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit"></label>
+<div class="panel" style="display:block">
+  <label><input type="checkbox" id="pn-mon"> Mode penanda: pilih nomor gigi, isi keterangan, lalu klik lokasinya di foto</label>
+  <div id="pn-chart"><span style="top:25%">Maxillary arch</span><span style="top:75%">Mandibular arch</span></div>
+  <input id="pn-note" placeholder="Keterangan, mis. suspek sisa akar" autocomplete="off">
+  <ol id="pn-list"></ol>
+</div>
+<div class="row">
+  <button id="pn-run" disabled>Perbaiki gambar</button>
+  <button id="pn-save" disabled>Unduh hasil PNG</button>
+  <label class="btn">Ganti foto<input id="pn-file2" type="file" accept="image/*" hidden></label>
+</div>
+`;
+const $=id=>root.querySelector('#pn-'+id);
+let img=null,name='panoramik';
+
+function load(f){
+  if(!f||!f.type.startsWith('image/')){$('status').textContent='File harus berupa gambar (JPG atau PNG).';return}
+  const i=new Image(),u=URL.createObjectURL(f);
+  i.onload=()=>{img=i;name=f.name.replace(/\.[^.]+$/,'');URL.revokeObjectURL(u);$('empty').style.display='none';marks=[];process();readName(i)};
+  i.onerror=()=>$('status').textContent='Gambar tidak bisa dibuka. Coba file JPG atau PNG lain.';
+  i.src=u;
+}
+['file','file2'].forEach(id=>$(id).onchange=e=>{load(e.target.files[0]);e.target.value=''});
+const v=$('view');
+v.ondragover=e=>{e.preventDefault();v.classList.add('over')};
+v.ondragleave=()=>v.classList.remove('over');
+v.ondrop=e=>{e.preventDefault();v.classList.remove('over');load(e.dataTransfer.files[0])};
+$('cmp').oninput=e=>{$('before').style.clipPath=`inset(0 ${100-e.target.value}% 0 0)`;$('bar').style.left=e.target.value+'%'};
+
+// Baca baris nama di pojok kiri atas (teks putih). Foto tetap di perangkat.
+async function readName(i){
+  const box=$('pname');box.value='';
+  if(!window.Tesseract){box.placeholder='Memuat pembaca nama...';await new Promise(ok=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)})}
+  if(img!==i)return;
+  if(!window.Tesseract){box.placeholder='Pembaca nama tidak termuat, ketik manual';return}
+  box.placeholder='Membaca nama dari foto...';
+  const sw=i.width*.35,sh=i.height*.1,c=document.createElement('canvas');
+  c.width=1400;c.height=Math.round(1400*sh/sw);
+  const x=c.getContext('2d');x.drawImage(i,0,0,sw,sh,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let n=0;n<p.length;n+=4)p[n]=p[n+1]=p[n+2]=p[n]>200?0:255;
+  x.putImageData(d,0,0);
+  try{
+    const r=await Tesseract.recognize(c,'eng');
+    if(img!==i||box.value)return;
+    const line=r.data.text.split('\n').map(t=>t.trim()).find(t=>/[A-Za-z]{3}/.test(t));
+    if(line)box.value=line;
+    box.placeholder='Nama tidak terbaca, ketik manual';
+  }catch(e){if(img===i)box.placeholder='Nama tidak terbaca, ketik manual'}
+}
+
+function blur(s,w,h,r){
+  const t=new Float32Array(s.length),o=new Float32Array(s.length);
+  const pass=(a,b,n,lines,step,jump)=>{
+    for(let l=0;l<lines;l++){
+      const st=l*jump,at=i=>a[st+Math.max(0,Math.min(n-1,i))*step];
+      let sum=0;for(let i=-r;i<=r;i++)sum+=at(i);
+      for(let i=0;i<n;i++){b[st+i*step]=sum/(2*r+1);sum+=at(i+r+1)-at(i-r)}
+    }
+  };
+  pass(s,t,w,h,1,w);pass(t,o,h,w,w,1);return o;
+}
+
+// Filter bilateral: meratakan noise tanpa mengaburkan tepi gigi
+function denoise(s,w,h,k){
+  if(!k)return s;
+  const o=new Float32Array(s.length),sg=6+k*30,lut=new Float32Array(256);
+  for(let d=0;d<256;d++)lut[d]=Math.exp(-d*d/(2*sg*sg));
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const c=s[y*w+x];let sum=0,ws=0;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+      const p=s[Math.max(0,Math.min(h-1,y+j))*w+Math.max(0,Math.min(w-1,x+i))];
+      const q=lut[Math.abs(p-c)|0];sum+=p*q;ws+=q;
+    }
+    o[y*w+x]=sum/ws;
+  }
+  return o;
+}
+
+// CLAHE: kontras adaptif per area, dengan batas agar noise tidak meledak
+function clahe(s,w,h,mix){
+  if(!mix)return s;
+  const nx=8,ny=6,tw=w/nx,th=h/ny,maps=[];
+  for(let ty=0;ty<ny;ty++)for(let tx=0;tx<nx;tx++){
+    const H=new Float32Array(256);let n=0;
+    for(let y=ty*th|0;y<((ty+1)*th|0);y++)for(let x=tx*tw|0;x<((tx+1)*tw|0);x++){H[s[y*w+x]|0]++;n++}
+    const lim=n/256*2.5;let ex=0;
+    for(let i=0;i<256;i++)if(H[i]>lim){ex+=H[i]-lim;H[i]=lim}
+    let c=0;for(let i=0;i<256;i++){c+=H[i]+ex/256;H[i]=c/n*255}
+    maps.push(H);
+  }
+  const o=new Float32Array(s.length),cl=(a,m)=>Math.max(0,Math.min(m,a));
+  for(let y=0;y<h;y++){
+    const fy=cl(y/th-.5,ny-1),y0=fy|0,y1=Math.min(ny-1,y0+1),dy=fy-y0;
+    for(let x=0;x<w;x++){
+      const fx=cl(x/tw-.5,nx-1),x0=fx|0,x1=Math.min(nx-1,x0+1),dx=fx-x0,p=y*w+x,g=s[p]|0;
+      const a=maps[y0*nx+x0][g]*(1-dx)+maps[y0*nx+x1][g]*dx;
+      const b=maps[y1*nx+x0][g]*(1-dx)+maps[y1*nx+x1][g]*dx;
+      o[p]=s[p]*(1-mix)+(a*(1-dy)+b*dy)*mix;
+    }
+  }
+  return o;
+}
+
+// Sebaran densitas standar (33 kuantil) yang diukur dari foto contoh
+const REF=[0, 20, 28, 32, 36, 39, 43, 46, 50, 54, 57, 61, 65, 69, 73, 77, 82, 86, 91, 95, 100, 106, 111, 117, 124, 131, 138, 147, 156, 169, 185, 211, 255];
+function matchTone(g,mix){
+  if(!mix)return;
+  const H=new Float64Array(256),lut=new Float32Array(256),cl=v=>v<0?0:v>255?255:v|0;
+  for(let i=0;i<g.length;i++)H[cl(g[i])]++;
+  let c=0;
+  for(let v=0;v<256;v++){
+    const t=(c+H[v]/2)/g.length*32,j=Math.min(31,t|0);c+=H[v];
+    lut[v]=REF[j]+(REF[j+1]-REF[j])*(t-j);
+  }
+  for(let i=0;i<g.length;i++){const v=cl(g[i]);g[i]=g[i]*(1-mix)+lut[v]*mix}
+}
+
+function process(){
+  if(!img)return;
+  $('run').disabled=$('save').disabled=true;
+  $('status').textContent='Memproses, tunggu sebentar...';
+  setTimeout(()=>{if(!img)return;try{
+    const want=+$('scale').value,k=Math.min(want,Math.sqrt(16e6/(img.width*img.height)));
+    const w=Math.round(img.width*k),h=Math.round(img.height*k);
+    const A=$('after'),B=$('before');A.width=B.width=w;A.height=B.height=h;
+    const b=B.getContext('2d');b.imageSmoothingQuality='high';b.drawImage(img,0,0,w,h);
+    const d=b.getImageData(0,0,w,h),p=d.data;
+    let g=new Float32Array(w*h);
+    for(let i=0;i<g.length;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
+    g=denoise(g,w,h,$('noise').value/100);
+    g=clahe(g,w,h,$('clahe').value/100*.8);
+    const s=$('sharp').value/100,r=Math.max(1,Math.round(k));
+    const fine=blur(g,w,h,r),wide=blur(g,w,h,r*5),br=+$('bright').value;
+    for(let i=0;i<g.length;i++)g[i]+=(g[i]-fine[i])*s*1.5+(g[i]-wide[i])*s*.35;
+    matchTone(g,$('std').value/100);
+    for(let i=0;i<g.length;i++){
+      const val=g[i]+br;
+      p[i*4]=p[i*4+1]=p[i*4+2]=val;p[i*4+3]=255;
+    }
+    A.getContext('2d').putImageData(d,0,0);
+    A.style.display=B.style.display=$('bar').style.display=$('cmp').style.display='block';
+    drawMarks();
+    $('status').textContent=`Selesai: ${img.width}×${img.height} menjadi ${w}×${h} piksel`+(k<want?' (dibatasi agar browser tetap lancar).':'.')+' Kiri: asli. Kanan: hasil.';
+    $('save').disabled=false;
+  }catch(e){$('status').textContent='Gagal memproses. Pilih perbesaran yang lebih kecil lalu coba lagi.'}
+  $('run').disabled=false;},50);
+}
+$('run').onclick=process;
+// Penanda manual dengan nomor gigi FDI
+let marks=[],tooth='';
+[[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28],[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]].forEach((row,a)=>row.forEach((n,i)=>{
+  const t=Math.PI*(1-(i<8?i*.95/8+.01:1-(15-i)*.95/8-.01)),b=document.createElement('button');
+  b.type='button';b.textContent=n;
+  b.style.left=50+43*Math.cos(t)+'%';
+  b.style.top=(a?58+39*Math.sin(t):42-39*Math.sin(t))+'%';
+  b.onclick=()=>{tooth=tooth===n?'':n;root.querySelectorAll('#pn-chart button').forEach(x=>x.setAttribute('aria-pressed',x.textContent==tooth))};
+  $('chart').appendChild(b);
+}));
+const label=(m,i)=>`${i+1}. ${m.tooth?'Gigi '+m.tooth+' ':''}${m.note}`;
+function circles(c,w,h){
+  const r=w*.022;
+  c.lineWidth=w*.003;c.font=`bold ${w*.018}px sans-serif`;
+  marks.forEach((m,i)=>{
+    c.strokeStyle=c.fillStyle='#f58220';c.beginPath();c.arc(m.x*w,m.y*h,r,0,7);c.stroke();
+    c.fillText(i+1,m.x*w+r,m.y*h-r*.7);
+  });
+}
+function drawMarks(){
+  const A=$('after'),M=$('mk');M.width=A.width;M.height=A.height;
+  circles(M.getContext('2d'),M.width,M.height);
+  $('list').textContent='';
+  marks.forEach((m,i)=>{
+    const li=document.createElement('li'),d=document.createElement('button');
+    li.style.listStyle='none';li.textContent=label(m,i)+' ';
+    d.type='button';d.textContent='Hapus';d.style.padding='2px 12px';
+    d.onclick=()=>{marks.splice(i,1);drawMarks()};
+    li.appendChild(d);$('list').appendChild(li);
+  });
+}
+v.addEventListener('click',e=>{
+  if(!$('mon').checked||!img||!$('after').width)return;
+  const r=$('after').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  if(x<0||y<0||x>1||y>1)return;
+  marks.push({x,y,tooth,note:$('note').value.trim()});$('note').value='';drawMarks();
+});
+$('mon').onchange=()=>v.classList.toggle('marking',$('mon').checked);
+// PNG: foto + lingkaran, lalu kotak perbesaran di bawah foto
+function withMarks(){
+  const A=$('after');if(!marks.length)return A;
+  const w=A.width,h=A.height,cw=w/4,ch=cw+w*.035,o=document.createElement('canvas');
+  o.width=w;o.height=h+Math.ceil(marks.length/4)*ch;
+  const c=o.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,w,o.height);
+  c.drawImage(A,0,0);circles(c,w,h);
+  marks.forEach((m,i)=>{
+    const x=(i%4)*cw,y=h+Math.floor(i/4)*ch,z=w*.1;
+    c.drawImage(A,m.x*w-z/2,m.y*h-z/2,z,z,x+4,y+4,cw-8,cw-8);
+    c.fillStyle='#fff';c.font=`${w*.014}px sans-serif`;c.fillText(label(m,i),x+6,y+cw+w*.018,cw-12);
+  });
+  return o;
+}
+// Kaca pembesar: hanya memperbesar piksel yang tampil, kiri asli dan kanan hasil
+const lens=$('lens');
+function magnify(e){
+  const A=$('after');
+  if(!$('zon').checked||!img||!A.width)return;
+  const r=A.getBoundingClientRect(),o=v.getBoundingClientRect();
+  const x=e.clientX-r.left,y=e.clientY-r.top;
+  if(x<0||y<0||x>r.width||y>r.height){lens.style.display='none';return}
+  const z=o.width/v.offsetWidth||1,k=A.width/r.width,size=220*z/+$('zoom').value*k,c=lens.getContext('2d');
+  const src=x/r.width<$('cmp').value/100?$('before'):A;
+  c.clearRect(0,0,440,440);c.filter=`contrast(${$('zcon').value}%)`;
+  c.drawImage(src,x*k-size/2,y*k-size/2,size,size,0,0,440,440);
+  lens.style.display='block';
+  lens.style.left=((e.clientX-o.left)/z-110)+'px';
+  lens.style.top=((e.clientY-o.top)/z-(e.pointerType==='touch'?250:110))+'px';
+}
+v.addEventListener('pointermove',magnify);v.addEventListener('pointerdown',magnify);
+v.addEventListener('pointerleave',()=>lens.style.display='none');
+$('zon').onchange=()=>{v.classList.toggle('zoom',$('zon').checked);lens.style.display='none'};
+const filters=[...root.querySelectorAll('#pn-filters button')];
+const mark=on=>filters.forEach(b=>b.setAttribute('aria-pressed',b===on));
+filters.forEach(b=>b.onclick=()=>{b.dataset.f.split(',').forEach((v,i)=>$(['std','noise','clahe','sharp','bright'][i]).value=v);mark(b);process()});
+['std','noise','clahe','sharp','bright'].forEach(id=>$(id).addEventListener('input',()=>mark(null)));
+mark(filters[1]);
+// Proses ulang otomatis setelah slider digeser
+let wait;
+['std','noise','clahe','sharp','bright','scale'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(wait);wait=setTimeout(process,250)}));
+$('save').onclick=()=>withMarks().toBlob(bl=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=($('pname').value.replace(/[\\/:*?"<>|]/g,' ').trim()||name+'_PanoramicIN')+'.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+const reset=()=>{img=null;name='panoramik';marks=[];tooth='';clearTimeout(wait);
+  ['after','before','bar','cmp','lens'].forEach(i=>$(i).style.display='none');['after','before','mk'].forEach(i=>$(i).width=0);
+  $('empty').style.display='';$('pname').value=$('note').value='';$('list').textContent='';$('run').disabled=$('save').disabled=true;
+  root.querySelectorAll('#pn-chart button').forEach(b=>b.setAttribute('aria-pressed',false));
+  $('status').textContent='Kiri: asli. Kanan: hasil. Geser pada gambar untuk membandingkan.'};
+return{html:()=>'<div id="pn-slot"></div>',init:()=>document.getElementById('pn-slot').append(root),reset}})();
+Object.assign(V,{pan:{l:()=>PN.html()}});
+
 // ---------- Render ----------
-// Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, dan Ukurin.PDF
+// Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, Ukurin.PDF, dan Panoramic.IN
 function navItem(n,p){const a=n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`;
-  if(n[0]==='ctr'||n[0]==='pdf')return'';if(n[0]!=='cobb')return a(n);
-  return`<details class="nfo"${p==='cobb'||p==='ctr'||p==='pdf'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}${a(NAV.find(x=>x[0]==='pdf'))}</details>`}
+  if(n[0]==='ctr'||n[0]==='pdf'||n[0]==='pan')return'';if(n[0]!=='cobb')return a(n);
+  return`<details class="nfo"${p==='cobb'||p==='ctr'||p==='pdf'||p==='pan'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}${a(NAV.find(x=>x[0]==='pdf'))}${a(NAV.find(x=>x[0]==='pan'))}</details>`}
 // go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
   cur=p;const N=NAV.find(n=>n[0]===p);
@@ -1698,7 +1999,7 @@ function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
 // list: gambar ulang isi halaman aktif setiap kali data Firebase berubah
-function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if((cur==='cobb'||cur==='ctr')&&$('#cb-root')){}else if(cur==='pdf'&&$('#px-root')){}else{l.innerHTML=V[cur].l();if(cur==='ctr')CT.init();if(cur==='pdf')PX.init();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
+function list(){tvOn&&tvr();const l=$('#list');if(!l||!U)return;const m=$('#main'),sy=m.scrollTop,ae=document.activeElement,aid=ae&&ae.id&&ae.id.startsWith('xf-')?ae.id:null,asel=aid?ae.selectionStart:null;if(cur==='jadwal'&&$('#jt'))$('#jt').innerHTML=V.jadwal.t();else if((cur==='cobb'||cur==='ctr')&&$('#cb-root')){}else if((cur==='pdf'&&$('#px-root'))||(cur==='pan'&&$('#pn-root'))){}else{l.innerHTML=V[cur].l();if(cur==='ctr')CT.init();if(cur==='pdf')PX.init();if(cur==='pan')PN.init();if(cur==='cobb')CB.init();if(cur==='suhu')chart();if(cur==='dash')trend();if(cur==='qc')qchart();if(cur==='lh')LH.draw();if(cur==='lw')LW.draw();if(cur==='ai')AI.draw();if(cur==='linen')LIN.draw()}if(cur==='operan'&&$('#opj'))$('#opj').innerHTML=opv();lock();m.scrollTop=sy;if(aid){const n=document.getElementById(aid);if(n){n.focus();try{if(asel!=null)n.setSelectionRange(asel,asel)}catch(_){}}}}
 // hint: tampilkan standar suhu ruangan di bawah form Suhu
 function hint(){const d=STD[$('#rs').value];$('#sd').textContent=`Standar: suhu ${d[0]}–${d[1]} °C, kelembaban ${d[2]}–${d[3]} %`}
 
@@ -2913,7 +3214,7 @@ setInterval(chkOver,6e5);
 // Dipanggil saat login/logout: cek akun terdaftar, lalu pasang listener realtime (jadwal, suhu, qc, pinjam, operan, notifikasi, pengaturan, audit, laporan)
 auth.onAuthStateChanged(async u=>{
   subs.forEach(r=>r.off());subs=[];
-  if(!u){U=null;AI.reset();LIN.reset();CB.reset(),CT.reset(),PX.reset();$('#app').hidden=true;$('#login').hidden=false;return}
+  if(!u){U=null;AI.reset();LIN.reset();CB.reset(),CT.reset(),PX.reset(),PN.reset();$('#app').hidden=true;$('#login').hidden=false;return}
   const p=(await db.ref('users/'+u.uid).once('value').catch(()=>null))?.val();
   if(!p){await auth.signOut();$('#le').textContent='Akun belum terdaftar di Bantu.IN. Hubungi admin.';return}
   U=p;$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=p.nama+' · '+p.role;rst();
