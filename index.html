@@ -1748,7 +1748,7 @@ root.innerHTML=`<p class="pn-s">Pilih foto, perbaiki, lalu unduh JPG. Foto dipro
 <label style="margin-top:14px">Nama pasien (jadi nama file, cocokkan dengan foto)<input id="pn-pname" type="text" autocomplete="off" style="display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit"></label>
 <div class="panel" style="display:block">
   <label><input type="checkbox" id="pn-mon"> Mode penanda: pilih nomor gigi, isi keterangan, lalu klik lokasinya di foto</label>
-  <p>Maksimal 3 temuan. Klik di foto lalu tarik untuk membuat lingkaran seukuran temuan. Tarik tepi lingkaran untuk memperbesar atau memperkecil, tarik bagian tengahnya untuk menggeser.</p>
+  <p>Maksimal 3 temuan. Klik di foto lalu tarik untuk membuat lingkaran seukuran temuan. Tarik tepi lingkaran untuk memperbesar atau memperkecil, tarik bagian tengahnya untuk menggeser. Klik kanan pada lingkaran untuk menghapus.</p>
   <label><input type="checkbox" id="pn-inc" checked> Sertakan temuan zoom di hasil JPG (kalau tidak, foto tampil penuh)</label>
   <div id="pn-chart"><span style="top:25%">Maxillary arch</span><span style="top:75%">Mandibular arch</span></div>
   <input id="pn-note" placeholder="Keterangan, mis. suspek sisa akar" autocomplete="off">
@@ -1976,6 +1976,14 @@ v.addEventListener('pointermove',e=>{
     m.s=clampS(Math.hypot(x-m.x*r.width,y-m.y*r.height)/(r.width*.022));
   }
   paint();
+});
+// klik kanan (atau tekan lama di layar sentuh) pada lingkaran = hapus
+v.addEventListener('contextmenu',e=>{
+  if(!$('mon').checked||!img||!$('after').width)return;
+  e.preventDefault();
+  const {r,x,y}=at(e),m=marks.filter(m=>Math.hypot(x-m.x*r.width,y-m.y*r.height)<=Math.max(14,r.width*.022*m.s)+6).sort((a,b)=>a.s-b.s)[0];
+  if(!m)return;
+  drag=null;marks.splice(marks.indexOf(m),1);drawMarks();
 });
 ['pointerup','pointercancel'].forEach(t=>v.addEventListener(t,()=>{if(drag){drag=null;drawMarks()}}));
 $('mon').onchange=()=>v.classList.toggle('marking',$('mon').checked);
