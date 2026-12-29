@@ -138,7 +138,8 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 @media(max-width:768px){.dt{display:none}}
 
 /* ---- Jadwal Dinas ---- */
-.jd-card{margin-bottom:20px}.jd-list{columns:2 300px;column-gap:12px}.jd-s{break-inside:avoid;margin:0 0 12px;padding:14px}
+.jd-card{margin-bottom:20px}.jd-card .jd-s{margin-top:10px}
+.jd-chips{display:flex;flex-wrap:wrap;gap:8px}.jd-chip{min-width:96px;padding:8px 14px;border:1px solid var(--b);border-top:4px solid var(--c);border-radius:10px;background:#fff;color:#0f172a;font:inherit;font-weight:700;cursor:pointer}.jd-chip b{display:block;font-size:24px}.jd-chip[aria-expanded=true]{background:#d5f0f0;border-color:#119c9f;border-top-color:var(--c)}.jd-list{columns:2 300px;column-gap:12px}.jd-s{break-inside:avoid;margin:0 0 12px;padding:14px}
 .jd-s h3{display:flex;justify-content:space-between;margin:0 0 6px;font-size:15px}.jd-s ul{list-style:none;margin:0;padding:0}
 .jd-s li{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-top:1px solid var(--b);font-size:13px}.jd-s li span:last-child{text-align:right;color:#64748b}.jd-s li.on{background:#d5f0f0;font-weight:700}
 .jd-up{margin-bottom:12px}.jd-up input{display:block;margin:8px 0}.jd-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.jd-tools input,.jd-tools select{padding:10px;border:1px solid var(--b);border-radius:10px;font:inherit}.jd-tools input{flex:1;min-width:160px}
@@ -2153,15 +2154,25 @@ const now=()=>today().slice(0,7);
 const nm=k=>new Date(k+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
 // aktif: apakah jam sekarang berada di rentang "07:00 - 14:30"
 const aktif=j=>{if(!j||!/\d/.test(j))return false;const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),[a,b]=j.split(' - ');return t>=a&&t<b};
-function groups(m,h,cari,live,hanyaJaga){const g=[...SHIFT,['Kode tidak terbaca','#888888',null]];
- return g.filter(x=>!hanyaJaga||(x[2]&&!['Tugas luar','Cuti','Libur'].includes(x[0]))).map(([judul,warna,kode])=>{
-  const isi=m.orang.filter(o=>o.n.toLowerCase().includes(cari)&&(kode?Object.hasOwn(kode,o.k[h]||''):!o.k[h]));
+// Petugas MRI. Orang lain dengan kode J23/J13 masuk kelompok Pagi (jam tetap sesuai kodenya).
+const MRI=/feby\s+fardianto|argo\s+nur\s+pujianto/i;
+const masuk=(o,h,judul,kode)=>{const c=o.k[h]||'',mri=Object.hasOwn(SHIFT[1][2],c);
+ if(judul==='Pagi MRI')return mri&&MRI.test(o.n);
+ if(judul==='Pagi'&&mri)return!MRI.test(o.n);
+ return kode?Object.hasOwn(kode,c):!c};
+function groups(m,h,cari,live,satu){const g=[...SHIFT,['Kode tidak terbaca','#888888',null]];
+ return g.filter(x=>!satu||x[0]===satu).map(([judul,warna,kode])=>{
+  const isi=m.orang.filter(o=>o.n.toLowerCase().includes(cari)&&masuk(o,h,judul,kode));
   if(!isi.length)return'';
-  return `<div class="card jd-s" style="border-left:5px solid ${warna}"><h3><span>${judul}</span><span>${isi.length} orang</span></h3><ul>${isi.map(o=>{const c=o.k[h]||'',j=c&&kode[c]||'',on=live&&aktif(j);
+  return `<div class="card jd-s" style="border-left:5px solid ${warna}"><h3><span>${judul}</span><span>${isi.length} orang</span></h3><ul>${isi.map(o=>{const c=o.k[h]||'',j=c&&(SHIFT.find(x=>Object.hasOwn(x[2],c))||[0,0,{}])[2][c]||'',on=live&&aktif(j);
    return `<li class="${on?'on':''}"><span>${esc(o.n)}</span><span>${esc(c?c+(j?', '+j:''):'cek PDF')}${on?' · sedang dinas':''}</span></li>`}).join('')}</ul></div>`}).join('')}
-// card: ringkasan petugas jaga hari ini di Dashboard
+// card: jumlah petugas per shift hari ini; klik tombol untuk melihat nama
+let buka='';
 function card(){const m=D[now()],h=+today().slice(8);
- return `<div class="jd-card"><h3>Petugas jaga hari ini</h3>${m?`<div class="jd-list">${groups(m,h,'',1,1)||'<p>Tidak ada petugas terjadwal.</p>'}</div>`:'<p>Jadwal dinas bulan ini belum diunggah. Admin dapat mengunggahnya di menu Jadwal Dinas.</p>'}</div>`}
+ const chips=m?[...SHIFT,['Kode tidak terbaca','#888888',null]].map(([j,w,k])=>{const n=m.orang.filter(o=>masuk(o,h,j,k)).length;
+  return n?`<button type="button" class="jd-chip" data-jdc="${j}" aria-expanded="${buka===j}" style="--c:${w}">${j}<b>${n}</b></button>`:''}).join(''):'';
+ return `<div class="jd-card" id="jd-card"><h3>Petugas jaga hari ini</h3>${m?`<div class="jd-chips">${chips}</div>${buka?groups(m,h,'',1,buka):''}`:'<p>Jadwal dinas bulan ini belum diunggah. Admin dapat mengunggahnya di menu Jadwal Dinas.</p>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jdc]');if(!b||!U)return;const j=b.dataset.jdc;buka=buka===j?'':j;$('#jd-card').outerHTML=card();document.querySelector(`[data-jdc="${j}"]`).focus()});
 function result(){const m=D[ym];return groups(m,hari,q.toLowerCase(),ym===now()&&hari===+today().slice(8))||'<p>Nama tidak ditemukan.</p>'}
 function view(){const ks=Object.keys(D).sort();
  const up=U.role==='admin'?'<div class="card jd-up"><label>Unggah PDF jadwal dinas<input type="file" id="jd-file" accept="application/pdf"></label><small>PDF dibaca di perangkat ini. Yang disimpan hanya nama dan kode dinas.</small></div>':'';
