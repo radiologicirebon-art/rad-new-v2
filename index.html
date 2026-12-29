@@ -137,6 +137,13 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 #tvx{position:absolute;right:1.5vw;bottom:1.2vh;opacity:.12;border:0;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}#tvx:hover{opacity:1}
 @media(max-width:768px){.dt{display:none}}
 
+/* ---- Jadwal Dinas ---- */
+.jd-card{margin-bottom:20px}.jd-list{columns:2 300px;column-gap:12px}.jd-s{break-inside:avoid;margin:0 0 12px;padding:14px}
+.jd-s h3{display:flex;justify-content:space-between;margin:0 0 6px;font-size:15px}.jd-s ul{list-style:none;margin:0;padding:0}
+.jd-s li{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-top:1px solid var(--b);font-size:13px}.jd-s li span:last-child{text-align:right;color:#64748b}.jd-s li.on{background:#d5f0f0;font-weight:700}
+.jd-up{margin-bottom:12px}.jd-up input{display:block;margin:8px 0}.jd-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.jd-tools input,.jd-tools select{padding:10px;border:1px solid var(--b);border-radius:10px;font:inherit}.jd-tools input{flex:1;min-width:160px}
+.jd-days{display:flex;gap:4px;overflow-x:auto;padding:6px 0 10px}.jd-days button{flex:none;width:46px;padding:5px 0;border:1px solid var(--b);border-radius:8px;background:#fff;color:#0f172a;cursor:pointer}.jd-days small{display:block;font-size:11px}.jd-days .min{color:#d32020}.jd-days .on{background:#119c9f;color:#fff}
+@media print{body.jd-print *{visibility:hidden}body.jd-print #jd-title,body.jd-print #jd-list,body.jd-print #jd-list *{visibility:visible}body.jd-print #app,body.jd-print #wrap,body.jd-print #main{height:auto;overflow:visible}body.jd-print #sbar{display:none}}
 /* ---- Kalender arsip Laporan Harian ---- */
 .lhc-box{flex:1;min-width:0}
 .lhc{max-width:420px;margin-top:8px}
@@ -524,7 +531,7 @@ const oos=(r,x)=>{const d=STD[r];return !!d&&(x.suhu<d[0]||x.suhu>d[1]||x.kelemb
 const more=(n,t)=>t>LM[n]?`<div class="mr"><button class="btn s" data-a="more" data-n="${n}">Tampilkan lebih banyak (${LM[n]}/${t})</button></div>`:'';
 const dur=ts=>{const h=Math.max(0,Math.floor((Date.now()-ts)/36e5));return h<1?'<1 jam':h<24?h+' jam':Math.floor(h/24)+' hari'};
 // ===== BAGIAN: MENU SIDEBAR — [kode, ikon, nama menu, judul halaman, subjudul]. Mau ganti nama menu? ubah di baris ini =====
-const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['pdf','fa-file-image','Ukurin.PDF','Ukurin.PDF','Ambil gambar asli dari PDF menjadi file JPG'],['pan','fa-teeth','Panoramic.IN','Panoramic.IN','Perjelas foto rontgen panoramik dan tandai gigi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
+const NAV=[['dash','fa-gauge-high','Dashboard','Unit Radiologi','Bantu.IN - Integrated Dashboard'],['jadwal','fa-calendar-check','Jadwal Pasien','Jadwal Pasien','Kelola rencana pemeriksaan radiologi'],['dinas','fa-user-clock','Jadwal Dinas','Jadwal Dinas Petugas','Petugas jaga per tanggal dan shift'],['cobb','fa-bone','Ukurin.COBB','Ukurin.COBB','Gabung foto thoracal dan lumbal, ukur sudut Cobb'],['ctr','fa-heart-pulse','Ukurin.CTR','Ukurin.CTR','Cardio Thoracic Ratio (kardiomegali) dari foto thorax'],['pdf','fa-file-image','Ukurin.PDF','Ukurin.PDF','Ambil gambar asli dari PDF menjadi file JPG'],['pan','fa-teeth','Panoramic.IN','Panoramic.IN','Perjelas foto rontgen panoramik dan tandai gigi'],['tv','fa-tv','TV Jadwal','TV Jadwal Pasien','Tampilan layar TV ruang tunggu'],['suhu','fa-temperature-half','Suhu Ruangan','Monitoring Suhu Ruangan','Suhu & kelembaban tiap ruangan'],['qc','fa-screwdriver-wrench','Sarpras QA/QC','QA & QC Harian Alat','Pemeriksaan mutu alat harian'],['pinjam','fa-box-archive','Peminjaman','Peminjaman Sarpras','Serah terima inventaris'],['linen','fa-shirt','Manajemen Linen','Manajemen Linen Radiologi','Tools transaksi, stok, laundry dan dashboard linen'],['inv','fa-clipboard-list','Inventaris','Inventaris Radiologi','Sumber radiasi, alat ukur, petugas, sertifikat kalibrasi & izin BAPETEN'],['operan','fa-file-signature','Operan Dinas','Operan Dinas Harian','Serah terima antar shift'],['lh','fa-file-medical','Laporan Harian','Dashboard Laporan Harian','Analitik pelayanan dan indikator mutu harian'],['lw','fa-calendar-week','Laporan Mingguan','Dashboard Laporan Mingguan','Perbandingan minggu lalu dan minggu ini: utilisasi dan indikator mutu'],['ai','fa-user-shield','Audit Ino','Audit Ino (Super Admin)','Audit mutu thorax, identifikasi pasien, dan hand hygiene'],['usr','fa-users-gear','Pengguna','Manajemen Pengguna','Kelola akun dan role'],['set','fa-sliders','Pengaturan','Pengaturan Sistem','Ruangan, target mutu, SDM radiografer dan cetak PDF'],['aud','fa-clock-rotate-left','Jejak Audit','Jejak Audit','Riwayat perubahan dan penghapusan data']];
 // ===== BAGIAN: STATE — S = data tiap modul dari Firebase, U = user yang login, cur = halaman yang sedang dibuka =====
 const S={jadwal:[],suhu:[],qc:[],pinjam:[],operan:[],radiasi:[],petugas_rad:[]};let fq='',fs='',fm='',AUD=[],USR=[],CH,U=null,cur='dash',tgl=today(),notifs=[],seen=+localStorage.seen||0,subs=[];
 
@@ -2086,13 +2093,111 @@ const reset=()=>{img=null;name='panoramik';$('inc').checked=true;marks=[];tooth=
 return{html:()=>'<div id="pn-slot"></div>',init:()=>document.getElementById('pn-slot').append(root),reset}})();
 Object.assign(V,{pan:{l:()=>PN.html()}});
 
+// ===== BAGIAN: JADWAL DINAS — admin upload PDF, semua petugas bisa melihat (node "dinas"; NIK tidak disimpan) =====
+const JD=(()=>{
+const BULAN=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+// [judul, warna, kode => jam]
+const SHIFT=[
+ ['Pagi','#e8a300',{P:'07:00 - 14:30'}],
+ ['Pagi MRI','#d9731a',{J23:'09:00 - 16:30',J13:'07:30 - 15:30'}],
+ ['Middle','#8a5cc2',{MS:'10:00 - 17:30',J34:'12:00 - 19:30',J36:'13:00 - 20:30'}],
+ ['Siang','#2e8b57',{S:'14:00 - 21:30'}],
+ ['Malam','#2367c9',{M:''}],
+ ['Non shift','#0b7a75',{NON:'07:30 - 15:30'}],
+ ['Cathlab on call','#c92a5b',{ONCALL:''}],
+ ['Tugas luar','#777777',{LUAR:''}],
+ ['Cuti','#a0522d',{C:''}],
+ ['Libur','#c25b7c',{L:'',TL:'Tukar Libur'}]
+];
+async function baca(file){
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const orang=[];let bulan,tahun,jumlah=0;
+  for(let n=1;n<=pdf.numPages;n++){
+    const items=(await (await pdf.getPage(n)).getTextContent()).items
+      .filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4]+i.width/2,y:i.transform[5]}));
+    for(const i of items){
+      const m=i.s.match(/(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\s+(20\d\d)/i);
+      if(m){bulan=BULAN.indexOf(m[1].toLowerCase());tahun=+m[2];}
+    }
+    // Cari baris tanggal 1..31
+    let kolom=[];
+    for(const a of items.filter(i=>i.s==='1')){
+      const r=items.filter(i=>Math.abs(i.y-a.y)<3&&/^\d{1,2}$/.test(i.s)&&i.x>=a.x).sort((p,q)=>p.x-q.x);
+      if(r.length>=28&&r.every((v,k)=>+v.s===k+1)){kolom=r.map(v=>v.x);break;}
+    }
+    if(!kolom.length)continue;
+    jumlah=kolom.length;
+    const lebar=(kolom[jumlah-1]-kolom[0])/(jumlah-1);
+    const baris=items.filter(i=>/^\d{9}$/.test(i.s)).sort((a,b)=>b.y-a.y).map(nik=>{
+      const nama=items.filter(i=>Math.abs(i.y-nik.y)<5&&i.x>nik.x&&i.x<kolom[0]-lebar/2).sort((a,b)=>a.x-b.x).map(i=>i.s).join(' ');
+      return {nama,y:nik.y,kode:{}};
+    });
+    for(const i of items){
+      const k=i.s.toUpperCase().replace(/\s/g,'');
+      if(!SHIFT.some(s=>k in s[2])||i.x<kolom[0]-lebar*.7||i.x>kolom[jumlah-1]+lebar*.7)continue;
+      let b,jarak=7;
+      for(const r of baris){const d=Math.abs(r.y-i.y);if(d<jarak){jarak=d;b=r;}}
+      if(!b)continue;
+      let t=0;
+      kolom.forEach((x,j)=>{if(Math.abs(x-i.x)<Math.abs(kolom[t]-i.x))t=j;});
+      b.kode[t+1]=k;
+    }
+    orang.push(...baris);
+  }
+  if(!orang.length||bulan===undefined)throw new Error('format');
+  return {orang,bulan,tahun,jumlah};
+}
+
+let D={},ym='',hari=0,q='';
+const now=()=>today().slice(0,7);
+const nm=k=>new Date(k+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+// aktif: apakah jam sekarang berada di rentang "07:00 - 14:30"
+const aktif=j=>{if(!j||!/\d/.test(j))return false;const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),[a,b]=j.split(' - ');return t>=a&&t<b};
+function groups(m,h,cari,live,hanyaJaga){const g=[...SHIFT,['Kode tidak terbaca','#888888',null]];
+ return g.filter(x=>!hanyaJaga||(x[2]&&!['Tugas luar','Cuti','Libur'].includes(x[0]))).map(([judul,warna,kode])=>{
+  const isi=m.orang.filter(o=>o.n.toLowerCase().includes(cari)&&(kode?Object.hasOwn(kode,o.k[h]||''):!o.k[h]));
+  if(!isi.length)return'';
+  return `<div class="card jd-s" style="border-left:5px solid ${warna}"><h3><span>${judul}</span><span>${isi.length} orang</span></h3><ul>${isi.map(o=>{const c=o.k[h]||'',j=c&&kode[c]||'',on=live&&aktif(j);
+   return `<li class="${on?'on':''}"><span>${esc(o.n)}</span><span>${esc(c?c+(j?', '+j:''):'cek PDF')}${on?' · sedang dinas':''}</span></li>`}).join('')}</ul></div>`}).join('')}
+// card: ringkasan petugas jaga hari ini di Dashboard
+function card(){const m=D[now()],h=+today().slice(8);
+ return `<div class="jd-card"><h3>Petugas jaga hari ini</h3>${m?`<div class="jd-list">${groups(m,h,'',1,1)||'<p>Tidak ada petugas terjadwal.</p>'}</div>`:'<p>Jadwal dinas bulan ini belum diunggah. Admin dapat mengunggahnya di menu Jadwal Dinas.</p>'}</div>`}
+function result(){const m=D[ym];return groups(m,hari,q.toLowerCase(),ym===now()&&hari===+today().slice(8))||'<p>Nama tidak ditemukan.</p>'}
+function view(){const ks=Object.keys(D).sort();
+ const up=U.role==='admin'?'<div class="card jd-up"><label>Unggah PDF jadwal dinas<input type="file" id="jd-file" accept="application/pdf"></label><small>PDF dibaca di perangkat ini. Yang disimpan hanya nama dan kode dinas.</small></div>':'';
+ if(!ks.length)return up+'<div class="card">Belum ada jadwal dinas tersimpan.</div>';
+ if(!D[ym]){ym=D[now()]?now():ks[ks.length-1];hari=0}
+ const m=D[ym];if(!hari||hari>m.jumlah)hari=ym===now()?+today().slice(8):1;
+ const[y,b]=ym.split('-').map(Number);
+ return up+`<div class="jd-tools"><select id="jd-ym" aria-label="Bulan">${ks.map(k=>`<option value="${k}"${k===ym?' selected':''}>${nm(k)}</option>`).join('')}</select><input id="jd-q" placeholder="Cari nama petugas" value="${esc(q)}"><button type="button" class="btn" data-jd="salin">Salin untuk WhatsApp</button><button type="button" class="btn s" data-jd="cetak">Cetak</button></div>
+<div class="jd-days">${Array.from({length:m.jumlah},(_,i)=>{const d=new Date(y,b-1,i+1);return `<button type="button" data-jd="${i+1}" class="${d.getDay()?'':'min'} ${i+1===hari?'on':''}"><small>${d.toLocaleDateString('id-ID',{weekday:'short'})}</small><b>${i+1}</b></button>`}).join('')}</div>
+<h3 id="jd-title">${new Date(y,b-1,hari).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3><div class="jd-list" id="jd-list">${result()}</div>`}
+async function upload(f){try{toast('Membaca jadwal…',0,1);
+  if(!window.pdfjsLib)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const r=await baca(f),k=r.tahun+'-'+String(r.bulan+1).padStart(2,'0'),data=JSON.stringify(r.orang.map(o=>({n:o.nama,k:o.kode})));
+  if(!await ask((D[k]?'Timpa':'Simpan')+' jadwal '+nm(k)+' ('+r.orang.length+' petugas terbaca)?'))return;
+  const ada=!!D[k];await db.ref('dinas/'+k).set({bulan:k,jumlah:r.jumlah,data,...base()});
+  audit(ada?'ubah':'tambah','dinas',k,'Jadwal dinas '+nm(k)+' diunggah');ym=k;hari=0;toast('Jadwal dinas tersimpan ✓');list()}
+ catch(x){toast(x.message==='format'?'Jadwal tidak terbaca. Pastikan PDF berisi teks (bukan hasil foto) dan formatnya sama.':x.code==='PERMISSION_DENIED'?'Ditolak server. Publikasikan Rules Firebase yang baru.':'Gagal: '+(x.message||'periksa internet'),1)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jd]');if(!b||!U)return;const a=b.dataset.jd;
+ if(a==='cetak'){document.body.classList.add('jd-print');window.print();document.body.classList.remove('jd-print')}
+ else if(a==='salin'){const t='*Jadwal Radiologi, '+$('#jd-title').textContent+'*\n'+[...document.querySelectorAll('#jd-list .jd-s')].map(c=>'\n*'+c.querySelector('h3 span').textContent+'*\n'+[...c.querySelectorAll('li')].map(li=>'- '+li.firstChild.textContent).join('\n')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast('Tersalin ✓'),()=>toast('Gagal menyalin',1))}
+ else{hari=+a;list()}});
+document.addEventListener('change',e=>{if(e.target.id==='jd-file'&&e.target.files[0])upload(e.target.files[0]);else if(e.target.id==='jd-ym'){ym=e.target.value;hari=0;list()}});
+document.addEventListener('input',e=>{if(e.target.id==='jd-q'){q=e.target.value;$('#jd-list').innerHTML=result()}});
+return{view,card,set(v){D={};Object.entries(v||{}).forEach(([k,x])=>{try{D[k]={jumlah:x.jumlah,orang:JSON.parse(x.data)}}catch(_){}})},reset(){D={};ym='';hari=0;q=''}}})();
+Object.assign(V,{dinas:{l:()=>JD.view()}});
+const dashLama=V.dash.l;V.dash.l=function(){return JD.card()+dashLama.call(this)};
+
 // ---------- Render ----------
 // Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, Ukurin.PDF, dan Panoramic.IN
 function navItem(n,p){const a=n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`;
   if(n[0]==='ctr'||n[0]==='pdf'||n[0]==='pan')return'';if(n[0]!=='cobb')return a(n);
   return`<details class="nfo"${p==='cobb'||p==='ctr'||p==='pdf'||p==='pan'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}${a(NAV.find(x=>x[0]==='pdf'))}${a(NAV.find(x=>x[0]==='pan'))}</details>`}
 // Kelompok menu samping: [judul, daftar kode halaman]. Urutan di sini = urutan tampil.
-const GRP=[['Utama',['dash','jadwal','tv']],['Alat bantu',['cobb']],['Alat & ruangan',['suhu','qc','pinjam','linen','inv']],['Operan & laporan',['operan','lh','lw','ai']],['Administrasi',['usr','set','aud']]];
+const GRP=[['Utama',['dash','jadwal','dinas','tv']],['Alat bantu',['cobb']],['Alat & ruangan',['suhu','qc','pinjam','linen','inv']],['Operan & laporan',['operan','lh','lw','ai']],['Administrasi',['usr','set','aud']]];
 function navMenu(p){return GRP.map(([j,ks])=>{const h=ks.filter(k=>k==='ai'?AI.sup:(!['usr','set','aud'].includes(k)||U.role==='admin')).map(k=>navItem(NAV.find(n=>n[0]===k),p)).join('');
   return h?`<p class="nl">${j}</p>${h}`:''}).join('')}
 // go: pindah halaman/menu, lalu gambar form + daftar
@@ -3360,6 +3465,7 @@ auth.onAuthStateChanged(async u=>{
   const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
+  JD.reset();const jd=db.ref('dinas').orderByKey().limitToLast(6);subs.push(jd);jd.on('value',s=>{JD.set(s.val());if(cur==='dinas'||cur==='dash')list()},()=>toast('Jadwal dinas belum bisa diakses. Periksa Rules Firebase node dinas.',1));
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(400);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
   LIN.reset();LIN.start();AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
   overShown=false;setTimeout(chkOver,6000);
