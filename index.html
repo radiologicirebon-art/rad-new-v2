@@ -135,6 +135,27 @@ body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15
 #tvx{position:absolute;right:1.5vw;bottom:1.2vh;opacity:.12;border:0;border-radius:99px;padding:8px 16px;font-weight:700;cursor:pointer}#tvx:hover{opacity:1}
 @media(max-width:768px){.dt{display:none}}
 
+/* ---- Kalender arsip Laporan Harian ---- */
+.lhc-box{flex:1;min-width:0}
+.lhc{max-width:420px;margin-top:8px}
+.lhc-nav{display:flex;gap:6px;margin-bottom:8px}
+.lhc-nav select{flex:1;min-width:0;padding:8px;border:1px solid var(--b);border-radius:8px;font:inherit;font-weight:800;background:#fff;color:#0f172a}
+.lhc-nav button{width:40px;border:1px solid var(--b);border-radius:8px;background:#fff;color:#0f172a;font-size:20px;cursor:pointer}
+.lhc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.lhc-grid em{font-style:normal;font-size:12px;font-weight:800;padding:4px 0}
+.lhc-grid button{height:38px;border:2px solid transparent;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.lhc .red{color:#d32020}
+.lhc-grid button.cb,.lhc-key .k2{background:#fde8e8}
+.lhc-grid button.has{background:#d5f0f0;border-color:#119c9f}
+.lhc-grid button.sel{background:#119c9f;color:#fff;border-color:#0a3d3e}
+.lhc-grid button.sel.red{background:#c81e1e}
+.lhc-grid button.now{text-decoration:underline;text-underline-offset:4px}
+.lhc button:focus-visible{outline:3px solid #f58320;outline-offset:1px}
+.lhc-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;margin:8px 0}
+.lhc-key span[class^=k]{width:12px;height:12px;border-radius:3px;margin-left:4px}
+.lhc-key .k1{background:#d5f0f0;border:2px solid #119c9f}
+.lhc-hol{list-style:none;margin:0;padding:0;font-size:12px;line-height:1.8;color:#d32020}
+.lhc-hol b{display:inline-block;width:22px}
 /* ---- v2.4 Dashboard Laporan Harian ---- */
 .lh{display:grid;gap:20px;min-width:0}
 .lh-hero{position:relative;overflow:hidden;border-radius:24px;padding:30px 34px;color:#fff;background:radial-gradient(circle at 88% -10%,#f5832066 0,transparent 42%),radial-gradient(circle at 10% 120%,#ffffff1f 0,transparent 40%),linear-gradient(135deg,#0a3d3e 0%,#119c9f 100%);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;box-shadow:0 22px 44px #119c9f33}
@@ -2583,10 +2604,38 @@ function draw(){CHL.forEach(c=>c.destroy());CHL=[];if(!window.Chart)return;Q.for
 
 // ----- formulir & arsip -----
 const opts=()=>'<option value="">— Pilih tanggal laporan —</option>'+Object.keys(st.arch).sort().reverse().map(k=>`<option value="${k}">${esc(fdf(k))}</option>`).join('');
+// ----- kalender arsip (Minggu, libur nasional & cuti bersama) -----
+// Sumber: SKB 3 Menteri 2026 dan 2027. Tambahkan tahun baru di sini. Awalan * = cuti bersama.
+const HL={
+2026:'01-01 Tahun Baru Masehi|01-16 Isra Mikraj|02-16 *Imlek|02-17 Tahun Baru Imlek|03-18 *Nyepi|03-19 Hari Suci Nyepi|03-20 *Idulfitri|03-21 Idulfitri|03-22 Idulfitri|03-23 *Idulfitri|03-24 *Idulfitri|04-03 Wafat Yesus Kristus|04-05 Paskah|05-01 Hari Buruh|05-14 Kenaikan Yesus Kristus|05-15 *Kenaikan Yesus Kristus|05-27 Iduladha|05-28 *Iduladha|05-31 Waisak|06-01 Hari Lahir Pancasila|06-16 Tahun Baru Islam|08-17 Hari Kemerdekaan|08-25 Maulid Nabi|12-24 *Natal|12-25 Natal',
+2027:'01-01 Tahun Baru Masehi|01-05 Isra Mikraj|02-05 *Imlek|02-06 Tahun Baru Imlek|03-08 Hari Suci Nyepi|03-09 *Idulfitri|03-10 Idulfitri|03-11 Idulfitri|03-12 *Idulfitri|03-15 *Idulfitri|03-25 *Wafat Yesus Kristus|03-26 Wafat Yesus Kristus|03-28 Paskah|05-01 Hari Buruh|05-06 Kenaikan Yesus Kristus|05-17 Iduladha|05-18 *Iduladha|05-19 *Waisak|05-20 Waisak|06-01 Hari Lahir Pancasila|06-06 Tahun Baru Islam|08-15 Maulid Nabi|08-17 Hari Kemerdekaan|12-24 *Natal|12-25 Natal|12-26 Isra Mikraj'};
+const hol=k=>{const v=(HL[k.slice(0,4)]||'').split('|').find(x=>x.startsWith(k.slice(5)+' '));if(!v)return null;const n=v.slice(6);return n[0]==='*'?{n:'Cuti bersama '+n.slice(1),c:1}:{n}};
+const BLN='Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
+let vm='';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// selKey: tanggal arsip yang isinya sedang ditampilkan
+const selKey=()=>{if(!st.txt)return'';const d=iso(parse(st.txt).tgl||''),r=st.arch[d];return r&&String(r.teks).trim()===st.txt.trim()?d:''};
+function cal(){const sel=selKey(),now=ymd(new Date()),ks=Object.keys(st.arch).sort();
+ if(!vm)vm=(sel||ks[ks.length-1]||now).slice(0,7);
+ const[y,m]=vm.split('-').map(Number),first=new Date(y,m-1,1).getDay(),len=new Date(y,m,0).getDate(),ys=[...new Set([y,+now.slice(0,4),...Object.keys(HL).map(Number),...ks.map(k=>+k.slice(0,4))])].sort();
+ let cells='<i></i>'.repeat(first),list=[],n=0;
+ for(let i=1;i<=len;i++){const k=vm+'-'+String(i).padStart(2,'0'),h=hol(k),has=!!st.arch[k];if(has)n++;if(h)list.push(`<li class="${h.c?'cb':''}"><b>${i}</b> ${h.n}</li>`);
+  const cls=[(first+i-1)%7===0?'red':'',h?(h.c?'red cb':'red'):'',has?'has':'',k===sel?'sel':'',k===now?'now':''].join(' '),t=fdf(k)+(h?', '+h.n:'')+(has?', ada laporan':', belum ada laporan');
+  cells+=`<button type="button" class="${cls}" data-day="${k}" title="${t}" aria-label="${t}" aria-pressed="${k===sel}">${i}</button>`}
+ return `<div class="lhc-nav"><button type="button" data-mv="-1" aria-label="Bulan sebelumnya">‹</button><select data-cm aria-label="Bulan">${BLN.map((b,i)=>`<option value="${i+1}"${i+1===m?' selected':''}>${b}</option>`).join('')}</select><select data-cy aria-label="Tahun">${ys.map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('')}</select><button type="button" data-mv="1" aria-label="Bulan berikutnya">›</button></div>
+<div class="lhc-grid">${['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map((d,i)=>`<em class="${i?'':'red'}">${d}</em>`).join('')}${cells}</div>
+<p class="lhc-key"><span class="k1"></span>Ada laporan (${n})<span class="k2"></span>Cuti bersama <span class="red">Merah: Minggu dan libur nasional</span></p>${list.length?`<ul class="lhc-hol">${list.join('')}</ul>`:''}${HL[y]?'':`<p class="lhc-key">Daftar libur ${y} belum dimasukkan.</p>`}`}
+// paint: gambar ulang kalender dan samakan pilihan tersembunyi (dipakai tombol Hapus)
+function paint(){const c=$('#lhcal');if(!c)return;c.innerHTML=cal();const s=$('#lha');if(s){s.innerHTML=opts();s.value=selKey()}}
+document.addEventListener('click',e=>{const b=e.target.closest('#lhcal button');if(!b)return;
+ if(b.dataset.mv){const[y,m]=vm.split('-').map(Number);vm=ymd(new Date(y,m-1+ +b.dataset.mv,1)).slice(0,7);return paint()}
+ const k=b.dataset.day,r=st.arch[k];if(!r)return toast('Belum ada laporan tanggal '+fdf(k),1);
+ st.txt=r.teks;$('#lht').value=r.teks;list();paint()});
+document.addEventListener('change',e=>{const c=e.target.closest('#lhcal');if(!c)return;vm=c.querySelector('[data-cy]').value+'-'+String(c.querySelector('[data-cm]').value).padStart(2,'0');paint()});
 // form: kolom tempel teks laporan + pilihan arsip
 function form(){return `<h3>Input Laporan Harian</h3><div class="lh-fm"><label>Tempel teks laporan harian<textarea id="lht" rows="8" spellcheck="false" placeholder="LAPORAN HARIAN RADIOLOGI&#10;Hari/Tanggal Kamis, 3 Desember 2026&#10;&#10;A. PEMERIKSAAN RONTGEN&#10;Jumlah: ...">${esc(st.txt)}</textarea></label>
 <div class="lh-act"><button type="button" class="btn" data-lh="show"><i class="fa-solid fa-chart-pie"></i> Tampilkan Dashboard</button><button type="button" class="btn" style="background:var(--o)" data-lh="save"><i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Arsip</button><button type="button" class="btn" style="background:#475569" data-lh="print"><i class="fa-solid fa-print"></i> Cetak / PDF</button><button type="button" class="btn s" style="background:#94a3b8;padding:12px 14px" data-lh="sample">Contoh</button></div>
-<div class="lh-arc"><label>Arsip laporan tersimpan<select id="lha">${opts()}</select></label>${U.role==='admin'?'<button type="button" class="btn s" style="background:var(--bad);padding:12px 16px" data-lh="del"><i class="fa-solid fa-trash"></i> Hapus</button>':''}</div>
+<div class="lh-arc"><div class="lhc-box"><b>Arsip laporan tersimpan</b><div id="lhcal" class="lhc">${cal()}</div><select id="lha" hidden>${opts().replace(`value="${selKey()||'-'}"`,'$& selected')}</select></div>${U.role==='admin'?'<button type="button" class="btn s" style="background:var(--bad);padding:12px 16px" data-lh="del"><i class="fa-solid fa-trash"></i> Hapus</button>':''}</div>
 <p class="m" style="margin:0;font-size:12px;line-height:1.6">Laporan tersimpan di server dan bisa dibuka dari perangkat mana pun oleh petugas terdaftar. Satu laporan per tanggal; pembuat atau admin dapat memperbaruinya.</p></div>`}
 // save: simpan laporan harian ke arsip (node "laporan")
 async function save(){const t=($('#lht').value||'').trim();st.txt=t;const R=parse(t),d=iso(R.tgl||'');
@@ -2682,22 +2731,22 @@ function popup(is,o){const n=k=>is.filter(x=>x.sev===k).length;
 
 // Klik tombol di Laporan Harian (simpan, hapus, pemeriksa format, dll)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!b||!U)return;const a=b.dataset.lh;
- if(a==='show'){st.txt=($('#lht').value||'').trim();list();if(st.txt){const is=chk(st.txt);if(is.some(x=>x.sev!=='info'))popup(is)}}
+ if(a==='show'){st.txt=($('#lht').value||'').trim();list();paint();if(st.txt){const is=chk(st.txt);if(is.some(x=>x.sev!=='info'))popup(is)}}
  else if(a==='iss'){popup(chk(st.txt))}
  else if(a==='tgsave')tgSave();
  else if(a==='tgreset')tgReset();
  else if(a==='save')save();
  else if(a==='del')del();
  else if(a==='print')window.print();
- else if(a==='sample'){st.txt=SAMPLE;const ta=$('#lht');if(ta)ta.value=SAMPLE;list()}
+ else if(a==='sample'){st.txt=SAMPLE;const ta=$('#lht');if(ta)ta.value=SAMPLE;list();paint()}
  else if(a==='flt'){st.flt=b.dataset.v;list()}
  else if(a==='go'){const el=document.getElementById(b.dataset.id);el&&el.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('change',e=>{if(e.target.id!=='lha')return;const r=st.arch[e.target.value];if(r){st.txt=r.teks;$('#lht').value=r.teks;list()}});
 return{form,view,draw,arch:()=>st.arch,setTG,tgEd,tgRefresh,chk,
  X:{ver:()=>TGV,parse,vl,stt,fmt,C,SL,T,ch,dn,arch:()=>st.arch,kill(){CHL.forEach(c=>{try{c.destroy()}catch(_){}});CHL=[]}},
  set(v){st.arch=v||{};if(!st.txt){const k=Object.keys(st.arch).sort().pop();if(k){st.txt=st.arch[k].teks;const ta=$('#lht');if(ta&&!ta.value)ta.value=st.txt}}
-  if(cur==='lh'||cur==='lw'){const s=$('#lha');if(s)s.innerHTML=opts();list()}if(cur==='set')tgRefresh()},
- reset(){st.arch={};st.txt='';st.flt='all'}}})();
+  if(cur==='lh'||cur==='lw'){list();paint()}if(cur==='set')tgRefresh()},
+ reset(){vm='';st.arch={};st.txt='';st.flt='all'}}})();
 // Daftarkan halaman Laporan Harian ke menu
 Object.assign(V,{lh:{f:()=>AI.unlocked()?LH.form():'',l:()=>AI.unlocked()?LH.view():''}});
 
@@ -3305,7 +3354,7 @@ auth.onAuthStateChanged(async u=>{
   const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
-  LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(60);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
+  LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(400);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
   LIN.reset();LIN.start();AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
   overShown=false;setTimeout(chkOver,6000);
   go('dash')});
