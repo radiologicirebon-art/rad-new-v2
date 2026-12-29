@@ -50,9 +50,11 @@ html,body{height:100%;overflow:hidden}
 .sh0{padding:24px;background:#0a0a0a;display:flex;justify-content:space-between;align-items:center}
 .sh0 h1{margin:0;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}.sh0 h1 i{color:var(--o);margin-right:8px}
 .sh0 p{margin:4px 0 0;color:var(--t);font-size:10px;letter-spacing:.15em;text-transform:uppercase}.sh0 .mo{color:#fff}
-#nav{flex:1;padding:16px;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
-.nl{margin:8px 12px 4px;font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:#94a3b8}
-.sb{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:12px;cursor:pointer;font-weight:600;color:#334155;transition:.2s;border-right:4px solid transparent}
+#nav{flex:1;padding:8px 12px 16px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+#nav>*{flex:none}
+.nl:first-child{margin-top:4px;padding-top:0;border-top:0}
+.nl{margin:14px 12px 4px;padding-top:10px;border-top:1px solid var(--b);font-size:10px;font-weight:900;letter-spacing:.15em;text-transform:uppercase;color:#94a3b8}
+.sb{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600;color:#334155;transition:.2s;border-right:4px solid transparent}
 .nfo>summary{list-style:none;flex:none}.nfo>summary::-webkit-details-marker{display:none}.nfo>summary::after{content:"▸";margin-left:auto}.nfo[open]>summary::after{content:"▾"}.nfo>a{margin:4px 0 0 18px}body.mini .nfo>a{margin-left:0}.nfo{flex:none}
 .sb i{width:20px;text-align:center;color:var(--t)}.sb:hover{background:#f1f5f9}
 .sb.on{background:linear-gradient(90deg,#119c9f22,#119c9f0d);color:var(--t);border-right-color:var(--o)}
@@ -121,7 +123,7 @@ dialog{border:0;border-radius:20px;padding:24px;width:min(400px,calc(var(--aw) -
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:800;background:#f1f5f9;color:#475569;margin:0 6px 6px 0}.chip.ok{background:#ecfdf5;color:var(--ok)}.chip.bad{background:#fef2f2;color:var(--bad)}
 .mr{padding:14px;text-align:center}
 #sbar{transition:transform .3s,width .25s}.dt{border:0;background:none;font-size:18px;color:#475569;cursor:pointer;padding:6px 8px}
-body.mini #sbar{width:76px}body.mini .sh0{justify-content:center;padding:24px 0}body.mini .sh0 h1{font-size:0}body.mini .sh0 h1 i{font-size:22px;margin:0}body.mini .sh0 p,body.mini .nl,body.mini .sf>div{display:none}
+body.mini #sbar{width:76px}body.mini .sh0{justify-content:center;padding:24px 0}body.mini .sh0 h1{font-size:0}body.mini .sh0 h1 i{font-size:22px;margin:0}body.mini .sh0 p,body.mini .sf>div{display:none}body.mini .nl{display:block;font-size:0;margin:6px 8px;padding:0}body.mini .nl:first-child{display:none}
 body.mini #nav{padding:16px 10px}body.mini .sb{justify-content:center;padding:15px 0;font-size:0;border-right:0}body.mini .sb i{font-size:17px;width:auto}body.mini .sb.on{box-shadow:inset 4px 0 0 var(--o)}body.mini .sf{justify-content:center;padding:14px 0}body.mini #mt i{transform:rotate(180deg)}
 .cw{position:relative;height:250px}
 /* LAYAR TV JADWAL PASIEN */
@@ -2089,10 +2091,14 @@ Object.assign(V,{pan:{l:()=>PN.html()}});
 function navItem(n,p){const a=n=>`<a data-p="${n[0]}" title="${n[2]}" class="sb ${n[0]===p?'on':''}"><i class="fa-solid ${n[1]}"></i>${n[2]}</a>`;
   if(n[0]==='ctr'||n[0]==='pdf'||n[0]==='pan')return'';if(n[0]!=='cobb')return a(n);
   return`<details class="nfo"${p==='cobb'||p==='ctr'||p==='pdf'||p==='pan'?' open':''}><summary class="sb" title="Bantu.IN Ukur"><i class="fa-solid fa-folder"></i>Bantu.IN Ukur</summary>${a(n)}${a(NAV.find(x=>x[0]==='ctr'))}${a(NAV.find(x=>x[0]==='pdf'))}${a(NAV.find(x=>x[0]==='pan'))}</details>`}
+// Kelompok menu samping: [judul, daftar kode halaman]. Urutan di sini = urutan tampil.
+const GRP=[['Utama',['dash','jadwal','tv']],['Alat bantu',['cobb']],['Alat & ruangan',['suhu','qc','pinjam','linen','inv']],['Operan & laporan',['operan','lh','lw','ai']],['Administrasi',['usr','set','aud']]];
+function navMenu(p){return GRP.map(([j,ks])=>{const h=ks.filter(k=>k==='ai'?AI.sup:(!['usr','set','aud'].includes(k)||U.role==='admin')).map(k=>navItem(NAV.find(n=>n[0]===k),p)).join('');
+  return h?`<p class="nl">${j}</p>${h}`:''}).join('')}
 // go: pindah halaman/menu, lalu gambar form + daftar
 function go(p){if(p==='lh'&&!AI.unlocked()){if(AI.sup)AI.gate('lh');else toast('Laporan Harian hanya dapat dibuka oleh Super Admin',1);return}
   cur=p;const N=NAV.find(n=>n[0]===p);
-  $('#nav').innerHTML='<p class="nl">Menu Utama</p>'+NAV.filter(n=>n[0]==='ai'?AI.sup:(!['usr','set','aud'].includes(n[0])||U.role==='admin')).map(n=>navItem(n,p)).join('');
+  $('#nav').innerHTML=navMenu(p);
   $('#main').innerHTML=((p==='pinjam'||p==='operan')?`<div class="ph" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>${p==='pinjam'?'<button class="btn" data-lap="open" title="Laporan manajemen utilisasi USG portabel"><i class="fa-solid fa-chart-line"></i> Laporan Utilisasi</button>':'<button class="btn" data-op="open" title="Lihat operan dinas terakhir dalam bentuk window"><i class="fa-solid fa-eye"></i> Intip Operan Terakhir</button>'}</div>`:`<div class="ph"><h2><span class="bar"></span>${N[3]}</h2><p>${N[4]}</p></div>`)+(V[p].f?`<div class="card">${V[p].f()}</div>`:'')+`<div class="card${p==='dash'||p==='lh'||p==='lw'||p==='ai'||p==='linen'||p==='cobb'||p==='ctr'||p==='pdf'?' plain':''}" id="list"></div>`;
   list();$('#sbar').classList.remove('open');$('#ov').classList.remove('show');$('#main').scrollTop=0;
   if(p==='suhu')hint()}
