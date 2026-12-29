@@ -3573,6 +3573,32 @@ function lapXl(){if(!window.XLSX)return alert('Library Excel belum termuat, peri
  ad('Pola Waktu',[['Jam Mulai','Jumlah'],...d.H.map((v,i)=>[String(i).padStart(2,'0')+':00',v]),[],['Hari','Jumlah'],...[1,2,3,4,5,6,0].map(i=>[LHR[i],d.Wd[i]])],[14,10]);
  ad('Rincian',[['Tgl Pinjam','Peminjam','Unit','Petugas','Lama','Pengembalian','Kondisi','Lanjutan'],...lapDet(d)],[18,28,20,28,14,18,18,10]);
  XLSX.writeFile(wb,`Laporan_Utilisasi_USG_${d.a}_${d.b}.xlsx`)}
+// lapGrafik: grafik PDF digambar langsung (tajam), tiap grafik punya judul, angka, dan penjelasan
+function lapGrafik(doc,d,{W,M,T,y}){
+ const CW=W-2*M,O=[245,131,32],n1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+ const txt=(t,x,yy,sz,c,o,b)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...c);doc.text(pdfSx(String(t)),x,yy,o)};
+ const judul=(t,ket)=>{if(y+80>279){doc.addPage();y=18}txt(t,M,y+3,11,T,{},1);doc.setFont('helvetica','normal');doc.setFontSize(8.5);const L=doc.splitTextToSize(pdfSx(ket),CW);txt('',M,y,8.5,[71,85,105]);doc.text(L,M,y+8);y+=8+L.length*3.8+3};
+ const tegak=(lab,val,h,warna,fs)=>{const mx=Math.max(1,...val),w=CW/val.length;val.forEach((v,i)=>{const bh=v/mx*(h-6),x=M+i*w;doc.setFillColor(...warna(v));if(bh>0)doc.rect(x+w*.14,y+h-bh,w*.72,bh,'F');
+   txt(n1(v),x+w/2,y+h-bh-1.2,fs,[30,41,59],{align:'center'},1);txt(lab[i],x+w/2,y+h+4,fs,[71,85,105],{align:'center'})});doc.setDrawColor(148,163,184);doc.line(M,y+h,M+CW,y+h);y+=h+11};
+ doc.addPage();y=18;txt('C. Grafik',M,y,13,T,{},1);y+=5;
+ // 1. jam pemakaian per periode
+ const jam=d.B.map(k=>k.bz/36e5),top=d.B.reduce((a,k)=>k.bz>a.bz?k:a,d.B[0]),harian=d.per==='Harian';
+ judul('1. Berapa jam alat dipakai tiap '+(harian?'tanggal':'bulan')+'?',`Angka di atas batang = jam alat berada di luar Radiologi.${harian?' Maksimal 24 jam. Hijau: lebih dari 60% (sibuk), oranye: 25-60% (sedang), merah: di bawah 25% (sepi).':''} Tertinggi: ${top.l} (${n1(top.bz/36e5)} jam).`);
+ const wr=v=>!harian?T:v>14.4?[16,150,105]:v>=6?O:[220,38,38];
+ tegak(d.B.map(k=>harian?k.l.slice(0,2):k.l),jam.map(v=>Math.round(v)),48,wr,6.5);
+ // 2. unit peminjam
+ const u=d.un.slice(0,8),mu=Math.max(1,...u.map(g=>g.ms));
+ judul('2. Unit mana yang paling lama memakai alat?',u.length?`8 unit teratas, diurutkan dari total jam pinjam. Paling lama: ${u[0].k} (${n1(u[0].ms/36e5)} jam, ${u[0].n} kali pinjam).`:'Belum ada peminjaman pada periode ini.');
+ u.forEach(g=>{txt(g.k.slice(0,28),M,y+3.6,8,[30,41,59]);const bw=g.ms/mu*(CW-92);doc.setFillColor(...T);doc.rect(M+52,y,Math.max(.5,bw),4.6,'F');txt(n1(g.ms/36e5)+' jam ('+g.n+'x)',M+54+bw,y+3.6,8,[30,41,59],{},1);y+=6.4});y+=6;
+ // 3. jam mulai pinjam, dikelompokkan per 3 jam
+ const bl=Array.from({length:8},(_,i)=>d.H.slice(i*3,i*3+3).reduce((a,b)=>a+b,0)),p2=v=>String(v).padStart(2,'0'),lb=bl.map((_,i)=>p2(i*3)+'-'+p2(i*3+3)),ib=bl.indexOf(Math.max(...bl));
+ judul('3. Jam berapa alat paling sering dipinjam?',`Angka = berapa kali peminjaman dimulai pada rentang jam tersebut.${d.n?` Paling ramai pukul ${lb[ib]} (${bl[ib]} kali).`:''}`);
+ tegak(lb,bl,30,()=>O,8);
+ // 4. hari peminjaman
+ const wo=[1,2,3,4,5,6,0],hv=wo.map(i=>d.Wd[i]),ih=hv.indexOf(Math.max(...hv));
+ judul('4. Hari apa alat paling sering dipinjam?',`Angka = jumlah peminjaman pada hari tersebut selama periode.${d.n?` Paling sering: ${LHR[wo[ih]]} (${hv[ih]} kali).`:''}`);
+ tegak(wo.map(i=>LHR[i]),hv,28,()=>T,8);
+ return y}
 function lapPdf(){if(!pdfOk())return;const d=LAP.d;if(!d)return;const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=14,T=hx(PDFC.c3),tot=d.inP.reduce((s,r)=>s+r.e-r.s,0);
  pdfKop(doc,W,M,'LAPORAN UTILISASI USG PORTABEL',ALAT+'  |  Periode '+tglI(d.a)+' s/d '+tglI(d.b));let y=36;
  const nb=h=>{if(y+h>H-18){doc.addPage();y=18}};
@@ -3582,8 +3608,7 @@ function lapPdf(){if(!pdfOk())return;const d=LAP.d;if(!d)return;const doc=new wi
  hd('B. Temuan dan Rekomendasi');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30,41,59);y+=2;
  d.ins.forEach(t=>{const L=doc.splitTextToSize('- '+pdfSx(t),W-2*M);nb(L.length*4.6+2);doc.text(L,M,y+3);y+=L.length*4.6+1.5});
  doc.setFontSize(7.5);doc.setTextColor(100,116,139);const nt=doc.splitTextToSize('Utilisasi = waktu alat sedang dipinjam / total waktu periode (24 jam per hari). Ambang: <25% rendah, 25-60% sedang, >60% tinggi.',W-2*M);doc.text(nt,M,y+3);y+=nt.length*3.6+8;
- const im=(i,x,w)=>{const c=LAP.ch[i]&&LAP.ch[i].canvas;if(!c||!c.width)return 0;const h=Math.min(75,w*c.height/c.width);doc.addImage(c.toDataURL('image/png'),'PNG',x,y,w,h);return h};
- if(LAP.ch.length>=4){hd('C. Grafik');y+=1;nb(80);let h=im(0,M,W-2*M);y+=h+5;nb(60);const w=(W-2*M-6)/2,h2=im(2,M,w);im(3,M+w+6,w);y+=Math.max(h2,40)+8}
+ y=lapGrafik(doc,d,{W,M,T,y});
  hd('D. Utilisasi per Unit Peminjam');tb(['No','Unit','Jumlah','Total Jam','Rata-rata','% Jam','Terakhir Pinjam'],d.un.map((g,i)=>[i+1,g.k,g.n,lhn(g.ms),lh(g.ms/g.n),tot?lpc(g.ms/tot):'-',fdt(g.last)]));
  hd('E. Per Petugas Radiologi (serah terima)');tb(['No','Petugas','Jumlah','Total Jam','Rata-rata'],d.pt.map((g,i)=>[i+1,g.k,g.n,lhn(g.ms),lh(g.ms/g.n)]));
  hd('F. Kondisi Alat saat Dipinjam');tb(['Kondisi','Jumlah','%'],Object.entries(d.kd).map(([k,v])=>[k,v,lpc(v/d.n)]));
