@@ -2199,96 +2199,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-jd]');if(!
 document.addEventListener('change',e=>{if(e.target.id==='jd-file'&&e.target.files[0])upload(e.target.files[0]);else if(e.target.id==='jd-ym'){ym=e.target.value;hari=0;list()}});
 document.addEventListener('input',e=>{if(e.target.id==='jd-q'){q=e.target.value;$('#jd-list').innerHTML=result()}});
 return{view,card,set(v){D={};Object.entries(v||{}).forEach(([k,x])=>{try{D[k]={jumlah:x.jumlah,orang:JSON.parse(x.data)}}catch(_){}})},reset(){D={};ym='';hari=0;q=''}}})();
-// ===== BAGIAN: JADWAL DOKTER SPESIALIS — admin unggah PDF, dibaca otomatis (node "dinas_dr") =====
-const JDR=(()=>{
-// parse: items = teks PDF {s,x,y}; gelap(x,y,r) = porsi piksel gelap di sekitar titik (koordinat PDF)
-function bacaDokter(items,gelap){
-  let bulan,tahun;const BL=['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-  const teks=items.map(i=>i.s).join(' '),m=teks.match(new RegExp('('+BL.join('|')+')\\s*-?\\s*(20\\d\\d)','i'));
-  if(m){bulan=BL.indexOf(m[1].toLowerCase());tahun=+m[2]}
-  const kepala=items.filter(i=>i.s==='1').map(a=>items.filter(i=>Math.abs(i.y-a.y)<3&&/^\d{1,2}$/.test(i.s)&&i.x>=a.x).sort((p,q)=>p.x-q.x))
-    .filter(r=>r.length>=28&&r.every((v,k)=>+v.s===k+1)).sort((a,b)=>b[0].y-a[0].y);
-  if(!m||kepala.length<2)throw new Error('format');
-  const x=kepala[0].map(v=>v.x),jml=x.length,w=(x[jml-1]-x[0])/(jml-1),[atas,bawah]=kepala.map(k=>k[0].y);
-  const nama=(dari,sampai)=>items.filter(i=>/^(\d\s+)?dr\./i.test(i.s)&&i.x<x[0]-w&&i.y<dari&&i.y>sampai).sort((a,b)=>b.y-a.y);
-  const baris1=nama(atas,bawah),baris2=nama(bawah,bawah-150).slice(0,baris1.length);
-  if(!baris1.length||baris2.length!==baris1.length)throw new Error('format');
-  const dok=baris1.map(b=>{let n=items.filter(i=>Math.abs(i.y-b.y)<3&&i.x>=b.x&&i.x<x[0]-w).sort((p,q)=>p.x-q.x).map(i=>i.s).join(' ').replace(/^\d\s+/,'');
-    const kunci=(n.replace(/^dr\.?/i,'').split(',')[0].match(/[A-Za-z]{4,}/)||['????'])[0].slice(0,4).toUpperCase();return{n,kunci,jam:''}});
-  // Jam dinas & jam oncall dari tabel keterangan di bawah
-  const bawahnya=items.filter(i=>i.y<baris2[baris2.length-1].y-20).sort((a,b)=>b.y-a.y||a.x-b.x),garis=[];
-  for(const i of bawahnya){const g=garis[garis.length-1];if(g&&Math.abs(g.y-i.y)<3)g.a.push(i);else garis.push({y:i.y,a:[i]})}
-  const rapi=s=>s.replace(/(\d{2})[,.](\d{2})/g,'$1:$2');let oc='';
-  for(const g of garis){const s=rapi(g.a.sort((a,b)=>a.x-b.x).map(i=>i.s).join(' '));
-    const o=s.match(/pukul\s*(\d\d:\d\d)\s*s\.?\s*\/?d\.?\s*(\d\d:\d\d)/i);if(o)oc=o[1]+' - '+o[2];
-    const d=dok.find(d=>s.toUpperCase().includes(d.kunci)),j=s.match(/(\d\d:\d\d)\s*-\s*(\d\d:\d\d)/);if(d&&j&&!d.jam)d.jam=j[1]+' - '+j[2]}
-  const kol=i=>{const k=Math.round((i.x-x[0])/w);return k>=0&&k<jml&&Math.abs(i.x-x[k])<w*.6?k:-1};
-  const dekat=(rows,y,geser)=>{let t=-1,j=14;rows.forEach((r,n)=>{const d=Math.abs(r.y+geser-y);if(d<j){j=d;t=n}});return t};
-  const hari=x.map(()=>({j:[],k:{},l:-1}));
-  // Tabel atas: kotak centang (oncall) dan C (cuti)
-  x.forEach((cx,h)=>baris1.forEach((r,n)=>{
-    if(items.some(i=>i.s==='C'&&kol(i)===h&&dekat(baris1,i.y,0)===n))hari[h].k[n]='C';
-    else if(gelap(cx,r.y,w)>.65)hari[h].j.push(n)}));
-  // Tabel bawah: kolom libur (nama dokter ditulis tegak) atau kode RO/USG/S/C
-  const isi=items.filter(i=>i.y<bawah-4&&i.y>baris2[baris2.length-1].y-22&&kol(i)>=0);
-  for(let h=0;h<jml;h++){const c=isi.filter(i=>kol(i)===h);
-    if(c.some(i=>!/^(RO|USG|S|C)$/.test(i.s))){
-      const huruf=c.sort((a,b)=>Math.abs(a.x-b.x)>4?a.x-b.x:b.y-a.y).map(i=>i.s).join('').toUpperCase().replace(/[^A-Z]/g,'');
-      const n=dok.findIndex(d=>huruf.includes(d.kunci));hari[h].l=n>=0?n:(hari[h].j.length?hari[h].j[0]:-1);hari[h].lb=1;continue}
-    for(const i of c){
-      // baris kode berada di bawah nama dokter pada baris yang sama
-      let n=-1,j=99;baris2.forEach((r,q)=>{const d=r.y-i.y;if(d>-4&&d<j){j=d;n=q}});
-      if(n>=0)hari[h].k[n]=hari[h].k[n]==='C'&&i.s!=='C'?'C/'+i.s:i.s}}
-  return{bulan:tahun+'-'+String(bulan+1).padStart(2,'0'),jumlah:jml,dok:dok.map(({n,jam})=>({n,jam})),oc,hari};
-}
-// porsi gelap tertinggi dari jendela 8x8 pt di sekitar kotak centang
-function pembacaGelap(canvas,skala){const g=canvas.getContext('2d');return(cx,by,w)=>{
-  const H=canvas.height,x0=Math.round((cx-8)*skala),y0=Math.round(H-(by+15)*skala),lw=Math.round(16*skala),th=Math.round(18*skala),d=g.getImageData(x0,y0,lw,th).data,s=Math.round(8*skala);
-  const gl=(a,b)=>{const p=(b*lw+a)*4;return d[p]+d[p+1]+d[p+2]<250};let maks=0;
-  for(let b=0;b+s<=th;b+=2)for(let a=0;a+s<=lw;a+=2){let n=0;for(let v=0;v<s;v++)for(let u=0;u<s;u++)if(gl(a+u,b+v))n++;if(n>maks)maks=n}
-  return maks/(s*s)}}
-const TUGAS={RO:'Rontgen (RO)',USG:'USG',S:'Dinas sore',C:'Cuti'};
-let D={},ym='';
-const nmBulan=k=>new Date(k+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-const tugas=c=>c.startsWith('C/')?'Jadwal bentrok: Cuti dan '+c.slice(2)+', mohon dicek':TUGAS[c]||c;
-const nm=(m,i)=>esc((m.dok[i]||{n:'?'}).n);
-// isi satu hari: dinas libur, petugas per jam, oncall, cuti
-function isi(m,h){const x=m.hari[h-1];if(!x)return'';
- const li=(a,b)=>`<li style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 4px;border-top:1px solid var(--b)"><b>${a}</b><span>${b}</span></li>`;
- let o='';
- if(x.lb)o+=li(x.l<0?'Nama tidak terbaca, cek PDF':nm(m,x.l),'Dinas hari libur');
- Object.entries(x.k).forEach(([i,c])=>{o+=li(nm(m,i),esc(tugas(c)+(c[0]!=='C'&&m.dok[i].jam?', '+m.dok[i].jam:'')))});
- x.j.forEach(i=>o+=li(nm(m,i),esc('Oncall malam'+(m.oc?', '+m.oc:''))));
- return `<ul style="list-style:none;margin:0;padding:0">${o||li('Tidak ada jadwal','')}</ul>`}
-function card(){const t=today(),m=D[t.slice(0,7)];
- // sebelum jam selesai oncall (pagi), oncall masih milik jadwal kemarin
- let lanjut='';const d=new Date(),jam=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
- if(m&&m.oc&&jam<m.oc.split(' - ')[1]){const k=new Date(Date.parse(t)-864e5).toISOString().slice(0,10),p=D[k.slice(0,7)],x=p&&p.hari[+k.slice(8)-1];
-  if(x&&x.j.length)lanjut=`<p><b>Oncall saat ini (sampai ${esc(m.oc.split(' - ')[1])}):</b> ${x.j.map(i=>nm(p,i)).join(', ')}</p>`}
- return `<div class="card jd-card"><h3>Dokter spesialis hari ini</h3>${m?lanjut+isi(m,+t.slice(8)):'<p>Jadwal dokter bulan ini belum diunggah. Admin dapat mengunggahnya di menu Jadwal Dinas.</p>'}</div>`}
-function view(){const ks=Object.keys(D).sort(),now=today().slice(0,7);
- const up=U.role==='admin'?'<div class="card jd-up"><label>Unggah PDF jadwal dokter<input type="file" id="jdr-file" accept="application/pdf"></label><small>Kotak centang dibaca sebagai oncall malam.</small></div>':'';
- if(!D[ym])ym=D[now]?now:ks[ks.length-1]||'';
- const m=D[ym];
- return `<h2 style="margin:28px 0 10px">Jadwal dokter spesialis</h2>${up}`+(m?`<div class="jd-tools"><select id="jdr-ym" aria-label="Bulan jadwal dokter">${ks.map(k=>`<option value="${k}"${k===ym?' selected':''}>${nmBulan(k)}</option>`).join('')}</select></div>${m.hari.map((x,i)=>`<div class="card" style="margin-bottom:8px"><h3>${new Date(ym+'-'+String(i+1).padStart(2,'0')+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</h3>${isi(m,i+1)}</div>`).join('')}`:'<div class="card">Belum ada jadwal dokter tersimpan.</div>')}
-const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
-async function upload(f){try{toast('Membaca jadwal dokter…',0,1);
-  if(!window.pdfjsLib)await muat('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise,p=await pdf.getPage(1),v=p.getViewport({scale:4}),c=document.createElement('canvas');
-  c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d',{willReadFrequently:true}),viewport:v,intent:'print'}).promise;
-  const items=(await p.getTextContent()).items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4]+i.width/2,y:i.transform[5]}));
-  const r=bacaDokter(items,pembacaGelap(c,4));
-  const bentrok=r.hari.map((x,i)=>Object.values(x.k).some(c=>c.startsWith('C/'))?i+1:0).filter(Boolean),kosong=r.hari.map((x,i)=>x.j.length===1?0:i+1).filter(Boolean);
-  const cek=(bentrok.length?' Bentrok cuti di tanggal '+bentrok.join(', ')+'.':'')+(kosong.length?' Cek oncall tanggal '+kosong.join(', ')+'.':'');
-  if(!await ask((D[r.bulan]?'Timpa':'Simpan')+' jadwal dokter '+nmBulan(r.bulan)+' ('+r.dok.length+' dokter)?'+cek))return;
-  const ada=!!D[r.bulan];await db.ref('dinas_dr/'+r.bulan).set({bulan:r.bulan,jumlah:r.jumlah,data:JSON.stringify({dok:r.dok,oc:r.oc,hari:r.hari}),...base()});
-  audit(ada?'ubah':'tambah','dinas',r.bulan,'Jadwal dokter '+nmBulan(r.bulan)+' diunggah');ym=r.bulan;toast('Jadwal dokter tersimpan ✓');list()}
- catch(x){toast(x.message==='format'?'Jadwal dokter tidak terbaca. Pastikan formatnya sama.':x.code==='PERMISSION_DENIED'?'Ditolak server. Publikasikan Rules Firebase yang baru.':'Gagal: '+(x.message||'periksa internet'),1)}}
-document.addEventListener('change',e=>{if(!U)return;if(e.target.id==='jdr-file'&&e.target.files[0])upload(e.target.files[0]);else if(e.target.id==='jdr-ym'){ym=e.target.value;list()}});
-return{view,card,set(v){D={};Object.entries(v||{}).forEach(([k,x])=>{try{const d=JSON.parse(x.data);if(d.hari)D[k]=d}catch(_){}})},reset(){D={};ym=''}}})();
-Object.assign(V,{dinas:{l:()=>JD.view()+JDR.view()}});
-const dashLama=V.dash.l;V.dash.l=function(){return JD.card()+JDR.card()+dashLama.call(this)};
+Object.assign(V,{dinas:{l:()=>JD.view()}});
+const dashLama=V.dash.l;V.dash.l=function(){return JD.card()+dashLama.call(this)};
 
 // ---------- Render ----------
 // Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, Ukurin.PDF, dan Panoramic.IN
@@ -3564,7 +3476,6 @@ auth.onAuthStateChanged(async u=>{
   const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
-  JDR.reset();const jdr=db.ref('dinas_dr');subs.push(jdr);jdr.on('value',s=>{JDR.set(s.val());if(cur==='dinas'||cur==='dash')list()},()=>toast('Jadwal dokter belum bisa dibaca. Publikasikan Rules baru.',1));
   JD.reset();const jd=db.ref('dinas').orderByKey().limitToLast(6);subs.push(jd);jd.on('value',s=>{JD.set(s.val());if(cur==='dinas'||cur==='dash')list()},()=>toast('Jadwal dinas belum bisa diakses. Periksa Rules Firebase node dinas.',1));
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(400);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
   LIN.reset();LIN.start();AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
