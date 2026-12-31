@@ -2199,8 +2199,49 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-jd]');if(!
 document.addEventListener('change',e=>{if(e.target.id==='jd-file'&&e.target.files[0])upload(e.target.files[0]);else if(e.target.id==='jd-ym'){ym=e.target.value;hari=0;list()}});
 document.addEventListener('input',e=>{if(e.target.id==='jd-q'){q=e.target.value;$('#jd-list').innerHTML=result()}});
 return{view,card,set(v){D={};Object.entries(v||{}).forEach(([k,x])=>{try{D[k]={jumlah:x.jumlah,orang:JSON.parse(x.data)}}catch(_){}})},reset(){D={};ym='';hari=0;q=''}}})();
-Object.assign(V,{dinas:{l:()=>JD.view()}});
-const dashLama=V.dash.l;V.dash.l=function(){return JD.card()+dashLama.call(this)};
+// ===== BAGIAN: JADWAL DOKTER SPESIALIS + JOBDESK (node "dinas_dr"; diisi admin) =====
+// Jadwal mingguan per hari. Jika ada isian untuk tanggal tertentu, isian itu menggantikan jadwal mingguan pada tanggal tersebut.
+const JDR=(()=>{
+const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+let D={},edit='';
+const hariIni=()=>new Date(today()+'T00:00:00').getDay();
+const urut=(a,b)=>a.mulai.localeCompare(b.mulai)||a.nama.localeCompare(b.nama);
+const semua=()=>Object.entries(D).map(([id,x])=>({id,...x}));
+function sekarang(){const khusus=semua().filter(x=>x.tanggal===today());
+ return (khusus.length?khusus:semua().filter(x=>!x.tanggal&&x.hari===hariIni())).sort(urut)}
+const aktif=x=>{const d=new Date(),t=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return x.mulai<=x.selesai?t>=x.mulai&&t<x.selesai:t>=x.mulai||t<x.selesai};
+const baris=(x,live,aksi)=>`<li style="display:block;padding:10px 4px;border-top:1px solid var(--b)"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><b>${esc(x.nama)}</b><span>${esc(x.mulai)} - ${esc(x.selesai)}${live&&aktif(x)?' · <b style="color:var(--ok)">sedang dinas</b>':''}</span></div><div style="white-space:pre-line;color:var(--m);margin-top:4px">${esc(x.jobdesk)}</div>${aksi?`<div style="margin-top:6px;display:flex;gap:6px"><button type="button" class="btn s" data-jdr="ubah" data-id="${x.id}">Ubah</button><button type="button" class="btn s" data-jdr="hapus" data-id="${x.id}">Hapus</button></div>`:''}</li>`;
+const daftar=(a,live,aksi)=>`<ul style="list-style:none;margin:0;padding:0">${a.map(x=>baris(x,live,aksi)).join('')}</ul>`;
+function card(){const a=sekarang();
+ return `<div class="card jd-card" id="jdr-card"><h3>Dokter spesialis hari ini</h3>${a.length?daftar(a,true):'<p>Belum ada jadwal dokter untuk hari ini. Admin dapat mengisinya di menu Jadwal Dinas.</p>'}</div>`}
+function form(){const x=D[edit]||{hari:hariIni(),mulai:'08:00',selesai:'14:00'};
+ return `<div class="card jd-up"><h3>${edit?'Ubah':'Tambah'} jadwal dokter</h3><div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+<label>Nama dokter<input id="jdr-nama" maxlength="80" list="jdr-list" value="${esc(x.nama||'')}"></label><datalist id="jdr-list">${[...new Set(semua().map(y=>y.nama))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+<label>Hari (tiap minggu)<select id="jdr-hari">${HARI.map((h,i)=>`<option value="${i}"${i===x.hari?' selected':''}>${h}</option>`).join('')}</select></label>
+<label>Atau tanggal khusus<input type="date" id="jdr-tgl" value="${x.tanggal||''}"></label>
+<label>Jam mulai<input type="time" id="jdr-mulai" value="${x.mulai}"></label>
+<label>Jam selesai<input type="time" id="jdr-selesai" value="${x.selesai}"></label></div>
+<label style="margin-top:10px">Jobdesk<textarea id="jdr-job" rows="4" maxlength="600" placeholder="Satu tugas per baris">${esc(x.jobdesk||'')}</textarea></label>
+<div style="margin-top:10px;display:flex;gap:8px"><button type="button" class="btn" data-jdr="simpan">Simpan jadwal dokter</button>${edit?'<button type="button" class="btn s" data-jdr="batal">Batal</button>':''}</div></div>`}
+function view(){const adm=U.role==='admin',a=semua();
+ const grup=[1,2,3,4,5,6,0].map(h=>[HARI[h],a.filter(x=>!x.tanggal&&x.hari===h)]);
+ [...new Set(a.filter(x=>x.tanggal&&x.tanggal>=today()).map(x=>x.tanggal))].sort().forEach(t=>grup.push(['Khusus '+new Date(t+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),a.filter(x=>x.tanggal===t)]));
+ return `<h2 style="margin:28px 0 10px">Jadwal dokter spesialis</h2>${adm?form():''}${grup.filter(g=>g[1].length).map(([j,l])=>`<div class="card" style="margin-bottom:10px"><h3>${j}</h3>${daftar(l.sort(urut),false,adm)}</div>`).join('')||'<div class="card">Belum ada jadwal dokter tersimpan.</div>'}`}
+const gagal=x=>toast(x.code==='PERMISSION_DENIED'?'Ditolak server. Publikasikan Rules Firebase yang baru.':'Gagal: '+(x.message||'periksa internet'),1);
+async function simpan(){const v=i=>$('#jdr-'+i).value.trim();
+ const o={nama:v('nama'),hari:+v('hari'),tanggal:v('tgl'),mulai:v('mulai'),selesai:v('selesai'),jobdesk:v('job')};
+ if(!o.nama||!o.mulai||!o.selesai||!o.jobdesk)return toast('Lengkapi nama, jam, dan jobdesk',1);
+ const id=edit||db.ref('dinas_dr').push().key,ubah=!!edit;
+ try{await db.ref('dinas_dr/'+id).set({...o,...base()});audit(ubah?'ubah':'tambah','dinas',id,'Jadwal dokter '+o.nama);edit='';toast('Jadwal dokter tersimpan ✓');list()}catch(x){gagal(x)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-jdr]');if(!b||!U||U.role!=='admin')return;const a=b.dataset.jdr,id=b.dataset.id;
+ if(a==='simpan')return simpan();
+ if(a==='batal'){edit='';return list()}
+ if(a==='ubah'){edit=id;list();return $('#jdr-nama').scrollIntoView({block:'center'})}
+ const x=D[id];if(!x||!await ask('Hapus jadwal '+x.nama+'?'))return;
+ try{await db.ref('dinas_dr/'+id).remove();audit('hapus','dinas',id,'Jadwal dokter '+x.nama);if(edit===id)edit='';list()}catch(y){gagal(y)}});
+return{view,card,set(v){D=v||{}},reset(){D={};edit=''}}})();
+Object.assign(V,{dinas:{l:()=>JD.view()+JDR.view()}});
+const dashLama=V.dash.l;V.dash.l=function(){return JD.card()+JDR.card()+dashLama.call(this)};
 
 // ---------- Render ----------
 // Folder menu "Bantu.IN Ukur": berisi Ukurin.COBB, Ukurin.CTR, Ukurin.PDF, dan Panoramic.IN
@@ -3476,6 +3517,7 @@ auth.onAuthStateChanged(async u=>{
   const pf=db.ref('pengaturan/pdf');subs.push(pf);pf.on('value',s=>applyPDF(s.val()),()=>{});const ps=db.ref('pengaturan/sdm');subs.push(ps);ps.on('value',s=>applySDM(s.val()),()=>{});
   const pq=db.ref('pengaturan/target');subs.push(pq);pq.on('value',s=>{LH.setTG(s.val());if(cur==='lh'||cur==='lw')list();LH.tgRefresh()},()=>{});
   if(p.role==='admin'){const ar=db.ref('audit').orderByChild('ts').limitToLast(300);subs.push(ar);ar.on('value',s=>{AUD=arr(s.val()).sort((a,b)=>b.ts-a.ts);list()},()=>{})}
+  JDR.reset();const jdr=db.ref('dinas_dr');subs.push(jdr);jdr.on('value',s=>{JDR.set(s.val());if(cur==='dinas'||cur==='dash')list()},()=>toast('Jadwal dokter belum bisa dibaca. Publikasikan Rules baru.',1));
   JD.reset();const jd=db.ref('dinas').orderByKey().limitToLast(6);subs.push(jd);jd.on('value',s=>{JD.set(s.val());if(cur==='dinas'||cur==='dash')list()},()=>toast('Jadwal dinas belum bisa diakses. Periksa Rules Firebase node dinas.',1));
   LH.reset();const lr=db.ref('laporan').orderByKey().limitToLast(400);subs.push(lr);lr.on('value',s=>LH.set(s.val()),()=>toast('Arsip laporan harian belum bisa diakses. Periksa Rules Firebase node laporan.',1));
   LIN.reset();LIN.start();AI.reset();const ai2=db.ref('auditino');subs.push(ai2);ai2.on('value',s=>AI.set(s.val()),()=>AI.deny());
